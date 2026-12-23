@@ -1,0 +1,12 @@
+{
+  "owner": "Njryadmin",
+  "repo": "personal-rules",
+  "branch": "main",
+  "rulesPath": "dist/rules",
+  "cdnFallback": true,
+  "proxyGroupPrefix": "",
+  "primaryCdn": "raw",
+  "note": "owner/repo/branch 改成你自己的 GitHub 仓库即可；生成器会用它拼出规则托管地址。",
+  "shadowrocketAds": "ads-lite",
+  "proxyProvider": "Subscribe"
+}
