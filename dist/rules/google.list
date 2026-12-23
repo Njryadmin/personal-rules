@@ -3,7 +3,7 @@
 # upstream: Loyalsoldier/clash-rules, Repcz/Tool
 # entries: 89
 # format: classical (DOMAIN-SUFFIX / DOMAIN / DOMAIN-KEYWORD / IP-CIDR / IP-CIDR6 / IP-ASN ...)
-# generated: 2026-12-23 05:32:07 UTC
+# generated: 2026-12-23 09:11:15 UTC
 # note: Repcz / blackmatrix7 / Loyalsoldier
 DOMAIN-SUFFIX,1e100.net
 DOMAIN-SUFFIX,265.com

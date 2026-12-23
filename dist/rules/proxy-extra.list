@@ -3,7 +3,7 @@
 # upstream: Aethersailor/Custom_OpenClash_Rules, blackmatrix7/ios_rule_script, DustinWin/ruleset_geodata, Loyalsoldier/clash-rules, Repcz/Tool
 # entries: 32061
 # format: classical (DOMAIN-SUFFIX / DOMAIN / DOMAIN-KEYWORD / IP-CIDR / IP-CIDR6 / IP-ASN ...)
-# generated: 2026-12-23 05:32:07 UTC
+# generated: 2026-12-23 09:11:15 UTC
 # note: DustinWin / Repcz / Loyalsoldier / Aethersailor
 DOMAIN,api.avax.network
 DOMAIN,avail.googleflights.net
@@ -793,11 +793,6 @@ DOMAIN-SUFFIX,9to5toys.com
 DOMAIN-SUFFIX,9xav.cc
 DOMAIN-SUFFIX,9xlove.xyz
 DOMAIN-SUFFIX,9zipai.net
-DOMAIN-SUFFIX,奔腾.cn
-DOMAIN-SUFFIX,咕果.com
-DOMAIN-SUFFIX,古博.com
-DOMAIN-SUFFIX,谷歌.com
-DOMAIN-SUFFIX,易付通.cn
 DOMAIN-SUFFIX,a-bank.jp
 DOMAIN-SUFFIX,a-hentai.tv
 DOMAIN-SUFFIX,a-msedge.net
@@ -11553,8 +11548,8 @@ DOMAIN-SUFFIX,getfappy.com
 DOMAIN-SUFFIX,getfedora.org
 DOMAIN-SUFFIX,getfiddler.com
 DOMAIN-SUFFIX,getfirebug.com
-DOMAIN-SUFFIX,getfoxyProxy.org
 DOMAIN-SUFFIX,getfoxyproxy.org
+DOMAIN-SUFFIX,getfoxyProxy.org
 DOMAIN-SUFFIX,getfreedur.com
 DOMAIN-SUFFIX,getgom.com
 DOMAIN-SUFFIX,geti2p.net
@@ -31443,6 +31438,11 @@ DOMAIN-SUFFIX,zzitube.com
 DOMAIN-SUFFIX,zzux.com
 DOMAIN-SUFFIX,zzycdz.com
 DOMAIN-SUFFIX,はじめよう.みんな
+DOMAIN-SUFFIX,古博.com
+DOMAIN-SUFFIX,咕果.com
+DOMAIN-SUFFIX,奔腾.cn
+DOMAIN-SUFFIX,易付通.cn
+DOMAIN-SUFFIX,谷歌.com
 DOMAIN-KEYWORD,1drv
 DOMAIN-KEYWORD,appspot
 DOMAIN-KEYWORD,avoddashs
@@ -32019,10 +32019,10 @@ PROCESS-NAME,Surge 4
 PROCESS-NAME,Surge%202
 PROCESS-NAME,Surge%203
 PROCESS-NAME,Surge%204
-PROCESS-NAME,Tailscale
 PROCESS-NAME,tailscale
-PROCESS-NAME,Tailscale.exe
+PROCESS-NAME,Tailscale
 PROCESS-NAME,tailscale.exe
+PROCESS-NAME,Tailscale.exe
 PROCESS-NAME,tailscaled
 PROCESS-NAME,tailscaled.exe
 PROCESS-NAME,telegram-desktop

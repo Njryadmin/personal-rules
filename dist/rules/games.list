@@ -3,7 +3,7 @@
 # upstream: blackmatrix7/ios_rule_script, DustinWin/ruleset_geodata, Repcz/Tool
 # entries: 1011
 # format: classical (DOMAIN-SUFFIX / DOMAIN / DOMAIN-KEYWORD / IP-CIDR / IP-CIDR6 / IP-ASN ...)
-# generated: 2026-12-23 05:32:07 UTC
+# generated: 2026-12-23 09:11:15 UTC
 # note: DustinWin / Repcz / blackmatrix7
 DOMAIN,cloudsync-prod.s3.amazonaws.com
 DOMAIN,eaasserts-a.akamaihd.net
@@ -23,8 +23,6 @@ DOMAIN-SUFFIX,2ksports.com
 DOMAIN-SUFFIX,2kweb.online
 DOMAIN-SUFFIX,3lateral.com
 DOMAIN-SUFFIX,573.jp
-DOMAIN-SUFFIX,神奇宝贝.cn
-DOMAIN-SUFFIX,神奇宝贝.net
 DOMAIN-SUFFIX,a.ppy.sh
 DOMAIN-SUFFIX,a4e8s8k3.map2.ssl.hwcdn.net
 DOMAIN-SUFFIX,ac-pocketcamp.com
@@ -977,6 +975,8 @@ DOMAIN-SUFFIX,yostarplat.com
 DOMAIN-SUFFIX,yugioh-card.com
 DOMAIN-SUFFIX,zenlesszonezero.com
 DOMAIN-SUFFIX,zyngapoker.com
+DOMAIN-SUFFIX,神奇宝贝.cn
+DOMAIN-SUFFIX,神奇宝贝.net
 DOMAIN-KEYWORD,steambroadcast
 DOMAIN-KEYWORD,steamstore
 DOMAIN-KEYWORD,steamuserimages

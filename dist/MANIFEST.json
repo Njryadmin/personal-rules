@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-23T05:32:12.1176423Z",
+  "generated": "2026-12-23T09:11:21.2965241Z",
   "repository": "Njryadmin/personal-rules",
   "primary_cdn": "raw",
   "fallback_cdn": [
@@ -8,30 +8,12 @@
   ],
   "upstream": [
     {
-      "id": "dw-cn-lite",
-      "upstream": "DustinWin/ruleset_geodata",
-      "url": "https://github.com/DustinWin/ruleset_geodata/releases/download/mihomo-ruleset/cn-lite.list",
-      "bytes": 108287,
-      "entries": 6868,
-      "out": "cn-lite",
-      "error": null
-    },
-    {
       "id": "dw-cnip",
       "upstream": "DustinWin/ruleset_geodata",
       "url": "https://github.com/DustinWin/ruleset_geodata/releases/download/mihomo-ruleset/cnip.list",
       "bytes": 150970,
       "entries": 9523,
       "out": "cnip",
-      "error": null
-    },
-    {
-      "id": "dw-gfw",
-      "upstream": "DustinWin/ruleset_geodata",
-      "url": "https://github.com/DustinWin/ruleset_geodata/releases/download/mihomo-ruleset/gfw.list",
-      "bytes": 69388,
-      "entries": 4493,
-      "out": "proxy",
       "error": null
     },
     {
@@ -44,11 +26,20 @@
       "error": null
     },
     {
-      "id": "dw-tld-proxy",
+      "id": "dw-cn-lite",
       "upstream": "DustinWin/ruleset_geodata",
-      "url": "https://github.com/DustinWin/ruleset_geodata/releases/download/mihomo-ruleset/tld-proxy.list",
-      "bytes": 6714,
-      "entries": 0,
+      "url": "https://github.com/DustinWin/ruleset_geodata/releases/download/mihomo-ruleset/cn-lite.list",
+      "bytes": 108287,
+      "entries": 6868,
+      "out": "cn-lite",
+      "error": null
+    },
+    {
+      "id": "dw-gfw",
+      "upstream": "DustinWin/ruleset_geodata",
+      "url": "https://github.com/DustinWin/ruleset_geodata/releases/download/mihomo-ruleset/gfw.list",
+      "bytes": 69388,
+      "entries": 4493,
       "out": "proxy",
       "error": null
     },
@@ -62,12 +53,30 @@
       "error": null
     },
     {
+      "id": "dw-ads",
+      "upstream": "DustinWin/ruleset_geodata",
+      "url": "https://github.com/DustinWin/ruleset_geodata/releases/download/mihomo-ruleset/ads.list",
+      "bytes": 2189226,
+      "entries": 103605,
+      "out": "ads",
+      "error": null
+    },
+    {
       "id": "dw-applications",
       "upstream": "DustinWin/ruleset_geodata",
       "url": "https://github.com/DustinWin/ruleset_geodata/releases/download/mihomo-ruleset/applications.list",
       "bytes": 2420,
       "entries": 0,
       "out": "proxy-extra",
+      "error": null
+    },
+    {
+      "id": "dw-tld-proxy",
+      "upstream": "DustinWin/ruleset_geodata",
+      "url": "https://github.com/DustinWin/ruleset_geodata/releases/download/mihomo-ruleset/tld-proxy.list",
+      "bytes": 6714,
+      "entries": 0,
+      "out": "proxy",
       "error": null
     },
     {
@@ -107,15 +116,6 @@
       "error": null
     },
     {
-      "id": "dw-ads",
-      "upstream": "DustinWin/ruleset_geodata",
-      "url": "https://github.com/DustinWin/ruleset_geodata/releases/download/mihomo-ruleset/ads.list",
-      "bytes": 2189226,
-      "entries": 103605,
-      "out": "ads",
-      "error": null
-    },
-    {
       "id": "dw-appletv",
       "upstream": "DustinWin/ruleset_geodata",
       "url": "https://github.com/DustinWin/ruleset_geodata/releases/download/mihomo-ruleset/appletv.list",
@@ -125,29 +125,11 @@
       "error": null
     },
     {
-      "id": "dw-games",
-      "upstream": "DustinWin/ruleset_geodata",
-      "url": "https://github.com/DustinWin/ruleset_geodata/releases/download/mihomo-ruleset/games.list",
-      "bytes": 17185,
-      "entries": 911,
-      "out": "games",
-      "error": null
-    },
-    {
       "id": "dw-games-cn",
       "upstream": "DustinWin/ruleset_geodata",
       "url": "https://github.com/DustinWin/ruleset_geodata/releases/download/mihomo-ruleset/games-cn.list",
       "bytes": 5962,
       "entries": 383,
-      "out": "cn",
-      "error": null
-    },
-    {
-      "id": "dw-google-cn",
-      "upstream": "DustinWin/ruleset_geodata",
-      "url": "https://github.com/DustinWin/ruleset_geodata/releases/download/mihomo-ruleset/google-cn.list",
-      "bytes": 2926,
-      "entries": 127,
       "out": "cn",
       "error": null
     },
@@ -161,20 +143,29 @@
       "error": null
     },
     {
+      "id": "dw-google-cn",
+      "upstream": "DustinWin/ruleset_geodata",
+      "url": "https://github.com/DustinWin/ruleset_geodata/releases/download/mihomo-ruleset/google-cn.list",
+      "bytes": 2926,
+      "entries": 127,
+      "out": "cn",
+      "error": null
+    },
+    {
+      "id": "dw-games",
+      "upstream": "DustinWin/ruleset_geodata",
+      "url": "https://github.com/DustinWin/ruleset_geodata/releases/download/mihomo-ruleset/games.list",
+      "bytes": 17185,
+      "entries": 911,
+      "out": "games",
+      "error": null
+    },
+    {
       "id": "dw-apple-cn",
       "upstream": "DustinWin/ruleset_geodata",
       "url": "https://github.com/DustinWin/ruleset_geodata/releases/download/mihomo-ruleset/apple-cn.list",
       "bytes": 6000,
       "entries": 249,
-      "out": "cn",
-      "error": null
-    },
-    {
-      "id": "dw-bilibili",
-      "upstream": "DustinWin/ruleset_geodata",
-      "url": "https://github.com/DustinWin/ruleset_geodata/releases/download/mihomo-ruleset/bilibili.list",
-      "bytes": 779,
-      "entries": 53,
       "out": "cn",
       "error": null
     },
@@ -185,6 +176,15 @@
       "bytes": 2852,
       "entries": 129,
       "out": "private",
+      "error": null
+    },
+    {
+      "id": "dw-bilibili",
+      "upstream": "DustinWin/ruleset_geodata",
+      "url": "https://github.com/DustinWin/ruleset_geodata/releases/download/mihomo-ruleset/bilibili.list",
+      "bytes": 779,
+      "entries": 53,
+      "out": "cn",
       "error": null
     },
     {
@@ -224,29 +224,11 @@
       "error": null
     },
     {
-      "id": "dw-networktest",
-      "upstream": "DustinWin/ruleset_geodata",
-      "url": "https://github.com/DustinWin/ruleset_geodata/releases/download/mihomo-ruleset/networktest.list",
-      "bytes": 29933,
-      "entries": 1961,
-      "out": "networktest",
-      "error": null
-    },
-    {
       "id": "bm7-OpenAI",
       "upstream": "blackmatrix7/ios_rule_script",
       "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/OpenAI/OpenAI.yaml",
       "bytes": 1469,
       "entries": 35,
-      "out": "ai",
-      "error": null
-    },
-    {
-      "id": "bm7-Anthropic",
-      "upstream": "blackmatrix7/ios_rule_script",
-      "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Anthropic/Anthropic.yaml",
-      "bytes": 284,
-      "entries": 3,
       "out": "ai",
       "error": null
     },
@@ -265,6 +247,24 @@
       "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Gemini/Gemini.yaml",
       "bytes": 666,
       "entries": 13,
+      "out": "ai",
+      "error": null
+    },
+    {
+      "id": "dw-networktest",
+      "upstream": "DustinWin/ruleset_geodata",
+      "url": "https://github.com/DustinWin/ruleset_geodata/releases/download/mihomo-ruleset/networktest.list",
+      "bytes": 29933,
+      "entries": 1961,
+      "out": "networktest",
+      "error": null
+    },
+    {
+      "id": "bm7-Anthropic",
+      "upstream": "blackmatrix7/ios_rule_script",
+      "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Anthropic/Anthropic.yaml",
+      "bytes": 284,
+      "entries": 3,
       "out": "ai",
       "error": null
     },
@@ -305,6 +305,15 @@
       "error": null
     },
     {
+      "id": "bm7-PrimeVideo",
+      "upstream": "blackmatrix7/ios_rule_script",
+      "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/PrimeVideo/PrimeVideo.yaml",
+      "bytes": 752,
+      "entries": 16,
+      "out": "media",
+      "error": null
+    },
+    {
       "id": "bm7-HBO",
       "upstream": "blackmatrix7/ios_rule_script",
       "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/HBO/HBO.yaml",
@@ -314,11 +323,11 @@
       "error": null
     },
     {
-      "id": "bm7-PrimeVideo",
+      "id": "bm7-YouTube",
       "upstream": "blackmatrix7/ios_rule_script",
-      "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/PrimeVideo/PrimeVideo.yaml",
-      "bytes": 752,
-      "entries": 16,
+      "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/YouTube/YouTube.yaml",
+      "bytes": 5935,
+      "entries": 183,
       "out": "media",
       "error": null
     },
@@ -350,15 +359,6 @@
       "error": null
     },
     {
-      "id": "bm7-YouTube",
-      "upstream": "blackmatrix7/ios_rule_script",
-      "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/YouTube/YouTube.yaml",
-      "bytes": 5935,
-      "entries": 183,
-      "out": "media",
-      "error": null
-    },
-    {
       "id": "bm7-YouTubeMusic",
       "upstream": "blackmatrix7/ios_rule_script",
       "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/YouTubeMusic/YouTubeMusic.yaml",
@@ -373,15 +373,6 @@
       "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Abema/Abema.yaml",
       "bytes": 826,
       "entries": 20,
-      "out": "media",
-      "error": null
-    },
-    {
-      "id": "bm7-BiliBiliIntl",
-      "upstream": "blackmatrix7/ios_rule_script",
-      "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/BiliBiliIntl/BiliBiliIntl.yaml",
-      "bytes": 250,
-      "entries": 2,
       "out": "media",
       "error": null
     },
@@ -404,12 +395,39 @@
       "error": null
     },
     {
+      "id": "bm7-BiliBiliIntl",
+      "upstream": "blackmatrix7/ios_rule_script",
+      "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/BiliBiliIntl/BiliBiliIntl.yaml",
+      "bytes": 250,
+      "entries": 2,
+      "out": "media",
+      "error": null
+    },
+    {
+      "id": "bm7-Facebook",
+      "upstream": "blackmatrix7/ios_rule_script",
+      "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Facebook/Facebook.yaml",
+      "bytes": 19424,
+      "entries": 570,
+      "out": "social",
+      "error": null
+    },
+    {
       "id": "bm7-TelegramNL",
       "upstream": "blackmatrix7/ios_rule_script",
       "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/TelegramNL/TelegramNL.yaml",
       "bytes": 320,
       "entries": 5,
       "out": "telegram",
+      "error": null
+    },
+    {
+      "id": "bm7-Instagram",
+      "upstream": "blackmatrix7/ios_rule_script",
+      "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Instagram/Instagram.yaml",
+      "bytes": 312,
+      "entries": 4,
+      "out": "social",
       "error": null
     },
     {
@@ -431,20 +449,11 @@
       "error": null
     },
     {
-      "id": "bm7-Facebook",
+      "id": "bm7-TikTok",
       "upstream": "blackmatrix7/ios_rule_script",
-      "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Facebook/Facebook.yaml",
-      "bytes": 19424,
-      "entries": 570,
-      "out": "social",
-      "error": null
-    },
-    {
-      "id": "bm7-Instagram",
-      "upstream": "blackmatrix7/ios_rule_script",
-      "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Instagram/Instagram.yaml",
-      "bytes": 312,
-      "entries": 4,
+      "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/TikTok/TikTok.yaml",
+      "bytes": 1356,
+      "entries": 35,
       "out": "social",
       "error": null
     },
@@ -458,12 +467,12 @@
       "error": null
     },
     {
-      "id": "bm7-TikTok",
+      "id": "bm7-Blizzard",
       "upstream": "blackmatrix7/ios_rule_script",
-      "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/TikTok/TikTok.yaml",
-      "bytes": 1356,
-      "entries": 35,
-      "out": "social",
+      "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Blizzard/Blizzard.yaml",
+      "bytes": 2308,
+      "entries": 62,
+      "out": "games",
       "error": null
     },
     {
@@ -485,38 +494,11 @@
       "error": null
     },
     {
-      "id": "bm7-Blizzard",
-      "upstream": "blackmatrix7/ios_rule_script",
-      "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Blizzard/Blizzard.yaml",
-      "bytes": 2308,
-      "entries": 62,
-      "out": "games",
-      "error": null
-    },
-    {
       "id": "bm7-EA",
       "upstream": "blackmatrix7/ios_rule_script",
       "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/EA/EA.yaml",
       "bytes": 5979,
       "entries": 165,
-      "out": "games",
-      "error": null
-    },
-    {
-      "id": "bm7-UBI",
-      "upstream": "blackmatrix7/ios_rule_script",
-      "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/UBI/UBI.yaml",
-      "bytes": 363,
-      "entries": 5,
-      "out": "games",
-      "error": null
-    },
-    {
-      "id": "bm7-Xbox",
-      "upstream": "blackmatrix7/ios_rule_script",
-      "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Xbox/Xbox.yaml",
-      "bytes": 1554,
-      "entries": 42,
       "out": "games",
       "error": null
     },
@@ -530,12 +512,21 @@
       "error": null
     },
     {
-      "id": "bm7-Google",
+      "id": "bm7-Xbox",
       "upstream": "blackmatrix7/ios_rule_script",
-      "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Google/Google.yaml",
-      "bytes": 22654,
-      "entries": 701,
-      "out": "proxy-extra",
+      "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Xbox/Xbox.yaml",
+      "bytes": 1554,
+      "entries": 42,
+      "out": "games",
+      "error": null
+    },
+    {
+      "id": "bm7-UBI",
+      "upstream": "blackmatrix7/ios_rule_script",
+      "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/UBI/UBI.yaml",
+      "bytes": 363,
+      "entries": 5,
+      "out": "games",
       "error": null
     },
     {
@@ -544,6 +535,15 @@
       "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Microsoft/Microsoft.yaml",
       "bytes": 23208,
       "entries": 670,
+      "out": "proxy-extra",
+      "error": null
+    },
+    {
+      "id": "bm7-Google",
+      "upstream": "blackmatrix7/ios_rule_script",
+      "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Google/Google.yaml",
+      "bytes": 22654,
+      "entries": 701,
       "out": "proxy-extra",
       "error": null
     },
@@ -566,24 +566,6 @@
       "error": null
     },
     {
-      "id": "bm7-Notion",
-      "upstream": "blackmatrix7/ios_rule_script",
-      "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Notion/Notion.yaml",
-      "bytes": 374,
-      "entries": 6,
-      "out": "proxy-extra",
-      "error": null
-    },
-    {
-      "id": "bm7-Teams",
-      "upstream": "blackmatrix7/ios_rule_script",
-      "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Teams/Teams.yaml",
-      "bytes": 326,
-      "entries": 4,
-      "out": "proxy-extra",
-      "error": null
-    },
-    {
       "id": "bm7-Apple",
       "upstream": "blackmatrix7/ios_rule_script",
       "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Apple/Apple.yaml",
@@ -602,12 +584,39 @@
       "error": null
     },
     {
+      "id": "bm7-Notion",
+      "upstream": "blackmatrix7/ios_rule_script",
+      "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Notion/Notion.yaml",
+      "bytes": 374,
+      "entries": 6,
+      "out": "proxy-extra",
+      "error": null
+    },
+    {
+      "id": "bm7-Teams",
+      "upstream": "blackmatrix7/ios_rule_script",
+      "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Teams/Teams.yaml",
+      "bytes": 326,
+      "entries": 4,
+      "out": "proxy-extra",
+      "error": null
+    },
+    {
       "id": "bm7-iCloudPrivateRelay",
       "upstream": "blackmatrix7/ios_rule_script",
       "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/iCloudPrivateRelay/iCloudPrivateRelay.yaml",
       "bytes": 389,
       "entries": 6,
       "out": "apple",
+      "error": null
+    },
+    {
+      "id": "bm7-Binance",
+      "upstream": "blackmatrix7/ios_rule_script",
+      "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Binance/Binance.yaml",
+      "bytes": 539,
+      "entries": 12,
+      "out": "payment",
       "error": null
     },
     {
@@ -620,12 +629,12 @@
       "error": null
     },
     {
-      "id": "bm7-Binance",
-      "upstream": "blackmatrix7/ios_rule_script",
-      "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Binance/Binance.yaml",
-      "bytes": 539,
-      "entries": 12,
-      "out": "payment",
+      "id": "rp-OpenAI",
+      "upstream": "Repcz/Tool",
+      "url": "https://raw.githubusercontent.com/Repcz/Tool/X/mihomo/Rules/OpenAI.list",
+      "bytes": 531,
+      "entries": 17,
+      "out": "ai",
       "error": null
     },
     {
@@ -643,15 +652,6 @@
       "url": "https://raw.githubusercontent.com/Repcz/Tool/X/mihomo/Rules/AI.list",
       "bytes": 1782,
       "entries": 60,
-      "out": "ai",
-      "error": null
-    },
-    {
-      "id": "rp-OpenAI",
-      "upstream": "Repcz/Tool",
-      "url": "https://raw.githubusercontent.com/Repcz/Tool/X/mihomo/Rules/OpenAI.list",
-      "bytes": 531,
-      "entries": 17,
       "out": "ai",
       "error": null
     },
@@ -692,11 +692,11 @@
       "error": null
     },
     {
-      "id": "rp-Netflix",
+      "id": "rp-HBO",
       "upstream": "Repcz/Tool",
-      "url": "https://raw.githubusercontent.com/Repcz/Tool/X/mihomo/Rules/Netflix.list",
-      "bytes": 18175,
-      "entries": 498,
+      "url": "https://raw.githubusercontent.com/Repcz/Tool/X/mihomo/Rules/HBO.list",
+      "bytes": 2746,
+      "entries": 91,
       "out": "media",
       "error": null
     },
@@ -710,11 +710,11 @@
       "error": null
     },
     {
-      "id": "rp-HBO",
+      "id": "rp-Netflix",
       "upstream": "Repcz/Tool",
-      "url": "https://raw.githubusercontent.com/Repcz/Tool/X/mihomo/Rules/HBO.list",
-      "bytes": 2746,
-      "entries": 91,
+      "url": "https://raw.githubusercontent.com/Repcz/Tool/X/mihomo/Rules/Netflix.list",
+      "bytes": 18175,
+      "entries": 498,
       "out": "media",
       "error": null
     },
@@ -737,6 +737,15 @@
       "error": null
     },
     {
+      "id": "rp-YouTube",
+      "upstream": "Repcz/Tool",
+      "url": "https://raw.githubusercontent.com/Repcz/Tool/X/mihomo/Rules/YouTube.list",
+      "bytes": 411,
+      "entries": 14,
+      "out": "media",
+      "error": null
+    },
+    {
       "id": "rp-Bahamut",
       "upstream": "Repcz/Tool",
       "url": "https://raw.githubusercontent.com/Repcz/Tool/X/mihomo/Rules/Bahamut.list",
@@ -746,11 +755,20 @@
       "error": null
     },
     {
-      "id": "rp-YouTube",
+      "id": "rp-Facebook",
       "upstream": "Repcz/Tool",
-      "url": "https://raw.githubusercontent.com/Repcz/Tool/X/mihomo/Rules/YouTube.list",
-      "bytes": 411,
-      "entries": 14,
+      "url": "https://raw.githubusercontent.com/Repcz/Tool/X/mihomo/Rules/Facebook.list",
+      "bytes": 17693,
+      "entries": 584,
+      "out": "social",
+      "error": null
+    },
+    {
+      "id": "rp-Emby",
+      "upstream": "Repcz/Tool",
+      "url": "https://raw.githubusercontent.com/Repcz/Tool/X/mihomo/Rules/Emby.list",
+      "bytes": 5428,
+      "entries": 195,
       "out": "media",
       "error": null
     },
@@ -764,15 +782,6 @@
       "error": null
     },
     {
-      "id": "rp-Emby",
-      "upstream": "Repcz/Tool",
-      "url": "https://raw.githubusercontent.com/Repcz/Tool/X/mihomo/Rules/Emby.list",
-      "bytes": 5428,
-      "entries": 195,
-      "out": "media",
-      "error": null
-    },
-    {
       "id": "rp-Twitter",
       "upstream": "Repcz/Tool",
       "url": "https://raw.githubusercontent.com/Repcz/Tool/X/mihomo/Rules/Twitter.list",
@@ -782,12 +791,12 @@
       "error": null
     },
     {
-      "id": "rp-Facebook",
+      "id": "rp-Steam",
       "upstream": "Repcz/Tool",
-      "url": "https://raw.githubusercontent.com/Repcz/Tool/X/mihomo/Rules/Facebook.list",
-      "bytes": 17693,
-      "entries": 584,
-      "out": "social",
+      "url": "https://raw.githubusercontent.com/Repcz/Tool/X/mihomo/Rules/Steam.list",
+      "bytes": 626,
+      "entries": 20,
+      "out": "games",
       "error": null
     },
     {
@@ -818,24 +827,6 @@
       "error": null
     },
     {
-      "id": "rp-Steam",
-      "upstream": "Repcz/Tool",
-      "url": "https://raw.githubusercontent.com/Repcz/Tool/X/mihomo/Rules/Steam.list",
-      "bytes": 626,
-      "entries": 20,
-      "out": "games",
-      "error": null
-    },
-    {
-      "id": "rp-Game",
-      "upstream": "Repcz/Tool",
-      "url": "https://raw.githubusercontent.com/Repcz/Tool/X/mihomo/Rules/Game.list",
-      "bytes": 19108,
-      "entries": 607,
-      "out": "games",
-      "error": null
-    },
-    {
       "id": "rp-Epic",
       "upstream": "Repcz/Tool",
       "url": "https://raw.githubusercontent.com/Repcz/Tool/X/mihomo/Rules/Epic.list",
@@ -845,11 +836,11 @@
       "error": null
     },
     {
-      "id": "rp-Blizzard",
+      "id": "rp-Game",
       "upstream": "Repcz/Tool",
-      "url": "https://raw.githubusercontent.com/Repcz/Tool/X/mihomo/Rules/Blizzard.list",
-      "bytes": 1386,
-      "entries": 41,
+      "url": "https://raw.githubusercontent.com/Repcz/Tool/X/mihomo/Rules/Game.list",
+      "bytes": 19108,
+      "entries": 607,
       "out": "games",
       "error": null
     },
@@ -868,6 +859,15 @@
       "url": "https://raw.githubusercontent.com/Repcz/Tool/X/mihomo/Rules/UBI.list",
       "bytes": 282,
       "entries": 7,
+      "out": "games",
+      "error": null
+    },
+    {
+      "id": "rp-Blizzard",
+      "upstream": "Repcz/Tool",
+      "url": "https://raw.githubusercontent.com/Repcz/Tool/X/mihomo/Rules/Blizzard.list",
+      "bytes": 1386,
+      "entries": 41,
       "out": "games",
       "error": null
     },
@@ -926,15 +926,6 @@
       "error": null
     },
     {
-      "id": "rp-Google",
-      "upstream": "Repcz/Tool",
-      "url": "https://raw.githubusercontent.com/Repcz/Tool/X/mihomo/Rules/Google.list",
-      "bytes": 664,
-      "entries": 25,
-      "out": "google",
-      "error": null
-    },
-    {
       "id": "rp-Microsoft",
       "upstream": "Repcz/Tool",
       "url": "https://raw.githubusercontent.com/Repcz/Tool/X/mihomo/Rules/Microsoft.list",
@@ -944,11 +935,20 @@
       "error": null
     },
     {
-      "id": "rp-Apple",
+      "id": "rp-Google",
       "upstream": "Repcz/Tool",
-      "url": "https://raw.githubusercontent.com/Repcz/Tool/X/mihomo/Rules/Apple.list",
-      "bytes": 1412,
-      "entries": 44,
+      "url": "https://raw.githubusercontent.com/Repcz/Tool/X/mihomo/Rules/Google.list",
+      "bytes": 664,
+      "entries": 25,
+      "out": "google",
+      "error": null
+    },
+    {
+      "id": "rp-AppleServers",
+      "upstream": "Repcz/Tool",
+      "url": "https://raw.githubusercontent.com/Repcz/Tool/X/mihomo/Rules/AppleServers.list",
+      "bytes": 721,
+      "entries": 25,
       "out": "apple",
       "error": null
     },
@@ -962,20 +962,20 @@
       "error": null
     },
     {
-      "id": "rp-AppleServers",
-      "upstream": "Repcz/Tool",
-      "url": "https://raw.githubusercontent.com/Repcz/Tool/X/mihomo/Rules/AppleServers.list",
-      "bytes": 721,
-      "entries": 25,
-      "out": "apple",
-      "error": null
-    },
-    {
       "id": "rp-AppleMedia",
       "upstream": "Repcz/Tool",
       "url": "https://raw.githubusercontent.com/Repcz/Tool/X/mihomo/Rules/AppleMedia.list",
       "bytes": 1637,
       "entries": 52,
+      "out": "apple",
+      "error": null
+    },
+    {
+      "id": "rp-Apple",
+      "upstream": "Repcz/Tool",
+      "url": "https://raw.githubusercontent.com/Repcz/Tool/X/mihomo/Rules/Apple.list",
+      "bytes": 1412,
+      "entries": 44,
       "out": "apple",
       "error": null
     },
@@ -1043,21 +1043,21 @@
       "error": null
     },
     {
-      "id": "rp-ChinaASN",
-      "upstream": "Repcz/Tool",
-      "url": "https://raw.githubusercontent.com/Repcz/Tool/X/mihomo/Rules/ChinaASN.list",
-      "bytes": 70634,
-      "entries": 5076,
-      "out": "cnip",
-      "error": null
-    },
-    {
       "id": "rp-Lan",
       "upstream": "Repcz/Tool",
       "url": "https://raw.githubusercontent.com/Repcz/Tool/X/mihomo/Rules/Lan.list",
       "bytes": 302,
       "entries": 14,
       "out": "private",
+      "error": null
+    },
+    {
+      "id": "rp-ChinaASN",
+      "upstream": "Repcz/Tool",
+      "url": "https://raw.githubusercontent.com/Repcz/Tool/X/mihomo/Rules/ChinaASN.list",
+      "bytes": 70634,
+      "entries": 5076,
+      "out": "cnip",
       "error": null
     },
     {
@@ -1106,21 +1106,21 @@
       "error": null
     },
     {
-      "id": "rp-Ads_EasyListPrivacy",
-      "upstream": "Repcz/Tool",
-      "url": "https://raw.githubusercontent.com/Repcz/Tool/X/mihomo/Rules/Ads_EasyListPrivacy.list",
-      "bytes": 1561846,
-      "entries": 43579,
-      "out": "ads",
-      "error": null
-    },
-    {
       "id": "rp-Ads_limbopro",
       "upstream": "Repcz/Tool",
       "url": "https://raw.githubusercontent.com/Repcz/Tool/X/mihomo/Rules/Ads_limbopro.list",
       "bytes": 14872,
       "entries": 529,
       "out": "ads+ads-lite",
+      "error": null
+    },
+    {
+      "id": "rp-Ads_EasyListPrivacy",
+      "upstream": "Repcz/Tool",
+      "url": "https://raw.githubusercontent.com/Repcz/Tool/X/mihomo/Rules/Ads_EasyListPrivacy.list",
+      "bytes": 1561846,
+      "entries": 43579,
+      "out": "ads",
       "error": null
     },
     {
@@ -1139,15 +1139,6 @@
       "bytes": 216499,
       "entries": 7957,
       "out": "proxy",
-      "error": null
-    },
-    {
-      "id": "rp-Ads_SukkaW",
-      "upstream": "Repcz/Tool",
-      "url": "https://raw.githubusercontent.com/Repcz/Tool/X/mihomo/Rules/Ads_SukkaW.list",
-      "bytes": 5410752,
-      "entries": 152493,
-      "out": "ads",
       "error": null
     },
     {
@@ -1178,15 +1169,6 @@
       "error": null
     },
     {
-      "id": "loy-proxy",
-      "upstream": "Loyalsoldier/clash-rules",
-      "url": "https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/proxy.txt",
-      "bytes": 606151,
-      "entries": 26829,
-      "out": "proxy-extra",
-      "error": null
-    },
-    {
       "id": "loy-gfw",
       "upstream": "Loyalsoldier/clash-rules",
       "url": "https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/gfw.txt",
@@ -1205,21 +1187,21 @@
       "error": null
     },
     {
+      "id": "loy-proxy",
+      "upstream": "Loyalsoldier/clash-rules",
+      "url": "https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/proxy.txt",
+      "bytes": 606151,
+      "entries": 26829,
+      "out": "proxy-extra",
+      "error": null
+    },
+    {
       "id": "loy-applications.list",
       "upstream": "Loyalsoldier/clash-rules",
       "url": "https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/applications.txt",
       "bytes": 2821,
       "entries": 98,
       "out": "proxy-extra",
-      "error": null
-    },
-    {
-      "id": "loy-direct",
-      "upstream": "Loyalsoldier/clash-rules",
-      "url": "https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/direct.txt",
-      "bytes": 2225345,
-      "entries": 108107,
-      "out": "cn",
       "error": null
     },
     {
@@ -1232,20 +1214,20 @@
       "error": null
     },
     {
+      "id": "loy-direct",
+      "upstream": "Loyalsoldier/clash-rules",
+      "url": "https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/direct.txt",
+      "bytes": 2225345,
+      "entries": 108107,
+      "out": "cn",
+      "error": null
+    },
+    {
       "id": "loy-lancidr",
       "upstream": "Loyalsoldier/clash-rules",
       "url": "https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/lancidr.txt",
       "bytes": 532,
       "entries": 28,
-      "out": "private",
-      "error": null
-    },
-    {
-      "id": "loy-private",
-      "upstream": "Loyalsoldier/clash-rules",
-      "url": "https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/private.txt",
-      "bytes": 3543,
-      "entries": 124,
       "out": "private",
       "error": null
     },
@@ -1259,21 +1241,12 @@
       "error": null
     },
     {
-      "id": "loy-reject",
+      "id": "loy-private",
       "upstream": "Loyalsoldier/clash-rules",
-      "url": "https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/reject.txt",
-      "bytes": 6318919,
-      "entries": 217932,
-      "out": "ads",
-      "error": null
-    },
-    {
-      "id": "loy-apple",
-      "upstream": "Loyalsoldier/clash-rules",
-      "url": "https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/apple.txt",
-      "bytes": 5424,
-      "entries": 165,
-      "out": "cn",
+      "url": "https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/private.txt",
+      "bytes": 3543,
+      "entries": 124,
+      "out": "private",
       "error": null
     },
     {
@@ -1286,12 +1259,12 @@
       "error": null
     },
     {
-      "id": "loy-google",
+      "id": "loy-apple",
       "upstream": "Loyalsoldier/clash-rules",
-      "url": "https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/google.txt",
-      "bytes": 3368,
-      "entries": 112,
-      "out": "google",
+      "url": "https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/apple.txt",
+      "bytes": 5424,
+      "entries": 165,
+      "out": "cn",
       "error": null
     },
     {
@@ -1304,11 +1277,20 @@
       "error": null
     },
     {
-      "id": "acl-BanEasyList",
-      "upstream": "ACL4SSR/ACL4SSR",
-      "url": "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/BanEasyList.list",
-      "bytes": 1451315,
-      "entries": 44163,
+      "id": "loy-google",
+      "upstream": "Loyalsoldier/clash-rules",
+      "url": "https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/google.txt",
+      "bytes": 3368,
+      "entries": 112,
+      "out": "google",
+      "error": null
+    },
+    {
+      "id": "rp-Ads_SukkaW",
+      "upstream": "Repcz/Tool",
+      "url": "https://raw.githubusercontent.com/Repcz/Tool/X/mihomo/Rules/Ads_SukkaW.list",
+      "bytes": 5410752,
+      "entries": 152493,
       "out": "ads",
       "error": null
     },
@@ -1318,15 +1300,6 @@
       "url": "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/BanEasyListChina.list",
       "bytes": 159942,
       "entries": 5576,
-      "out": "ads",
-      "error": null
-    },
-    {
-      "id": "acl-BanEasyPrivacy",
-      "upstream": "ACL4SSR/ACL4SSR",
-      "url": "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/BanEasyPrivacy.list",
-      "bytes": 1460016,
-      "entries": 40351,
       "out": "ads",
       "error": null
     },
@@ -1358,6 +1331,15 @@
       "error": null
     },
     {
+      "id": "acl-BanEasyPrivacy",
+      "upstream": "ACL4SSR/ACL4SSR",
+      "url": "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/BanEasyPrivacy.list",
+      "bytes": 1460016,
+      "entries": 40351,
+      "out": "ads",
+      "error": null
+    },
+    {
       "id": "acl-ChinaMedia",
       "upstream": "ACL4SSR/ACL4SSR",
       "url": "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/ChinaMedia.list",
@@ -1376,15 +1358,6 @@
       "error": null
     },
     {
-      "id": "acl-ChinaIpV6",
-      "upstream": "ACL4SSR/ACL4SSR",
-      "url": "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/ChinaIpV6.list",
-      "bytes": 65825,
-      "entries": 1727,
-      "out": "cnip",
-      "error": null
-    },
-    {
       "id": "acl-ChinaCompanyIp",
       "upstream": "ACL4SSR/ACL4SSR",
       "url": "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/ChinaCompanyIp.list",
@@ -1394,12 +1367,12 @@
       "error": null
     },
     {
-      "id": "acl-GoogleCN",
+      "id": "acl-BanEasyList",
       "upstream": "ACL4SSR/ACL4SSR",
-      "url": "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/GoogleCN.list",
-      "bytes": 1016,
-      "entries": 29,
-      "out": "cn",
+      "url": "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/BanEasyList.list",
+      "bytes": 1451315,
+      "entries": 44163,
+      "out": "ads",
       "error": null
     },
     {
@@ -1407,6 +1380,15 @@
       "upstream": "ACL4SSR/ACL4SSR",
       "url": "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Apple.list",
       "bytes": 894,
+      "entries": 29,
+      "out": "cn",
+      "error": null
+    },
+    {
+      "id": "acl-GoogleCN",
+      "upstream": "ACL4SSR/ACL4SSR",
+      "url": "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/GoogleCN.list",
+      "bytes": 1016,
       "entries": 29,
       "out": "cn",
       "error": null
@@ -1439,12 +1421,30 @@
       "error": null
     },
     {
+      "id": "acl-ChinaIpV6",
+      "upstream": "ACL4SSR/ACL4SSR",
+      "url": "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/ChinaIpV6.list",
+      "bytes": 65825,
+      "entries": 1727,
+      "out": "cnip",
+      "error": null
+    },
+    {
       "id": "aeth-lan",
       "upstream": "Aethersailor/Custom_OpenClash_Rules",
       "url": "https://raw.githubusercontent.com/Aethersailor/Custom_OpenClash_Rules/main/rule/Lan.list",
       "bytes": 833,
       "entries": 35,
       "out": "private",
+      "error": null
+    },
+    {
+      "id": "loy-reject",
+      "upstream": "Loyalsoldier/clash-rules",
+      "url": "https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/reject.txt",
+      "bytes": 6318919,
+      "entries": 217932,
+      "out": "ads",
       "error": null
     },
     {

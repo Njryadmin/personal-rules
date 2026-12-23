@@ -1,6 +1,6 @@
-#!name=mozzie 个人分流规则集
+#!name=Njryadmin 个人分流规则集
 #!desc=中国大陆用户优化 · 规则整合自 6 个上游 · 每日自动同步
-#!author=mozzie
+#!author=Njryadmin
 #!homepage=https://github.com/Njryadmin/personal-rules
 #!version=2026.12.23
 #!notice=需要自行创建同名策略组：AI / Telegram / Streaming / Social / Game / Payment / Google / Microsoft / Apple / Proxy / Final
