@@ -1,0 +1,457 @@
+{
+  "$schema": "https://json-schema.org/draft-07/schema#",
+  "merge": {
+    "adsWinOverEverything": true,
+    "dedicatedWinOverCn": true,
+    "cnWinOverProxy": true,
+    "note": "合并冲突消解优先级：广告 > 专用分组 > GFW proxy > 国内 cn。把 cnWinOverProxy 设为 false 可让 GFW 清单优先于国内清单。"
+  },
+  "dns": {
+    "enhancedMode": "fake-ip",
+    "fakeIpRange": "198.18.0.1/16",
+    "defaultNameserver": [
+      "223.5.5.5",
+      "119.29.29.29"
+    ],
+    "nameserver": [
+      "https://dns.alidns.com/dns-query",
+      "https://doh.pub/dns-query"
+    ],
+    "proxyServerNameserver": [
+      "https://dns.alidns.com/dns-query",
+      "https://doh.pub/dns-query"
+    ],
+    "directNameserver": [
+      "https://dns.alidns.com/dns-query",
+      "https://doh.pub/dns-query"
+    ]
+  },
+  "providers": [
+    {
+      "name": "private",
+      "desc": "局域网与私有网络",
+      "behavior": "classical",
+      "policy": "DIRECT",
+      "source": "DustinWin / Repcz / Loyalsoldier / ACL4SSR"
+    },
+    {
+      "name": "ads",
+      "desc": "广告与追踪拦截",
+      "behavior": "classical",
+      "policy": "REJECT",
+      "source": "DustinWin / Repcz / ACL4SSR / Loyalsoldier"
+    },
+    {
+      "name": "adult",
+      "desc": "成人内容",
+      "behavior": "classical",
+      "policy": "REJECT",
+      "source": "Repcz"
+    },
+    {
+      "name": "networktest",
+      "desc": "测速与连通性检测（直连）",
+      "behavior": "classical",
+      "policy": "DIRECT",
+      "source": "DustinWin"
+    },
+    {
+      "name": "ai",
+      "desc": "AI 服务（ChatGPT/Claude/Gemini/Grok）",
+      "behavior": "classical",
+      "policy": "AI",
+      "source": "DustinWin / Repcz / blackmatrix7"
+    },
+    {
+      "name": "telegram",
+      "desc": "Telegram（含机房 IP 段）",
+      "behavior": "classical",
+      "policy": "Telegram",
+      "source": "DustinWin / Repcz / Loyalsoldier / blackmatrix7"
+    },
+    {
+      "name": "media",
+      "desc": "流媒体（Netflix/Disney+/HBO/YouTube/Spotify）",
+      "behavior": "classical",
+      "policy": "Streaming",
+      "source": "DustinWin / Repcz / blackmatrix7 / ACL4SSR"
+    },
+    {
+      "name": "social",
+      "desc": "社交平台（X/FB/IG/Reddit/TikTok）",
+      "behavior": "classical",
+      "policy": "Social",
+      "source": "Repcz / blackmatrix7"
+    },
+    {
+      "name": "games",
+      "desc": "游戏平台（Steam/Epic/暴雪/任天堂）",
+      "behavior": "classical",
+      "policy": "Game",
+      "source": "DustinWin / Repcz / blackmatrix7"
+    },
+    {
+      "name": "payment",
+      "desc": "支付与加密（PayPal/Binance）",
+      "behavior": "classical",
+      "policy": "Payment",
+      "source": "Repcz / blackmatrix7"
+    },
+    {
+      "name": "google",
+      "desc": "Google 全站服务",
+      "behavior": "classical",
+      "policy": "Google",
+      "source": "Repcz / blackmatrix7 / Loyalsoldier"
+    },
+    {
+      "name": "microsoft",
+      "desc": "Microsoft 全站服务",
+      "behavior": "classical",
+      "policy": "Microsoft",
+      "source": "Repcz / blackmatrix7"
+    },
+    {
+      "name": "apple",
+      "desc": "Apple 需代理服务（TV+/部分 API）",
+      "behavior": "classical",
+      "policy": "Apple",
+      "source": "Repcz / blackmatrix7"
+    },
+    {
+      "name": "cn",
+      "desc": "国内域名（直连）",
+      "behavior": "classical",
+      "policy": "DIRECT",
+      "source": "DustinWin / Repcz / Loyalsoldier / ACL4SSR / Aethersailor"
+    },
+    {
+      "name": "cn-lite",
+      "desc": "国内域名精简版（可选替换 cn）",
+      "behavior": "classical",
+      "policy": "DIRECT",
+      "source": "DustinWin",
+      "optional": true
+    },
+    {
+      "name": "cnip",
+      "desc": "国内 IP 段（直连）",
+      "behavior": "classical",
+      "policy": "DIRECT",
+      "source": "DustinWin / Repcz / Loyalsoldier / ACL4SSR",
+      "resolveIps": true
+    },
+    {
+      "name": "proxy",
+      "desc": "GFW 封锁清单（兜底代理）",
+      "behavior": "classical",
+      "policy": "Proxy",
+      "source": "DustinWin / Loyalsoldier / ACL4SSR / Repcz"
+    },
+    {
+      "name": "proxy-extra",
+      "desc": "境外全量域名（可选，默认不启用）",
+      "behavior": "classical",
+      "policy": "Proxy",
+      "source": "DustinWin / Repcz / Loyalsoldier / Aethersailor",
+      "optional": true
+    },
+    {
+      "name": "fakeip-filter",
+      "desc": "fake-ip 排除（DNS 段使用）",
+      "behavior": "classical",
+      "policy": "N/A",
+      "source": "DustinWin",
+      "dnsOnly": true
+    },
+    {
+      "name": "trackers",
+      "desc": "跟踪器域名（建议 realip）",
+      "behavior": "classical",
+      "policy": "N/A",
+      "source": "DustinWin",
+      "dnsOnly": true
+    },
+    {
+      "name": "ads-lite",
+      "desc": "广告拦截（精简版，低配设备/移动端）",
+      "behavior": "classical",
+      "policy": "REJECT",
+      "source": "Repcz / ACL4SSR",
+      "optional": true
+    }
+  ],
+  "rules": [
+    {
+      "provider": "private",
+      "policy": "DIRECT",
+      "why": "局域网/私有地址优先直连，避免 VPN 与内网冲突"
+    },
+    {
+      "provider": "ads",
+      "policy": "REJECT",
+      "why": "广告拦截优先级最高，防止广告域名被后续规则劫持"
+    },
+    {
+      "provider": "adult",
+      "policy": "REJECT",
+      "why": "成人内容默认拒绝"
+    },
+    {
+      "provider": "networktest",
+      "policy": "DIRECT",
+      "why": "测速站点直连，避免消耗代理流量"
+    },
+    {
+      "provider": "ai",
+      "policy": "AI",
+      "why": "AI 服务必须走代理（大陆直连会被风控/封号）"
+    },
+    {
+      "provider": "telegram",
+      "policy": "Telegram",
+      "why": "Telegram 含机房 IP 段，需要独立出口"
+    },
+    {
+      "provider": "media",
+      "policy": "Streaming",
+      "why": "流媒体独立分组，避免污染全局出口导致掉播"
+    },
+    {
+      "provider": "social",
+      "policy": "Social",
+      "why": "社交平台独立分组"
+    },
+    {
+      "provider": "games",
+      "policy": "Game",
+      "why": "游戏平台独立分组，便于下载 CDN 直连"
+    },
+    {
+      "provider": "payment",
+      "policy": "Payment",
+      "why": "支付/加密需要固定地区出口"
+    },
+    {
+      "provider": "google",
+      "policy": "Google",
+      "why": "Google 服务独立分组（Google CN 已在 cn 内）"
+    },
+    {
+      "provider": "microsoft",
+      "policy": "Microsoft",
+      "why": "Microsoft 独立分组（微软中国服务已在 cn 内）"
+    },
+    {
+      "provider": "apple",
+      "policy": "Apple",
+      "why": "Apple 需代理部分（Apple 中国服务已在 cn 内）"
+    },
+    {
+      "provider": "cn",
+      "policy": "DIRECT",
+      "why": "国内域名直连（合并阶段已与专用分组做过冲突消解）"
+    },
+    {
+      "provider": "proxy",
+      "policy": "Proxy",
+      "why": "GFW 封锁清单 → 代理兜底（放在 cn 之后，命中即代理）"
+    },
+    {
+      "provider": "cnip",
+      "policy": "DIRECT",
+      "why": "国内 IP 段直连（放在 proxy 之后，避免劫持 GFW 域名的解析结果）"
+    },
+    {
+      "geoip": "CN",
+      "policy": "DIRECT",
+      "why": "GeoIP 中国直连兜底"
+    },
+    {
+      "raw": "AND,((NETWORK,udp),(DST-PORT,443)),REJECT",
+      "why": "屏蔽 QUIC(UDP/443)，国内 UDP 443 常被 RST，强制回落 TCP 更稳"
+    },
+    {
+      "raw": "MATCH,Final",
+      "why": "未命中流量的最终出口"
+    }
+  ],
+  "groups": {
+    "Manual": {
+      "type": "select",
+      "includeAll": true,
+      "proxies": [
+        "Final",
+        "Proxy",
+        "DIRECT"
+      ],
+      "desc": "手动指定全部出口"
+    },
+    "Final": {
+      "type": "select",
+      "includeAll": true,
+      "proxies": [
+        "HongKong",
+        "Taiwan",
+        "Japan",
+        "Singapore",
+        "United States",
+        "Korea",
+        "DIRECT"
+      ],
+      "desc": "未命中流量的默认出口"
+    },
+    "Proxy": {
+      "type": "select",
+      "includeAll": true,
+      "proxies": [
+        "Final",
+        "HongKong",
+        "Taiwan",
+        "Japan",
+        "Singapore",
+        "United States",
+        "Korea",
+        "DIRECT"
+      ],
+      "desc": "GFW 兜底代理出口"
+    },
+    "AI": {
+      "type": "select",
+      "includeAll": true,
+      "proxies": [
+        "Final",
+        "United States",
+        "Japan",
+        "Singapore",
+        "HongKong"
+      ],
+      "desc": "AI 服务出口（建议美区）"
+    },
+    "Telegram": {
+      "type": "select",
+      "includeAll": true,
+      "proxies": [
+        "Final",
+        "HongKong",
+        "Japan",
+        "Singapore"
+      ],
+      "desc": "Telegram 出口"
+    },
+    "Streaming": {
+      "type": "select",
+      "includeAll": true,
+      "proxies": [
+        "Final",
+        "HongKong",
+        "Taiwan",
+        "Japan",
+        "Singapore",
+        "United States"
+      ],
+      "desc": "流媒体出口（注意解锁区域）"
+    },
+    "Social": {
+      "type": "select",
+      "includeAll": true,
+      "proxies": [
+        "Final",
+        "HongKong",
+        "Japan",
+        "Singapore",
+        "United States"
+      ],
+      "desc": "社交平台出口"
+    },
+    "Game": {
+      "type": "select",
+      "includeAll": true,
+      "proxies": [
+        "Final",
+        "HongKong",
+        "Japan",
+        "Singapore",
+        "United States"
+      ],
+      "desc": "游戏平台出口"
+    },
+    "Payment": {
+      "type": "select",
+      "includeAll": true,
+      "proxies": [
+        "Final",
+        "United States",
+        "HongKong",
+        "Japan"
+      ],
+      "desc": "支付/加密出口（需固定地区）"
+    },
+    "Google": {
+      "type": "select",
+      "includeAll": true,
+      "proxies": [
+        "Final",
+        "HongKong",
+        "Taiwan",
+        "Japan",
+        "Singapore",
+        "United States"
+      ],
+      "desc": "Google 出口"
+    },
+    "Microsoft": {
+      "type": "select",
+      "includeAll": true,
+      "proxies": [
+        "Final",
+        "HongKong",
+        "Japan",
+        "Singapore",
+        "United States"
+      ],
+      "desc": "Microsoft 出口"
+    },
+    "Apple": {
+      "type": "select",
+      "includeAll": true,
+      "proxies": [
+        "Final",
+        "HongKong",
+        "Japan",
+        "Singapore"
+      ],
+      "desc": "Apple 需代理服务出口"
+    },
+    "HongKong": {
+      "type": "url-test",
+      "filter": "(?i)🇭🇰|香港|\\b(HK|Hong ?Kong)\\b",
+      "desc": "香港节点自动测速"
+    },
+    "Taiwan": {
+      "type": "url-test",
+      "filter": "(?i)🇹🇼|台湾|台灣|\\b(TW|Taiwan)\\b",
+      "desc": "台湾节点自动测速"
+    },
+    "Japan": {
+      "type": "url-test",
+      "filter": "(?i)🇯🇵|日本|东京|\\b(JP|Japan)\\b",
+      "desc": "日本节点自动测速"
+    },
+    "Singapore": {
+      "type": "url-test",
+      "filter": "(?i)🇸🇬|新加坡|狮城|\\b(SG|Singapore)\\b",
+      "desc": "新加坡节点自动测速"
+    },
+    "United States": {
+      "type": "url-test",
+      "filter": "(?i)🇺🇸|美国|洛杉矶|圣何塞|\\b(US|United ?States)\\b",
+      "desc": "美国节点自动测速"
+    },
+    "Korea": {
+      "type": "url-test",
+      "filter": "(?i)🇰🇷|韩国|首尔|\\b(KR|Korea)\\b",
+      "desc": "韩国节点自动测速"
+    }
+  }
+}
