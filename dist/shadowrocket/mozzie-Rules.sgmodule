@@ -1,0 +1,29 @@
+#!name=mozzie 个人分流规则集
+#!desc=中国大陆用户优化 · 规则整合自 6 个上游 · 每日自动同步
+#!author=mozzie
+#!homepage=https://github.com/Njryadmin/personal-rules
+#!version=2026.12.23
+#!notice=需要自行创建同名策略组：AI / Telegram / Streaming / Social / Game / Payment / Google / Microsoft / Apple / Proxy / Final
+[General]
+skip-proxy = 127.0.0.1, 192.168.0.0/16, 10.0.0.0/8, 172.16.0.0/12, 100.64.0.0/10, 17.0.0.0/8, localhost, *.local
+bypass-system = true
+[Rule]
+RULE-SET,https://raw.githubusercontent.com/Njryadmin/personal-rules/main/dist/rules/private.list,DIRECT
+RULE-SET,https://raw.githubusercontent.com/Njryadmin/personal-rules/main/dist/rules/ads-lite.list,REJECT
+RULE-SET,https://raw.githubusercontent.com/Njryadmin/personal-rules/main/dist/rules/adult.list,REJECT
+RULE-SET,https://raw.githubusercontent.com/Njryadmin/personal-rules/main/dist/rules/networktest.list,DIRECT
+RULE-SET,https://raw.githubusercontent.com/Njryadmin/personal-rules/main/dist/rules/ai.list,AI
+RULE-SET,https://raw.githubusercontent.com/Njryadmin/personal-rules/main/dist/rules/telegram.list,Telegram
+RULE-SET,https://raw.githubusercontent.com/Njryadmin/personal-rules/main/dist/rules/media.list,Streaming
+RULE-SET,https://raw.githubusercontent.com/Njryadmin/personal-rules/main/dist/rules/social.list,Social
+RULE-SET,https://raw.githubusercontent.com/Njryadmin/personal-rules/main/dist/rules/games.list,Game
+RULE-SET,https://raw.githubusercontent.com/Njryadmin/personal-rules/main/dist/rules/payment.list,Payment
+RULE-SET,https://raw.githubusercontent.com/Njryadmin/personal-rules/main/dist/rules/google.list,Google
+RULE-SET,https://raw.githubusercontent.com/Njryadmin/personal-rules/main/dist/rules/microsoft.list,Microsoft
+RULE-SET,https://raw.githubusercontent.com/Njryadmin/personal-rules/main/dist/rules/apple.list,Apple
+RULE-SET,https://raw.githubusercontent.com/Njryadmin/personal-rules/main/dist/rules/cn.list,DIRECT
+RULE-SET,https://raw.githubusercontent.com/Njryadmin/personal-rules/main/dist/rules/proxy.list,Proxy
+RULE-SET,https://raw.githubusercontent.com/Njryadmin/personal-rules/main/dist/rules/cnip.list,DIRECT
+GEOIP,CN,DIRECT
+FINAL,Final
+
