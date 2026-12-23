@@ -1,0 +1,1803 @@
+{
+  "$schema": "https://json-schema.org/draft-07/schema#",
+  "description": "上游规则源登记表。out 对应 config/policy.json 中定义的规则集分组；parse 决定解析方式。",
+  "parseKinds": {
+    "domain": "无类型前缀的裸域名列表，可带 +. / *. 前缀（对应 mihomo behavior: domain）",
+    "yaml": "带 payload: 的 YAML 列表（裸域名或 +. 前缀）",
+    "classical": "已经是 TYPE,VALUE 形式的 classical 规则",
+    "ipcidr": "仅 IP-CIDR / IP-CIDR6 条目",
+    "auto": "自动嗅探"
+  },
+  "sources": [
+    {
+      "id": "dw-cn",
+      "upstream": "DustinWin/ruleset_geodata",
+      "url": "https://github.com/DustinWin/ruleset_geodata/releases/download/mihomo-ruleset/cn.list",
+      "parse": "domain",
+      "out": [
+        "cn"
+      ],
+      "note": "国内域名全集（v2fly cn + 社区增强），体量最大",
+      "enabled": true
+    },
+    {
+      "id": "dw-cn-lite",
+      "upstream": "DustinWin/ruleset_geodata",
+      "url": "https://github.com/DustinWin/ruleset_geodata/releases/download/mihomo-ruleset/cn-lite.list",
+      "parse": "domain",
+      "out": [
+        "cn-lite"
+      ],
+      "note": "国内域名精简版（内存/流量受限时替换 cn 使用）",
+      "enabled": true
+    },
+    {
+      "id": "dw-cnip",
+      "upstream": "DustinWin/ruleset_geodata",
+      "url": "https://github.com/DustinWin/ruleset_geodata/releases/download/mihomo-ruleset/cnip.list",
+      "parse": "ipcidr",
+      "out": [
+        "cnip"
+      ],
+      "note": "国内 IP 段",
+      "enabled": true
+    },
+    {
+      "id": "dw-gfw",
+      "upstream": "DustinWin/ruleset_geodata",
+      "url": "https://github.com/DustinWin/ruleset_geodata/releases/download/mihomo-ruleset/gfw.list",
+      "parse": "domain",
+      "out": [
+        "proxy"
+      ],
+      "note": "GFW 精确封锁清单",
+      "enabled": true
+    },
+    {
+      "id": "dw-tld-proxy",
+      "upstream": "DustinWin/ruleset_geodata",
+      "url": "https://github.com/DustinWin/ruleset_geodata/releases/download/mihomo-ruleset/tld-proxy.list",
+      "parse": "domain",
+      "out": [
+        "proxy"
+      ],
+      "note": "顶级域封锁清单",
+      "enabled": true
+    },
+    {
+      "id": "dw-proxy",
+      "upstream": "DustinWin/ruleset_geodata",
+      "url": "https://github.com/DustinWin/ruleset_geodata/releases/download/mihomo-ruleset/proxy.list",
+      "parse": "domain",
+      "out": [
+        "proxy-extra"
+      ],
+      "note": "境外全量域名（可选兜底，默认不启用）",
+      "enabled": true
+    },
+    {
+      "id": "dw-applications",
+      "upstream": "DustinWin/ruleset_geodata",
+      "url": "https://github.com/DustinWin/ruleset_geodata/releases/download/mihomo-ruleset/applications.list",
+      "parse": "domain",
+      "out": [
+        "proxy-extra"
+      ],
+      "note": "境外应用域名（可选兜底）",
+      "enabled": true
+    },
+    {
+      "id": "dw-ads",
+      "upstream": "DustinWin/ruleset_geodata",
+      "url": "https://github.com/DustinWin/ruleset_geodata/releases/download/mihomo-ruleset/ads.list",
+      "parse": "domain",
+      "out": [
+        "ads"
+      ],
+      "note": "广告域名（含 anti-AD 等多源合并）",
+      "enabled": true
+    },
+    {
+      "id": "dw-ai",
+      "upstream": "DustinWin/ruleset_geodata",
+      "url": "https://github.com/DustinWin/ruleset_geodata/releases/download/mihomo-ruleset/ai.list",
+      "parse": "domain",
+      "out": [
+        "ai"
+      ],
+      "note": "AI 服务域名（OpenAI/Claude/Gemini/Grok 等）",
+      "enabled": true
+    },
+    {
+      "id": "dw-media",
+      "upstream": "DustinWin/ruleset_geodata",
+      "url": "https://github.com/DustinWin/ruleset_geodata/releases/download/mihomo-ruleset/media.list",
+      "parse": "domain",
+      "out": [
+        "media"
+      ],
+      "note": "流媒体/影音平台域名",
+      "enabled": true
+    },
+    {
+      "id": "dw-netflixip",
+      "upstream": "DustinWin/ruleset_geodata",
+      "url": "https://github.com/DustinWin/ruleset_geodata/releases/download/mihomo-ruleset/netflixip.list",
+      "parse": "ipcidr",
+      "out": [
+        "media"
+      ],
+      "note": "Netflix 机房 IP",
+      "enabled": true
+    },
+    {
+      "id": "dw-spotify",
+      "upstream": "DustinWin/ruleset_geodata",
+      "url": "https://github.com/DustinWin/ruleset_geodata/releases/download/mihomo-ruleset/spotify.list",
+      "parse": "domain",
+      "out": [
+        "media"
+      ],
+      "note": "Spotify",
+      "enabled": true
+    },
+    {
+      "id": "dw-appletv",
+      "upstream": "DustinWin/ruleset_geodata",
+      "url": "https://github.com/DustinWin/ruleset_geodata/releases/download/mihomo-ruleset/appletv.list",
+      "parse": "domain",
+      "out": [
+        "media"
+      ],
+      "note": "Apple TV+",
+      "enabled": true
+    },
+    {
+      "id": "dw-games",
+      "upstream": "DustinWin/ruleset_geodata",
+      "url": "https://github.com/DustinWin/ruleset_geodata/releases/download/mihomo-ruleset/games.list",
+      "parse": "domain",
+      "out": [
+        "games"
+      ],
+      "note": "境外游戏平台",
+      "enabled": true
+    },
+    {
+      "id": "dw-games-cn",
+      "upstream": "DustinWin/ruleset_geodata",
+      "url": "https://github.com/DustinWin/ruleset_geodata/releases/download/mihomo-ruleset/games-cn.list",
+      "parse": "domain",
+      "out": [
+        "cn"
+      ],
+      "note": "国内游戏平台（直连）",
+      "enabled": true
+    },
+    {
+      "id": "dw-google-cn",
+      "upstream": "DustinWin/ruleset_geodata",
+      "url": "https://github.com/DustinWin/ruleset_geodata/releases/download/mihomo-ruleset/google-cn.list",
+      "parse": "domain",
+      "out": [
+        "cn"
+      ],
+      "note": "谷歌中国服务（直连）",
+      "enabled": true
+    },
+    {
+      "id": "dw-microsoft-cn",
+      "upstream": "DustinWin/ruleset_geodata",
+      "url": "https://github.com/DustinWin/ruleset_geodata/releases/download/mihomo-ruleset/microsoft-cn.list",
+      "parse": "domain",
+      "out": [
+        "cn"
+      ],
+      "note": "微软中国服务（直连）",
+      "enabled": true
+    },
+    {
+      "id": "dw-apple-cn",
+      "upstream": "DustinWin/ruleset_geodata",
+      "url": "https://github.com/DustinWin/ruleset_geodata/releases/download/mihomo-ruleset/apple-cn.list",
+      "parse": "domain",
+      "out": [
+        "cn"
+      ],
+      "note": "苹果中国服务（直连）",
+      "enabled": true
+    },
+    {
+      "id": "dw-bilibili",
+      "upstream": "DustinWin/ruleset_geodata",
+      "url": "https://github.com/DustinWin/ruleset_geodata/releases/download/mihomo-ruleset/bilibili.list",
+      "parse": "domain",
+      "out": [
+        "cn"
+      ],
+      "note": "哔哩哔哩",
+      "enabled": true
+    },
+    {
+      "id": "dw-private",
+      "upstream": "DustinWin/ruleset_geodata",
+      "url": "https://github.com/DustinWin/ruleset_geodata/releases/download/mihomo-ruleset/private.list",
+      "parse": "domain",
+      "out": [
+        "private"
+      ],
+      "note": "私有网络/本地域名",
+      "enabled": true
+    },
+    {
+      "id": "dw-privateip",
+      "upstream": "DustinWin/ruleset_geodata",
+      "url": "https://github.com/DustinWin/ruleset_geodata/releases/download/mihomo-ruleset/privateip.list",
+      "parse": "ipcidr",
+      "out": [
+        "private"
+      ],
+      "note": "私有网络 IP 段",
+      "enabled": true
+    },
+    {
+      "id": "dw-telegramip",
+      "upstream": "DustinWin/ruleset_geodata",
+      "url": "https://github.com/DustinWin/ruleset_geodata/releases/download/mihomo-ruleset/telegramip.list",
+      "parse": "ipcidr",
+      "out": [
+        "telegram"
+      ],
+      "note": "Telegram 机房 IP 段",
+      "enabled": true
+    },
+    {
+      "id": "dw-fakeip-filter",
+      "upstream": "DustinWin/ruleset_geodata",
+      "url": "https://github.com/DustinWin/ruleset_geodata/releases/download/mihomo-ruleset/fakeip-filter.list",
+      "parse": "domain",
+      "out": [
+        "fakeip-filter"
+      ],
+      "note": "fake-ip 排除（STUN/NTP/本地/连通性探测）",
+      "enabled": true
+    },
+    {
+      "id": "dw-trackerslist",
+      "upstream": "DustinWin/ruleset_geodata",
+      "url": "https://github.com/DustinWin/ruleset_geodata/releases/download/mihomo-ruleset/trackerslist.list",
+      "parse": "domain",
+      "out": [
+        "trackers"
+      ],
+      "note": "跟踪器域名（建议走 realip）",
+      "enabled": true
+    },
+    {
+      "id": "dw-networktest",
+      "upstream": "DustinWin/ruleset_geodata",
+      "url": "https://github.com/DustinWin/ruleset_geodata/releases/download/mihomo-ruleset/networktest.list",
+      "parse": "domain",
+      "out": [
+        "networktest"
+      ],
+      "note": "测速/连通性检测域名（直连）",
+      "enabled": true
+    },
+    {
+      "id": "bm7-OpenAI",
+      "upstream": "blackmatrix7/ios_rule_script",
+      "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/OpenAI/OpenAI.yaml",
+      "parse": "classical",
+      "out": [
+        "ai"
+      ],
+      "note": "细粒度 AI 规则：OpenAI",
+      "enabled": true
+    },
+    {
+      "id": "bm7-Anthropic",
+      "upstream": "blackmatrix7/ios_rule_script",
+      "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Anthropic/Anthropic.yaml",
+      "parse": "classical",
+      "out": [
+        "ai"
+      ],
+      "note": "细粒度 AI 规则：Anthropic",
+      "enabled": true
+    },
+    {
+      "id": "bm7-Claude",
+      "upstream": "blackmatrix7/ios_rule_script",
+      "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Claude/Claude.yaml",
+      "parse": "classical",
+      "out": [
+        "ai"
+      ],
+      "note": "细粒度 AI 规则：Claude",
+      "enabled": true
+    },
+    {
+      "id": "bm7-Gemini",
+      "upstream": "blackmatrix7/ios_rule_script",
+      "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Gemini/Gemini.yaml",
+      "parse": "classical",
+      "out": [
+        "ai"
+      ],
+      "note": "细粒度 AI 规则：Gemini",
+      "enabled": true
+    },
+    {
+      "id": "bm7-BardAI",
+      "upstream": "blackmatrix7/ios_rule_script",
+      "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/BardAI/BardAI.yaml",
+      "parse": "classical",
+      "out": [
+        "ai"
+      ],
+      "note": "细粒度 AI 规则：BardAI",
+      "enabled": true
+    },
+    {
+      "id": "bm7-Copilot",
+      "upstream": "blackmatrix7/ios_rule_script",
+      "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Copilot/Copilot.yaml",
+      "parse": "classical",
+      "out": [
+        "ai"
+      ],
+      "note": "细粒度 AI 规则：Copilot",
+      "enabled": true
+    },
+    {
+      "id": "bm7-Netflix",
+      "upstream": "blackmatrix7/ios_rule_script",
+      "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Netflix/Netflix.yaml",
+      "parse": "classical",
+      "out": [
+        "media"
+      ],
+      "note": "细粒度流媒体规则：Netflix",
+      "enabled": true
+    },
+    {
+      "id": "bm7-Disney",
+      "upstream": "blackmatrix7/ios_rule_script",
+      "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Disney/Disney.yaml",
+      "parse": "classical",
+      "out": [
+        "media"
+      ],
+      "note": "细粒度流媒体规则：Disney",
+      "enabled": true
+    },
+    {
+      "id": "bm7-HBO",
+      "upstream": "blackmatrix7/ios_rule_script",
+      "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/HBO/HBO.yaml",
+      "parse": "classical",
+      "out": [
+        "media"
+      ],
+      "note": "细粒度流媒体规则：HBO",
+      "enabled": true
+    },
+    {
+      "id": "bm7-PrimeVideo",
+      "upstream": "blackmatrix7/ios_rule_script",
+      "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/PrimeVideo/PrimeVideo.yaml",
+      "parse": "classical",
+      "out": [
+        "media"
+      ],
+      "note": "细粒度流媒体规则：PrimeVideo",
+      "enabled": true
+    },
+    {
+      "id": "bm7-ParamountPlus",
+      "upstream": "blackmatrix7/ios_rule_script",
+      "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/ParamountPlus/ParamountPlus.yaml",
+      "parse": "classical",
+      "out": [
+        "media"
+      ],
+      "note": "细粒度流媒体规则：ParamountPlus",
+      "enabled": true
+    },
+    {
+      "id": "bm7-Bahamut",
+      "upstream": "blackmatrix7/ios_rule_script",
+      "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Bahamut/Bahamut.yaml",
+      "parse": "classical",
+      "out": [
+        "media"
+      ],
+      "note": "细粒度流媒体规则：Bahamut",
+      "enabled": true
+    },
+    {
+      "id": "bm7-Spotify",
+      "upstream": "blackmatrix7/ios_rule_script",
+      "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Spotify/Spotify.yaml",
+      "parse": "classical",
+      "out": [
+        "media"
+      ],
+      "note": "细粒度流媒体规则：Spotify",
+      "enabled": true
+    },
+    {
+      "id": "bm7-YouTube",
+      "upstream": "blackmatrix7/ios_rule_script",
+      "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/YouTube/YouTube.yaml",
+      "parse": "classical",
+      "out": [
+        "media"
+      ],
+      "note": "细粒度流媒体规则：YouTube",
+      "enabled": true
+    },
+    {
+      "id": "bm7-YouTubeMusic",
+      "upstream": "blackmatrix7/ios_rule_script",
+      "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/YouTubeMusic/YouTubeMusic.yaml",
+      "parse": "classical",
+      "out": [
+        "media"
+      ],
+      "note": "细粒度流媒体规则：YouTubeMusic",
+      "enabled": true
+    },
+    {
+      "id": "bm7-Abema",
+      "upstream": "blackmatrix7/ios_rule_script",
+      "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Abema/Abema.yaml",
+      "parse": "classical",
+      "out": [
+        "media"
+      ],
+      "note": "细粒度流媒体规则：Abema",
+      "enabled": true
+    },
+    {
+      "id": "bm7-BiliBiliIntl",
+      "upstream": "blackmatrix7/ios_rule_script",
+      "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/BiliBiliIntl/BiliBiliIntl.yaml",
+      "parse": "classical",
+      "out": [
+        "media"
+      ],
+      "note": "细粒度流媒体规则：BiliBiliIntl",
+      "enabled": true
+    },
+    {
+      "id": "bm7-Telegram",
+      "upstream": "blackmatrix7/ios_rule_script",
+      "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Telegram/Telegram.yaml",
+      "parse": "classical",
+      "out": [
+        "telegram"
+      ],
+      "note": "Telegram 分区域规则：Telegram",
+      "enabled": true
+    },
+    {
+      "id": "bm7-TelegramSG",
+      "upstream": "blackmatrix7/ios_rule_script",
+      "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/TelegramSG/TelegramSG.yaml",
+      "parse": "classical",
+      "out": [
+        "telegram"
+      ],
+      "note": "Telegram 分区域规则：TelegramSG",
+      "enabled": true
+    },
+    {
+      "id": "bm7-TelegramNL",
+      "upstream": "blackmatrix7/ios_rule_script",
+      "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/TelegramNL/TelegramNL.yaml",
+      "parse": "classical",
+      "out": [
+        "telegram"
+      ],
+      "note": "Telegram 分区域规则：TelegramNL",
+      "enabled": true
+    },
+    {
+      "id": "bm7-TelegramUS",
+      "upstream": "blackmatrix7/ios_rule_script",
+      "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/TelegramUS/TelegramUS.yaml",
+      "parse": "classical",
+      "out": [
+        "telegram"
+      ],
+      "note": "Telegram 分区域规则：TelegramUS",
+      "enabled": true
+    },
+    {
+      "id": "bm7-Twitter",
+      "upstream": "blackmatrix7/ios_rule_script",
+      "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Twitter/Twitter.yaml",
+      "parse": "classical",
+      "out": [
+        "social"
+      ],
+      "note": "社交平台规则：Twitter",
+      "enabled": true
+    },
+    {
+      "id": "bm7-Facebook",
+      "upstream": "blackmatrix7/ios_rule_script",
+      "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Facebook/Facebook.yaml",
+      "parse": "classical",
+      "out": [
+        "social"
+      ],
+      "note": "社交平台规则：Facebook",
+      "enabled": true
+    },
+    {
+      "id": "bm7-Instagram",
+      "upstream": "blackmatrix7/ios_rule_script",
+      "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Instagram/Instagram.yaml",
+      "parse": "classical",
+      "out": [
+        "social"
+      ],
+      "note": "社交平台规则：Instagram",
+      "enabled": true
+    },
+    {
+      "id": "bm7-Reddit",
+      "upstream": "blackmatrix7/ios_rule_script",
+      "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Reddit/Reddit.yaml",
+      "parse": "classical",
+      "out": [
+        "social"
+      ],
+      "note": "社交平台规则：Reddit",
+      "enabled": true
+    },
+    {
+      "id": "bm7-TikTok",
+      "upstream": "blackmatrix7/ios_rule_script",
+      "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/TikTok/TikTok.yaml",
+      "parse": "classical",
+      "out": [
+        "social"
+      ],
+      "note": "社交平台规则：TikTok",
+      "enabled": true
+    },
+    {
+      "id": "bm7-Steam",
+      "upstream": "blackmatrix7/ios_rule_script",
+      "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Steam/Steam.yaml",
+      "parse": "classical",
+      "out": [
+        "games"
+      ],
+      "note": "游戏平台规则：Steam",
+      "enabled": true
+    },
+    {
+      "id": "bm7-Epic",
+      "upstream": "blackmatrix7/ios_rule_script",
+      "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Epic/Epic.yaml",
+      "parse": "classical",
+      "out": [
+        "games"
+      ],
+      "note": "游戏平台规则：Epic",
+      "enabled": true
+    },
+    {
+      "id": "bm7-Blizzard",
+      "upstream": "blackmatrix7/ios_rule_script",
+      "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Blizzard/Blizzard.yaml",
+      "parse": "classical",
+      "out": [
+        "games"
+      ],
+      "note": "游戏平台规则：Blizzard",
+      "enabled": true
+    },
+    {
+      "id": "bm7-EA",
+      "upstream": "blackmatrix7/ios_rule_script",
+      "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/EA/EA.yaml",
+      "parse": "classical",
+      "out": [
+        "games"
+      ],
+      "note": "游戏平台规则：EA",
+      "enabled": true
+    },
+    {
+      "id": "bm7-UBI",
+      "upstream": "blackmatrix7/ios_rule_script",
+      "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/UBI/UBI.yaml",
+      "parse": "classical",
+      "out": [
+        "games"
+      ],
+      "note": "游戏平台规则：UBI",
+      "enabled": true
+    },
+    {
+      "id": "bm7-Xbox",
+      "upstream": "blackmatrix7/ios_rule_script",
+      "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Xbox/Xbox.yaml",
+      "parse": "classical",
+      "out": [
+        "games"
+      ],
+      "note": "游戏平台规则：Xbox",
+      "enabled": true
+    },
+    {
+      "id": "bm7-Nintendo",
+      "upstream": "blackmatrix7/ios_rule_script",
+      "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Nintendo/Nintendo.yaml",
+      "parse": "classical",
+      "out": [
+        "games"
+      ],
+      "note": "游戏平台规则：Nintendo",
+      "enabled": true
+    },
+    {
+      "id": "bm7-Google",
+      "upstream": "blackmatrix7/ios_rule_script",
+      "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Google/Google.yaml",
+      "parse": "classical",
+      "out": [
+        "proxy-extra"
+      ],
+      "note": "办公/开发平台规则：Google",
+      "enabled": true
+    },
+    {
+      "id": "bm7-Microsoft",
+      "upstream": "blackmatrix7/ios_rule_script",
+      "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Microsoft/Microsoft.yaml",
+      "parse": "classical",
+      "out": [
+        "proxy-extra"
+      ],
+      "note": "办公/开发平台规则：Microsoft",
+      "enabled": true
+    },
+    {
+      "id": "bm7-GitHub",
+      "upstream": "blackmatrix7/ios_rule_script",
+      "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/GitHub/GitHub.yaml",
+      "parse": "classical",
+      "out": [
+        "proxy-extra"
+      ],
+      "note": "办公/开发平台规则：GitHub",
+      "enabled": true
+    },
+    {
+      "id": "bm7-GitLab",
+      "upstream": "blackmatrix7/ios_rule_script",
+      "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/GitLab/GitLab.yaml",
+      "parse": "classical",
+      "out": [
+        "proxy-extra"
+      ],
+      "note": "办公/开发平台规则：GitLab",
+      "enabled": true
+    },
+    {
+      "id": "bm7-Notion",
+      "upstream": "blackmatrix7/ios_rule_script",
+      "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Notion/Notion.yaml",
+      "parse": "classical",
+      "out": [
+        "proxy-extra"
+      ],
+      "note": "办公/开发平台规则：Notion",
+      "enabled": true
+    },
+    {
+      "id": "bm7-Teams",
+      "upstream": "blackmatrix7/ios_rule_script",
+      "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Teams/Teams.yaml",
+      "parse": "classical",
+      "out": [
+        "proxy-extra"
+      ],
+      "note": "办公/开发平台规则：Teams",
+      "enabled": true
+    },
+    {
+      "id": "bm7-Apple",
+      "upstream": "blackmatrix7/ios_rule_script",
+      "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Apple/Apple.yaml",
+      "parse": "classical",
+      "out": [
+        "apple"
+      ],
+      "note": "苹果服务规则",
+      "enabled": true
+    },
+    {
+      "id": "bm7-iCloud",
+      "upstream": "blackmatrix7/ios_rule_script",
+      "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/iCloud/iCloud.yaml",
+      "parse": "classical",
+      "out": [
+        "apple"
+      ],
+      "note": "iCloud 规则",
+      "enabled": true
+    },
+    {
+      "id": "bm7-iCloudPrivateRelay",
+      "upstream": "blackmatrix7/ios_rule_script",
+      "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/iCloudPrivateRelay/iCloudPrivateRelay.yaml",
+      "parse": "classical",
+      "out": [
+        "apple"
+      ],
+      "note": "iCloud 私有中继（需代理）",
+      "enabled": true
+    },
+    {
+      "id": "bm7-PayPal",
+      "upstream": "blackmatrix7/ios_rule_script",
+      "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/PayPal/PayPal.yaml",
+      "parse": "classical",
+      "out": [
+        "payment"
+      ],
+      "note": "支付规则：PayPal",
+      "enabled": true
+    },
+    {
+      "id": "bm7-Binance",
+      "upstream": "blackmatrix7/ios_rule_script",
+      "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Binance/Binance.yaml",
+      "parse": "classical",
+      "out": [
+        "payment"
+      ],
+      "note": "支付规则：Binance",
+      "enabled": true
+    },
+    {
+      "id": "bm7-Crypto",
+      "upstream": "blackmatrix7/ios_rule_script",
+      "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Crypto/Crypto.yaml",
+      "parse": "classical",
+      "out": [
+        "payment"
+      ],
+      "note": "支付规则：加密货币行情",
+      "enabled": true
+    },
+    {
+      "id": "rp-AI",
+      "upstream": "Repcz/Tool",
+      "url": "https://raw.githubusercontent.com/Repcz/Tool/X/mihomo/Rules/AI.list",
+      "parse": "auto",
+      "out": [
+        "ai"
+      ],
+      "note": "AI 聚合（含 xAI/Grok）",
+      "enabled": true
+    },
+    {
+      "id": "rp-OpenAI",
+      "upstream": "Repcz/Tool",
+      "url": "https://raw.githubusercontent.com/Repcz/Tool/X/mihomo/Rules/OpenAI.list",
+      "parse": "auto",
+      "out": [
+        "ai"
+      ],
+      "note": "OpenAI",
+      "enabled": true
+    },
+    {
+      "id": "rp-Claude",
+      "upstream": "Repcz/Tool",
+      "url": "https://raw.githubusercontent.com/Repcz/Tool/X/mihomo/Rules/Claude.list",
+      "parse": "auto",
+      "out": [
+        "ai"
+      ],
+      "note": "Claude",
+      "enabled": true
+    },
+    {
+      "id": "rp-xAI",
+      "upstream": "Repcz/Tool",
+      "url": "https://raw.githubusercontent.com/Repcz/Tool/X/mihomo/Rules/xAI.list",
+      "parse": "auto",
+      "out": [
+        "ai"
+      ],
+      "note": "xAI / Grok",
+      "enabled": true
+    },
+    {
+      "id": "rp-Telegram",
+      "upstream": "Repcz/Tool",
+      "url": "https://raw.githubusercontent.com/Repcz/Tool/X/mihomo/Rules/Telegram.list",
+      "parse": "auto",
+      "out": [
+        "telegram"
+      ],
+      "note": "Telegram 域名",
+      "enabled": true
+    },
+    {
+      "id": "rp-Telegram_NoIP",
+      "upstream": "Repcz/Tool",
+      "url": "https://raw.githubusercontent.com/Repcz/Tool/X/mihomo/Rules/Telegram_NoIP.list",
+      "parse": "auto",
+      "out": [
+        "telegram"
+      ],
+      "note": "Telegram（无 IP 段）",
+      "enabled": true
+    },
+    {
+      "id": "rp-Netflix",
+      "upstream": "Repcz/Tool",
+      "url": "https://raw.githubusercontent.com/Repcz/Tool/X/mihomo/Rules/Netflix.list",
+      "parse": "auto",
+      "out": [
+        "media"
+      ],
+      "note": "Netflix",
+      "enabled": true
+    },
+    {
+      "id": "rp-Disney",
+      "upstream": "Repcz/Tool",
+      "url": "https://raw.githubusercontent.com/Repcz/Tool/X/mihomo/Rules/Disney.list",
+      "parse": "auto",
+      "out": [
+        "media"
+      ],
+      "note": "Disney+",
+      "enabled": true
+    },
+    {
+      "id": "rp-HBO",
+      "upstream": "Repcz/Tool",
+      "url": "https://raw.githubusercontent.com/Repcz/Tool/X/mihomo/Rules/HBO.list",
+      "parse": "auto",
+      "out": [
+        "media"
+      ],
+      "note": "HBO Max",
+      "enabled": true
+    },
+    {
+      "id": "rp-PrimeVideo",
+      "upstream": "Repcz/Tool",
+      "url": "https://raw.githubusercontent.com/Repcz/Tool/X/mihomo/Rules/PrimeVideo.list",
+      "parse": "auto",
+      "out": [
+        "media"
+      ],
+      "note": "PrimeVideo",
+      "enabled": true
+    },
+    {
+      "id": "rp-Spotify",
+      "upstream": "Repcz/Tool",
+      "url": "https://raw.githubusercontent.com/Repcz/Tool/X/mihomo/Rules/Spotify.list",
+      "parse": "auto",
+      "out": [
+        "media"
+      ],
+      "note": "Spotify",
+      "enabled": true
+    },
+    {
+      "id": "rp-Bahamut",
+      "upstream": "Repcz/Tool",
+      "url": "https://raw.githubusercontent.com/Repcz/Tool/X/mihomo/Rules/Bahamut.list",
+      "parse": "auto",
+      "out": [
+        "media"
+      ],
+      "note": "巴哈姆特",
+      "enabled": true
+    },
+    {
+      "id": "rp-YouTube",
+      "upstream": "Repcz/Tool",
+      "url": "https://raw.githubusercontent.com/Repcz/Tool/X/mihomo/Rules/YouTube.list",
+      "parse": "auto",
+      "out": [
+        "media"
+      ],
+      "note": "YouTube",
+      "enabled": true
+    },
+    {
+      "id": "rp-ProxyMedia",
+      "upstream": "Repcz/Tool",
+      "url": "https://raw.githubusercontent.com/Repcz/Tool/X/mihomo/Rules/ProxyMedia.list",
+      "parse": "auto",
+      "out": [
+        "media"
+      ],
+      "note": "流媒体聚合",
+      "enabled": true
+    },
+    {
+      "id": "rp-Emby",
+      "upstream": "Repcz/Tool",
+      "url": "https://raw.githubusercontent.com/Repcz/Tool/X/mihomo/Rules/Emby.list",
+      "parse": "auto",
+      "out": [
+        "media"
+      ],
+      "note": "Emby 自建影视",
+      "enabled": true
+    },
+    {
+      "id": "rp-Twitter",
+      "upstream": "Repcz/Tool",
+      "url": "https://raw.githubusercontent.com/Repcz/Tool/X/mihomo/Rules/Twitter.list",
+      "parse": "auto",
+      "out": [
+        "social"
+      ],
+      "note": "Twitter/X",
+      "enabled": true
+    },
+    {
+      "id": "rp-Facebook",
+      "upstream": "Repcz/Tool",
+      "url": "https://raw.githubusercontent.com/Repcz/Tool/X/mihomo/Rules/Facebook.list",
+      "parse": "auto",
+      "out": [
+        "social"
+      ],
+      "note": "Facebook",
+      "enabled": true
+    },
+    {
+      "id": "rp-Instagram",
+      "upstream": "Repcz/Tool",
+      "url": "https://raw.githubusercontent.com/Repcz/Tool/X/mihomo/Rules/Instagram.list",
+      "parse": "auto",
+      "out": [
+        "social"
+      ],
+      "note": "Instagram",
+      "enabled": true
+    },
+    {
+      "id": "rp-Reddit",
+      "upstream": "Repcz/Tool",
+      "url": "https://raw.githubusercontent.com/Repcz/Tool/X/mihomo/Rules/Reddit.list",
+      "parse": "auto",
+      "out": [
+        "social"
+      ],
+      "note": "Reddit",
+      "enabled": true
+    },
+    {
+      "id": "rp-TikTok",
+      "upstream": "Repcz/Tool",
+      "url": "https://raw.githubusercontent.com/Repcz/Tool/X/mihomo/Rules/TikTok.list",
+      "parse": "auto",
+      "out": [
+        "social"
+      ],
+      "note": "TikTok",
+      "enabled": true
+    },
+    {
+      "id": "rp-Steam",
+      "upstream": "Repcz/Tool",
+      "url": "https://raw.githubusercontent.com/Repcz/Tool/X/mihomo/Rules/Steam.list",
+      "parse": "auto",
+      "out": [
+        "games"
+      ],
+      "note": "Steam",
+      "enabled": true
+    },
+    {
+      "id": "rp-Game",
+      "upstream": "Repcz/Tool",
+      "url": "https://raw.githubusercontent.com/Repcz/Tool/X/mihomo/Rules/Game.list",
+      "parse": "auto",
+      "out": [
+        "games"
+      ],
+      "note": "游戏平台聚合",
+      "enabled": true
+    },
+    {
+      "id": "rp-Epic",
+      "upstream": "Repcz/Tool",
+      "url": "https://raw.githubusercontent.com/Repcz/Tool/X/mihomo/Rules/Epic.list",
+      "parse": "auto",
+      "out": [
+        "games"
+      ],
+      "note": "Epic",
+      "enabled": true
+    },
+    {
+      "id": "rp-Blizzard",
+      "upstream": "Repcz/Tool",
+      "url": "https://raw.githubusercontent.com/Repcz/Tool/X/mihomo/Rules/Blizzard.list",
+      "parse": "auto",
+      "out": [
+        "games"
+      ],
+      "note": "暴雪",
+      "enabled": true
+    },
+    {
+      "id": "rp-EA",
+      "upstream": "Repcz/Tool",
+      "url": "https://raw.githubusercontent.com/Repcz/Tool/X/mihomo/Rules/EA.list",
+      "parse": "auto",
+      "out": [
+        "games"
+      ],
+      "note": "EA",
+      "enabled": true
+    },
+    {
+      "id": "rp-UBI",
+      "upstream": "Repcz/Tool",
+      "url": "https://raw.githubusercontent.com/Repcz/Tool/X/mihomo/Rules/UBI.list",
+      "parse": "auto",
+      "out": [
+        "games"
+      ],
+      "note": "育碧",
+      "enabled": true
+    },
+    {
+      "id": "rp-Xbox",
+      "upstream": "Repcz/Tool",
+      "url": "https://raw.githubusercontent.com/Repcz/Tool/X/mihomo/Rules/Xbox.list",
+      "parse": "auto",
+      "out": [
+        "games"
+      ],
+      "note": "Xbox",
+      "enabled": true
+    },
+    {
+      "id": "rp-Nintendo",
+      "upstream": "Repcz/Tool",
+      "url": "https://raw.githubusercontent.com/Repcz/Tool/X/mihomo/Rules/Nintendo.list",
+      "parse": "auto",
+      "out": [
+        "games"
+      ],
+      "note": "任天堂",
+      "enabled": true
+    },
+    {
+      "id": "rp-PayPal",
+      "upstream": "Repcz/Tool",
+      "url": "https://raw.githubusercontent.com/Repcz/Tool/X/mihomo/Rules/PayPal.list",
+      "parse": "auto",
+      "out": [
+        "payment"
+      ],
+      "note": "PayPal",
+      "enabled": true
+    },
+    {
+      "id": "rp-Crypto",
+      "upstream": "Repcz/Tool",
+      "url": "https://raw.githubusercontent.com/Repcz/Tool/X/mihomo/Rules/Crypto.list",
+      "parse": "auto",
+      "out": [
+        "payment"
+      ],
+      "note": "加密货币",
+      "enabled": true
+    },
+    {
+      "id": "rp-TronLink",
+      "upstream": "Repcz/Tool",
+      "url": "https://raw.githubusercontent.com/Repcz/Tool/X/mihomo/Rules/TronLink.list",
+      "parse": "auto",
+      "out": [
+        "payment"
+      ],
+      "note": "TronLink 钱包",
+      "enabled": true
+    },
+    {
+      "id": "rp-Porn",
+      "upstream": "Repcz/Tool",
+      "url": "https://raw.githubusercontent.com/Repcz/Tool/X/mihomo/Rules/Porn.list",
+      "parse": "auto",
+      "out": [
+        "adult"
+      ],
+      "note": "成人内容",
+      "enabled": true
+    },
+    {
+      "id": "rp-Google",
+      "upstream": "Repcz/Tool",
+      "url": "https://raw.githubusercontent.com/Repcz/Tool/X/mihomo/Rules/Google.list",
+      "parse": "auto",
+      "out": [
+        "google"
+      ],
+      "note": "Google",
+      "enabled": true
+    },
+    {
+      "id": "rp-Microsoft",
+      "upstream": "Repcz/Tool",
+      "url": "https://raw.githubusercontent.com/Repcz/Tool/X/mihomo/Rules/Microsoft.list",
+      "parse": "auto",
+      "out": [
+        "microsoft"
+      ],
+      "note": "Microsoft",
+      "enabled": true
+    },
+    {
+      "id": "rp-Apple",
+      "upstream": "Repcz/Tool",
+      "url": "https://raw.githubusercontent.com/Repcz/Tool/X/mihomo/Rules/Apple.list",
+      "parse": "auto",
+      "out": [
+        "apple"
+      ],
+      "note": "苹果",
+      "enabled": true
+    },
+    {
+      "id": "rp-AppleProxy",
+      "upstream": "Repcz/Tool",
+      "url": "https://raw.githubusercontent.com/Repcz/Tool/X/mihomo/Rules/AppleProxy.list",
+      "parse": "auto",
+      "out": [
+        "apple"
+      ],
+      "note": "苹果需代理部分",
+      "enabled": true
+    },
+    {
+      "id": "rp-AppleServers",
+      "upstream": "Repcz/Tool",
+      "url": "https://raw.githubusercontent.com/Repcz/Tool/X/mihomo/Rules/AppleServers.list",
+      "parse": "auto",
+      "out": [
+        "apple"
+      ],
+      "note": "苹果服务器",
+      "enabled": true
+    },
+    {
+      "id": "rp-AppleMedia",
+      "upstream": "Repcz/Tool",
+      "url": "https://raw.githubusercontent.com/Repcz/Tool/X/mihomo/Rules/AppleMedia.list",
+      "parse": "auto",
+      "out": [
+        "apple"
+      ],
+      "note": "苹果影音",
+      "enabled": true
+    },
+    {
+      "id": "rp-APNs",
+      "upstream": "Repcz/Tool",
+      "url": "https://raw.githubusercontent.com/Repcz/Tool/X/mihomo/Rules/APNs.list",
+      "parse": "auto",
+      "out": [
+        "apple"
+      ],
+      "note": "Apple 推送",
+      "enabled": true
+    },
+    {
+      "id": "rp-OneDrive",
+      "upstream": "Repcz/Tool",
+      "url": "https://raw.githubusercontent.com/Repcz/Tool/X/mihomo/Rules/OneDrive.list",
+      "parse": "auto",
+      "out": [
+        "cn"
+      ],
+      "note": "OneDrive（国内可用）",
+      "enabled": true
+    },
+    {
+      "id": "rp-Bilibili",
+      "upstream": "Repcz/Tool",
+      "url": "https://raw.githubusercontent.com/Repcz/Tool/X/mihomo/Rules/Bilibili.list",
+      "parse": "auto",
+      "out": [
+        "cn"
+      ],
+      "note": "哔哩哔哩",
+      "enabled": true
+    },
+    {
+      "id": "rp-WeChat",
+      "upstream": "Repcz/Tool",
+      "url": "https://raw.githubusercontent.com/Repcz/Tool/X/mihomo/Rules/WeChat.list",
+      "parse": "auto",
+      "out": [
+        "cn"
+      ],
+      "note": "微信/公众平台",
+      "enabled": true
+    },
+    {
+      "id": "rp-ChinaDomain",
+      "upstream": "Repcz/Tool",
+      "url": "https://raw.githubusercontent.com/Repcz/Tool/X/mihomo/Rules/ChinaDomain.list",
+      "parse": "auto",
+      "out": [
+        "cn"
+      ],
+      "note": "国内域名补充",
+      "enabled": true
+    },
+    {
+      "id": "rp-Direct",
+      "upstream": "Repcz/Tool",
+      "url": "https://raw.githubusercontent.com/Repcz/Tool/X/mihomo/Rules/Direct.list",
+      "parse": "auto",
+      "out": [
+        "cn"
+      ],
+      "note": "国内直连补充",
+      "enabled": true
+    },
+    {
+      "id": "rp-ChinaIP",
+      "upstream": "Repcz/Tool",
+      "url": "https://raw.githubusercontent.com/Repcz/Tool/X/mihomo/Rules/ChinaIP.list",
+      "parse": "auto",
+      "out": [
+        "cnip"
+      ],
+      "note": "国内 IP 段补充",
+      "enabled": true
+    },
+    {
+      "id": "rp-ChinaASN",
+      "upstream": "Repcz/Tool",
+      "url": "https://raw.githubusercontent.com/Repcz/Tool/X/mihomo/Rules/ChinaASN.list",
+      "parse": "auto",
+      "out": [
+        "cnip"
+      ],
+      "note": "国内 ASN",
+      "enabled": true
+    },
+    {
+      "id": "rp-Lan",
+      "upstream": "Repcz/Tool",
+      "url": "https://raw.githubusercontent.com/Repcz/Tool/X/mihomo/Rules/Lan.list",
+      "parse": "auto",
+      "out": [
+        "private"
+      ],
+      "note": "局域网",
+      "enabled": true
+    },
+    {
+      "id": "rp-Reject",
+      "upstream": "Repcz/Tool",
+      "url": "https://raw.githubusercontent.com/Repcz/Tool/X/mihomo/Rules/Reject.list",
+      "parse": "auto",
+      "out": [
+        "ads"
+      ],
+      "note": "广告/拦截聚合",
+      "enabled": true
+    },
+    {
+      "id": "rp-Ads_AWAvenue",
+      "upstream": "Repcz/Tool",
+      "url": "https://raw.githubusercontent.com/Repcz/Tool/X/mihomo/Rules/Ads_AWAvenue.list",
+      "parse": "auto",
+      "out": [
+        "ads",
+        "ads-lite"
+      ],
+      "note": "广告源：Ads_AWAvenue",
+      "enabled": true
+    },
+    {
+      "id": "rp-Ads_DiDiChuXing",
+      "upstream": "Repcz/Tool",
+      "url": "https://raw.githubusercontent.com/Repcz/Tool/X/mihomo/Rules/Ads_DiDiChuXing.list",
+      "parse": "auto",
+      "out": [
+        "ads",
+        "ads-lite"
+      ],
+      "note": "广告源：Ads_DiDiChuXing",
+      "enabled": true
+    },
+    {
+      "id": "rp-Ads_Dlerio",
+      "upstream": "Repcz/Tool",
+      "url": "https://raw.githubusercontent.com/Repcz/Tool/X/mihomo/Rules/Ads_Dlerio.list",
+      "parse": "auto",
+      "out": [
+        "ads",
+        "ads-lite"
+      ],
+      "note": "广告源：Ads_Dlerio",
+      "enabled": true
+    },
+    {
+      "id": "rp-Ads_EasyListChina",
+      "upstream": "Repcz/Tool",
+      "url": "https://raw.githubusercontent.com/Repcz/Tool/X/mihomo/Rules/Ads_EasyListChina.list",
+      "parse": "auto",
+      "out": [
+        "ads",
+        "ads-lite"
+      ],
+      "note": "广告源：Ads_EasyListChina",
+      "enabled": true
+    },
+    {
+      "id": "rp-Ads_EasyListPrivacy",
+      "upstream": "Repcz/Tool",
+      "url": "https://raw.githubusercontent.com/Repcz/Tool/X/mihomo/Rules/Ads_EasyListPrivacy.list",
+      "parse": "auto",
+      "out": [
+        "ads"
+      ],
+      "note": "广告源：Ads_EasyListPrivacy",
+      "enabled": true
+    },
+    {
+      "id": "rp-Ads_limbopro",
+      "upstream": "Repcz/Tool",
+      "url": "https://raw.githubusercontent.com/Repcz/Tool/X/mihomo/Rules/Ads_limbopro.list",
+      "parse": "auto",
+      "out": [
+        "ads",
+        "ads-lite"
+      ],
+      "note": "广告源：Ads_limbopro",
+      "enabled": true
+    },
+    {
+      "id": "rp-Ads_SukkaW",
+      "upstream": "Repcz/Tool",
+      "url": "https://raw.githubusercontent.com/Repcz/Tool/X/mihomo/Rules/Ads_SukkaW.list",
+      "parse": "auto",
+      "out": [
+        "ads"
+      ],
+      "note": "广告源：Ads_SukkaW",
+      "enabled": true
+    },
+    {
+      "id": "rp-AdGuardChinese",
+      "upstream": "Repcz/Tool",
+      "url": "https://raw.githubusercontent.com/Repcz/Tool/X/mihomo/Rules/AdGuardChinese.list",
+      "parse": "auto",
+      "out": [
+        "ads",
+        "ads-lite"
+      ],
+      "note": "广告源：AdGuardChinese",
+      "enabled": true
+    },
+    {
+      "id": "rp-ProxyGFW",
+      "upstream": "Repcz/Tool",
+      "url": "https://raw.githubusercontent.com/Repcz/Tool/X/mihomo/Rules/ProxyGFW.list",
+      "parse": "auto",
+      "out": [
+        "proxy"
+      ],
+      "note": "GFWList",
+      "enabled": true
+    },
+    {
+      "id": "rp-Proxy",
+      "upstream": "Repcz/Tool",
+      "url": "https://raw.githubusercontent.com/Repcz/Tool/X/mihomo/Rules/Proxy.list",
+      "parse": "auto",
+      "out": [
+        "proxy-extra"
+      ],
+      "note": "境外域名聚合（可选兜底）",
+      "enabled": true
+    },
+    {
+      "id": "rp-Cloudflare",
+      "upstream": "Repcz/Tool",
+      "url": "https://raw.githubusercontent.com/Repcz/Tool/X/mihomo/Rules/Cloudflare.list",
+      "parse": "auto",
+      "out": [
+        "proxy-extra"
+      ],
+      "note": "Cloudflare 域名",
+      "enabled": true
+    },
+    {
+      "id": "rp-FILTER_REGION",
+      "upstream": "Repcz/Tool",
+      "url": "https://raw.githubusercontent.com/Repcz/Tool/X/mihomo/Rules/FILTER_REGION.list",
+      "parse": "auto",
+      "out": [
+        "proxy-extra"
+      ],
+      "note": "地区过滤",
+      "enabled": true
+    },
+    {
+      "id": "loy-gfw",
+      "upstream": "Loyalsoldier/clash-rules",
+      "url": "https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/gfw.txt",
+      "parse": "yaml",
+      "out": [
+        "proxy"
+      ],
+      "note": "GFWList 域名",
+      "enabled": true
+    },
+    {
+      "id": "loy-proxy",
+      "upstream": "Loyalsoldier/clash-rules",
+      "url": "https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/proxy.txt",
+      "parse": "yaml",
+      "out": [
+        "proxy-extra"
+      ],
+      "note": "被墙域名全集（可选兜底）",
+      "enabled": true
+    },
+    {
+      "id": "loy-tld-not-cn",
+      "upstream": "Loyalsoldier/clash-rules",
+      "url": "https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/tld-not-cn.txt",
+      "parse": "yaml",
+      "out": [
+        "cn"
+      ],
+      "note": "非中国顶级域直连清单",
+      "enabled": true
+    },
+    {
+      "id": "loy-direct",
+      "upstream": "Loyalsoldier/clash-rules",
+      "url": "https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/direct.txt",
+      "parse": "yaml",
+      "out": [
+        "cn"
+      ],
+      "note": "直连清单",
+      "enabled": true
+    },
+    {
+      "id": "loy-applications.list",
+      "upstream": "Loyalsoldier/clash-rules",
+      "url": "https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/applications.txt",
+      "parse": "yaml",
+      "out": [
+        "proxy-extra"
+      ],
+      "note": "境外应用（可选兜底）",
+      "enabled": true
+    },
+    {
+      "id": "loy-reject",
+      "upstream": "Loyalsoldier/clash-rules",
+      "url": "https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/reject.txt",
+      "parse": "yaml",
+      "out": [
+        "ads"
+      ],
+      "note": "广告清单",
+      "enabled": true
+    },
+    {
+      "id": "loy-cncidr",
+      "upstream": "Loyalsoldier/clash-rules",
+      "url": "https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/cncidr.txt",
+      "parse": "yaml",
+      "out": [
+        "cnip"
+      ],
+      "note": "国内 IP 段",
+      "enabled": true
+    },
+    {
+      "id": "loy-lancidr",
+      "upstream": "Loyalsoldier/clash-rules",
+      "url": "https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/lancidr.txt",
+      "parse": "yaml",
+      "out": [
+        "private"
+      ],
+      "note": "局域网 IP 段",
+      "enabled": true
+    },
+    {
+      "id": "loy-private",
+      "upstream": "Loyalsoldier/clash-rules",
+      "url": "https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/private.txt",
+      "parse": "yaml",
+      "out": [
+        "private"
+      ],
+      "note": "私有域名",
+      "enabled": true
+    },
+    {
+      "id": "loy-telegramcidr",
+      "upstream": "Loyalsoldier/clash-rules",
+      "url": "https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/telegramcidr.txt",
+      "parse": "yaml",
+      "out": [
+        "telegram"
+      ],
+      "note": "Telegram IP 段",
+      "enabled": true
+    },
+    {
+      "id": "loy-apple",
+      "upstream": "Loyalsoldier/clash-rules",
+      "url": "https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/apple.txt",
+      "parse": "yaml",
+      "out": [
+        "cn"
+      ],
+      "note": "苹果中国服务",
+      "enabled": true
+    },
+    {
+      "id": "loy-icloud",
+      "upstream": "Loyalsoldier/clash-rules",
+      "url": "https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/icloud.txt",
+      "parse": "yaml",
+      "out": [
+        "cn"
+      ],
+      "note": "iCloud 中国服务",
+      "enabled": true
+    },
+    {
+      "id": "loy-google",
+      "upstream": "Loyalsoldier/clash-rules",
+      "url": "https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/google.txt",
+      "parse": "yaml",
+      "out": [
+        "google"
+      ],
+      "note": "Google",
+      "enabled": true
+    },
+    {
+      "id": "acl-BanAD",
+      "upstream": "ACL4SSR/ACL4SSR",
+      "url": "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/BanAD.list",
+      "parse": "auto",
+      "out": [
+        "ads",
+        "ads-lite"
+      ],
+      "note": "广告源：BanAD",
+      "enabled": true
+    },
+    {
+      "id": "acl-BanEasyList",
+      "upstream": "ACL4SSR/ACL4SSR",
+      "url": "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/BanEasyList.list",
+      "parse": "auto",
+      "out": [
+        "ads"
+      ],
+      "note": "广告源：BanEasyList",
+      "enabled": true
+    },
+    {
+      "id": "acl-BanEasyListChina",
+      "upstream": "ACL4SSR/ACL4SSR",
+      "url": "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/BanEasyListChina.list",
+      "parse": "auto",
+      "out": [
+        "ads"
+      ],
+      "note": "广告源：BanEasyListChina",
+      "enabled": true
+    },
+    {
+      "id": "acl-BanEasyPrivacy",
+      "upstream": "ACL4SSR/ACL4SSR",
+      "url": "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/BanEasyPrivacy.list",
+      "parse": "auto",
+      "out": [
+        "ads"
+      ],
+      "note": "广告源：BanEasyPrivacy",
+      "enabled": true
+    },
+    {
+      "id": "acl-BanProgramAD",
+      "upstream": "ACL4SSR/ACL4SSR",
+      "url": "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/BanProgramAD.list",
+      "parse": "auto",
+      "out": [
+        "ads",
+        "ads-lite"
+      ],
+      "note": "广告源：BanProgramAD",
+      "enabled": true
+    },
+    {
+      "id": "acl-ProxyGFWlist",
+      "upstream": "ACL4SSR/ACL4SSR",
+      "url": "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/ProxyGFWlist.list",
+      "parse": "auto",
+      "out": [
+        "proxy"
+      ],
+      "note": "GFWList",
+      "enabled": true
+    },
+    {
+      "id": "acl-ChinaDomain",
+      "upstream": "ACL4SSR/ACL4SSR",
+      "url": "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/ChinaDomain.list",
+      "parse": "auto",
+      "out": [
+        "cn"
+      ],
+      "note": "国内域名",
+      "enabled": true
+    },
+    {
+      "id": "acl-ChinaMedia",
+      "upstream": "ACL4SSR/ACL4SSR",
+      "url": "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/ChinaMedia.list",
+      "parse": "auto",
+      "out": [
+        "cn"
+      ],
+      "note": "国内媒体",
+      "enabled": true
+    },
+    {
+      "id": "acl-ChinaIp",
+      "upstream": "ACL4SSR/ACL4SSR",
+      "url": "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/ChinaIp.list",
+      "parse": "auto",
+      "out": [
+        "cnip"
+      ],
+      "note": "国内 IP",
+      "enabled": true
+    },
+    {
+      "id": "acl-ChinaIpV6",
+      "upstream": "ACL4SSR/ACL4SSR",
+      "url": "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/ChinaIpV6.list",
+      "parse": "auto",
+      "out": [
+        "cnip"
+      ],
+      "note": "国内 IPv6",
+      "enabled": true
+    },
+    {
+      "id": "acl-ChinaCompanyIp",
+      "upstream": "ACL4SSR/ACL4SSR",
+      "url": "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/ChinaCompanyIp.list",
+      "parse": "auto",
+      "out": [
+        "cnip"
+      ],
+      "note": "国内企业网段",
+      "enabled": true
+    },
+    {
+      "id": "acl-GoogleCN",
+      "upstream": "ACL4SSR/ACL4SSR",
+      "url": "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/GoogleCN.list",
+      "parse": "auto",
+      "out": [
+        "cn"
+      ],
+      "note": "谷歌中国服务",
+      "enabled": true
+    },
+    {
+      "id": "acl-Apple",
+      "upstream": "ACL4SSR/ACL4SSR",
+      "url": "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Apple.list",
+      "parse": "auto",
+      "out": [
+        "cn"
+      ],
+      "note": "苹果中国服务",
+      "enabled": true
+    },
+    {
+      "id": "acl-LocalAreaNetwork",
+      "upstream": "ACL4SSR/ACL4SSR",
+      "url": "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/LocalAreaNetwork.list",
+      "parse": "auto",
+      "out": [
+        "private"
+      ],
+      "note": "局域网",
+      "enabled": true
+    },
+    {
+      "id": "aeth-custom-direct",
+      "upstream": "Aethersailor/Custom_OpenClash_Rules",
+      "url": "https://raw.githubusercontent.com/Aethersailor/Custom_OpenClash_Rules/main/rule/Custom_Direct_Domain.yaml",
+      "parse": "yaml",
+      "out": [
+        "cn"
+      ],
+      "note": "自定义强制直连域名",
+      "enabled": true
+    },
+    {
+      "id": "aeth-custom-proxy",
+      "upstream": "Aethersailor/Custom_OpenClash_Rules",
+      "url": "https://raw.githubusercontent.com/Aethersailor/Custom_OpenClash_Rules/main/rule/Custom_Proxy_Domain.yaml",
+      "parse": "yaml",
+      "out": [
+        "proxy-extra"
+      ],
+      "note": "自定义强制代理域名",
+      "enabled": true
+    },
+    {
+      "id": "aeth-lan",
+      "upstream": "Aethersailor/Custom_OpenClash_Rules",
+      "url": "https://raw.githubusercontent.com/Aethersailor/Custom_OpenClash_Rules/main/rule/Lan.list",
+      "parse": "auto",
+      "out": [
+        "private"
+      ],
+      "note": "局域网规则",
+      "enabled": true
+    },
+    {
+      "id": "aeth-game-cdn",
+      "upstream": "Aethersailor/Custom_OpenClash_Rules",
+      "url": "https://raw.githubusercontent.com/Aethersailor/Custom_OpenClash_Rules/main/rule/Game_Download_CDN.list",
+      "parse": "auto",
+      "out": [
+        "cn"
+      ],
+      "note": "游戏下载 CDN 直连",
+      "enabled": true
+    },
+    {
+      "id": "aeth-steam-cdn",
+      "upstream": "Aethersailor/Custom_OpenClash_Rules",
+      "url": "https://raw.githubusercontent.com/Aethersailor/Custom_OpenClash_Rules/main/rule/Steam_CDN.list",
+      "parse": "auto",
+      "out": [
+        "cn"
+      ],
+      "note": "Steam 下载 CDN 直连",
+      "enabled": true
+    }
+  ]
+}
