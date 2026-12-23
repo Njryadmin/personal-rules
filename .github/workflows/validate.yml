@@ -1,0 +1,38 @@
+name: Validate config
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  mihomo:
+    name: mihomo config test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Sync upstream rule sets
+        shell: pwsh
+        run: ./scripts/sync.ps1 -Refresh
+
+      - name: Download mihomo core
+        shell: bash
+        run: |
+          set -e
+          VER=$(curl -fsSL https://api.github.com/repos/MetaCubeX/mihomo/releases/latest | grep -o '"tag_name": *"[^"]*"' | cut -d'"' -f4)
+          echo "mihomo version: $VER"
+          curl -fsSL -o mihomo.zip "https://github.com/MetaCubeX/mihomo/releases/download/$VER/mihomo-linux-amd64-compatible-$VER.zip"
+          unzip -q mihomo.zip
+          chmod +x mihomo-linux-amd64-compatible
+          sudo mv mihomo-linux-amd64-compatible /usr/local/bin/mihomo
+
+      - name: Prepare offline test config
+        shell: bash
+        run: python3 scripts/make_test_config.py
+
+      - name: mihomo -t
+        run: mihomo -t -f test/config.yaml -d test

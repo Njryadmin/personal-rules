@@ -1,0 +1,39 @@
+name: Sync upstream rules
+
+on:
+  schedule:
+    # 每天 03:17 UTC+8（DustinWin 的 geodata 凌晨 3 点构建，错开避免抢构建）
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-rules
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      # ubuntu-latest 自带 PowerShell 7（pwsh），无需额外安装
+      - name: Sync upstream rule sets
+        shell: pwsh
+        run: ./scripts/sync.ps1 -Refresh
+
+      - name: Summary
+        shell: bash
+        run: |
+          set -e
+          python3 scripts/summary.py > summary.md
+          cat summary.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Commit changes
+        uses: stefanzweifel/git-auto-commit-action@v5
+        with:
+          commit_message: "chore(rules): sync upstream"
+          file_pattern: dist/**
