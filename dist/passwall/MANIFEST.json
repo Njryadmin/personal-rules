@@ -1,6 +1,6 @@
 {
-  "generated": "2026-12-24T04:02:11Z",
-  "generated_label": "2026-12-24 04:02 UTC",
+  "generated": "2026-12-24T04:31:24Z",
+  "generated_label": "2026-12-24 04:31 UTC",
   "repository": "Njryadmin/personal-rules@main",
   "target": "OpenWrt PassWall / PassWall2 (Sing-Box / Xray shunt_rules)",
   "group": "PWS",
@@ -10,7 +10,7 @@
     "protocol": "_shunt",
     "shunt_group": "PWS",
     "domainStrategy": "IPOnDemand",
-    "note": "分流节点的 type 取 Xray 或 sing-box，出口节点由安装脚本 --node 参数指定（写入 default_node）。id 即 UCI section 名，只能含字母/数字/下划线（不能带连字符，否则 uci 解析报 invalid character in name field）。"
+    "note": "分流节点的 type 取 Xray 或 sing-box。出口节点不在模板里预设：default_node 写 '_direct'（PassWall 对「未指定」的默认值，LuCI 的 Default 行也显示直连），装完由用户在 LuCI「节点列表 → 编辑 pws_shunt → Default 行」选自己的出口节点；安装脚本 --node 只作可选预设。id 即 UCI section 名，只能含字母/数字/下划线（不能带连字符，否则 uci 解析报 invalid character in name field）。"
   },
   "geo": {
     "provider": "MetaCubeX/meta-rules-dat",

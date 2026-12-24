@@ -101,13 +101,13 @@ private(局域网) → ads(广告) → adult → networktest(测速)
 
 ```sh
 wget -qO /tmp/pws-install.sh https://raw.githubusercontent.com/Njryadmin/personal-rules/main/dist/passwall/install.sh
-sh /tmp/pws-install.sh --node <你的出口节点section>
+sh /tmp/pws-install.sh                        # 出口节点不用传；默认 --core xray，节点全是 sing-box 就加 --core sing-box
 ```
 
-- 找 section 名：`uci show passwall | grep "=nodes" | cut -d. -f2 | cut -d= -f1`（PassWall2 换成 `passwall2`）
+- **出口节点不在脚本里预设**：分流节点的 `default_node` 留 `_direct`（PassWall 对「未指定」的默认值，LuCI 的 Default 行同样显示「直连」），脚本不替用户选。装完到 LuCI「节点列表 → 编辑 `pws_shunt`」把 **Default** 行选成你自己的出口节点——代理类规则（`_default`）都用它，单条规则也能单独指定。重跑安装脚本会沿用你在 LuCI 里已经选好的节点（`--node <section>` 只是可选预设，批量部署才用；找 section 名：`uci show passwall | grep "=nodes" | cut -d. -f2 | cut -d= -f1`，PassWall2 换成 `passwall2`）。没选之前代理类规则按直连走
 - 脚本幂等（重跑即更新）；改配置前把 `/etc/config/<app>` 备份到 `/tmp/<app>.pws.bak.<时间>`，写入后做冒烟校验，失败自动回滚
-- 常用参数：`--dry-run` 只预览 · `--uninstall` 卸载 · `--core sing-box` 换内核 · `--geo-source jsdelivr` 换 Geo 源 · `--rules-only` 只装规则 · `--update-geo` 立刻更新 geo 文件
-- 装完在 LuCI「基本设置 → 主节点」选 **PWS 分流总节点**，并在「规则管理」点一次 GeoSite/GeoIP 更新（或安装时加 `--update-geo`）
+- 常用参数：`--dry-run` 只预览 · `--uninstall` 卸载 · `--core sing-box` 换内核 · `--geo-source jsdelivr` 换 Geo 源 · `--rules-only` 只装规则 · `--update-geo` 立刻更新 geo 文件 · `--node <section>` 可选预设出口节点
+- 装完在 LuCI「基本设置 → 主节点」选 **PWS 分流总节点**，在「节点列表 → 编辑 pws_shunt」的 Default 行选出口节点，并在「规则管理」点一次 GeoSite/GeoIP 更新（或安装时加 `--update-geo`）
 
 > 细节（分流节点字段、手动安装、与 Mihomo 版的差异、校验命令）见 [`dist/passwall/README.md`](dist/passwall/README.md)。
 

@@ -202,6 +202,7 @@ PassWall 的 `rule_update.lua` 默认 Geo 地址是 Loyalsoldier 的 geoip/geosi
 - 规则是 uci `config shunt_rules '<id>'`，字段：`remarks` / `group` / `domain_list` / `ip_list` / `network`(`tcp,udp`|`tcp`|`udp`) / `port` / `protocol`（MultiValue：`http` `tls` `quic` `bittorrent`）。`remarks` 不能重复。
 - **UCI section 名只允许 `[A-Za-z0-9_]`**：带连字符的 `config nodes 'pws-shunt'` 会让真实 `uci` 直接报 `Parse error (invalid character in name field)`。所以节点 id 用 `pws_shunt`，生成器 `make_passwall.py` 也加了同名校验（开发机 mock 起初没校验这一点，才让这个错误漏到了实机）。
 - 分流节点是 `config nodes`，`option protocol '_shunt'`、`option type 'Xray'` 或 `'sing-box'`、`option shunt_group` 必须与规则的 `option group` **严格相等**（`util_xray.lua`：`if node["shunt_group"] ~= e.group then return end`）；每条规则的目标存在分流节点上的同名 option：`_direct` / `_blackhole` / `_default` / 具体节点 section 名，兜底是 `default_node`。
+- **出口节点不预设，交给用户在 LuCI 里选**：`util_xray.lua` / `util_sing-box.lua` 都是 `local default_node_id = node.default_node or "_direct"`（`_direct` 也会让 `dns.final = "direct"`），LuCI 分流节点表单（`shunt_options.lua`）里 Default 行同样 `_node_default = "_direct"`。所以模板把 `default_node` 写 `_direct`（=「未指定」，没选之前代理类规则 `_default` 直连、不会误走别家节点），`--node` 只是可选预设；重跑脚本会先读已有的 `pws_shunt.default_node` 并在它仍指向存在节点时沿用——用户在 LuCI 里选好的出口不会被更新覆盖，只有显式 `--node` 才覆盖。
 - **裸域名语义不同**：`util_sing-box.lua` 把没有前缀的域名当 `domain_keyword`（子串匹配），Xray 当后缀匹配。所以生成的规则一律显式写 `domain:` / `full:` / `geosite:`。
 - **只有 `protocol` 的规则**：`util_xray.lua` 里没有域名/IP 的规则，只有 `protocol` 非空时才会生成（QUIC 拦截规则靠这个，必须带 `option protocol 'quic'`）。
 - `_shunt` 节点默认开 sniffing（`destOverride = {"http","tls","quic"}`），QUIC 协议识别依赖它；Sing-Box 内核会在用户规则后自己追加 QUIC/UDP443 拒绝规则。
@@ -250,7 +251,7 @@ PassWall 的 `rule_update.lua` 默认 Geo 地址是 Loyalsoldier 的 geoip/geosi
 环境：`luci-app-passwall 26.12.13-r1`（PassWall v1，没装 PassWall2）、`sing-box 1.14.9`、`xray-core 26.11.9`、`geoview 0.2.9`；路由器已有 200+ 个节点全是 `type=sing-box`（anytls / hysteria2 / urltest），所以分流节点用 `--core sing-box`、`--node` 指向当时的默认 urltest 节点。
 
 1. 第一次实机安装就踩坑：规则段追加后 `uci commit` 报 `uci: Parse error (invalid character in name field) at line 5199`，原因是节点 section 名带了连字符（`pws-shunt`）。脚本按设计把备份 `/etc/config/passwall` 恢复回去（`PWS_*` 为 0、主节点未变），没有留下半截配置。
-2. 改成 `pws_shunt`（并在 mock `uci` 里补上 section 名合法性校验，复现同样的 Parse error）后安装成功：`PWS_*` 规则 + `pws_shunt`（`type=sing-box`、`protocol=_shunt`、`shunt_group=PWS`、`default_node=<urltest 节点>`、`domainStrategy=IPOnDemand`）写进 `/etc/config/passwall`，脚本里 `uci commit` / 数量校验 / 节点字段冒烟校验全部通过。
+2. 改成 `pws_shunt`（并在 mock `uci` 里补上 section 名合法性校验，复现同样的 Parse error）后安装成功：`PWS_*` 规则 + `pws_shunt`（`type=sing-box`、`protocol=_shunt`、`shunt_group=PWS`、`default_node=<urltest 节点>`、`domainStrategy=IPOnDemand`）写进 `/etc/config/passwall`，脚本里 `uci commit` / 数量校验 / 节点字段冒烟校验全部通过。（随后把脚本改成**不预设出口节点**：模板 `default_node` 写 `_direct`，`--node` 变成可选预设；重跑脚本会沿用已有的 `pws_shunt.default_node`，LuCI 里选好的出口不会被更新覆盖。路由器上的 `default_node=14eic282` 就是当初用 `--node` 装的，等效于在 LuCI 的 Default 行选它。）
 3. 主节点切到 `pws_shunt` 并 `restart` 后（restart 用时约 4 秒）：
    - 生成的 `/tmp/etc/passwall/acl/default/global.json` 里，18 条启用规则按预期顺序出现在 `route.rules`，出口分别映射到 `direct` / `reject` / `urltest-<出口>`；可选规则 `PWS_ProxyExtra` 未启用所以没出现；sing-box 内建 QUIC 拒绝规则排在我们那条 `reject udp/443 quic` 后面。
    - 68 个 geosite + 3 个 geoip 标签经 geoview 转成 71 个 `.srs` 文件放在 `/tmp/etc/passwall_tmp/singbox_srss/`（合计 836 KB），`sing-box check -c global.json` 返回 0，进程稳定。

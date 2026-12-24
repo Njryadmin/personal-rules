@@ -8,7 +8,7 @@ REPO_BASE="${PWS_BASE_URL:-https://raw.githubusercontent.com/Njryadmin/personal-
 GROUP='PWS'
 NODE_ID='pws_shunt'
 DEFAULT_GEO_SOURCE='github'
-GENERATED='2026-12-24 04:02 UTC'
+GENERATED='2026-12-24 04:31 UTC'
 
 APP=''
 NODE=''
@@ -28,7 +28,10 @@ personal-rules · PassWall / PassWall2 分流规则安装脚本（生成于 $GEN
 
 用法: sh install.sh --node <出口节点section> [选项]
 
-  --node <section>          代理出口节点 section（写入分流节点 default_node；代理类规则走 _default 即指向它）
+  --node <section>          可选：预设出口节点（写入分流节点 default_node）。不传则不替用户选：
+                            default_node 留 _direct（PassWall 对「未指定」的默认值），装完到
+                            LuCI「节点列表 → 编辑 $NODE_ID → Default 行」自己选；
+                            重跑脚本时沿用你在 LuCI 里已经选好的节点
   --core xray|sing-box      分流节点核心类型（默认 xray）
   --app passwall|passwall2  同时装了二者时指定（默认自动探测）
   --geo-source github|jsdelivr   GeoIP/GeoSite 下载源（默认 $DEFAULT_GEO_SOURCE）
@@ -205,22 +208,31 @@ RULE_COUNT="$(grep -c "^config shunt_rules 'PWS_" "$RULES_SRC" || true)"
 
 # ---------------------------------------------------------------- 参数检查
 if [ "$RULES_ONLY" != "1" ]; then
-	[ -n "$NODE" ] || {
-		echo "错误: 缺少 --node <出口节点section>。当前可选节点：" >&2
-		list_nodes >&2
-		echo "请重跑: sh install.sh --node <section>（或加 --rules-only 只装规则，分流节点自己在 LuCI 建）" >&2
-		exit 1
-	}
-	case "$NODE" in
-		_default|_direct|_blackhole|"$NODE_ID") die "--node 需要是你的代理出口节点 section，不能用 $NODE" ;;
-		*[!A-Za-z0-9_.-]*) die "--node 只能是节点 section 名（字母、数字、_ . -）：$NODE" ;;
-	esac
-	NTYPE="$(uci -q get "$APP.$NODE" 2>/dev/null || true)"
-	[ -n "$NTYPE" ] || {
-		echo "错误: 节点 section '$NODE' 不存在。当前可选节点：" >&2
-		list_nodes >&2
-		exit 1
-	}
+	# 出口节点不强制：--node 只是可选预设。都不传时 default_node 用 _direct（PassWall 对「未指定」的默认），
+	# 由用户装完在 LuCI「节点列表 → 编辑 $NODE_ID → Default 行」自己选；重跑脚本要沿用已有选择。
+	if [ -n "$NODE" ]; then
+		case "$NODE" in
+			_default|_direct|_blackhole|"$NODE_ID") die "--node 需要是你的代理出口节点 section，不能用 $NODE" ;;
+			*[!A-Za-z0-9_.-]*) die "--node 只能是节点 section 名（字母、数字、_ . -）：$NODE" ;;
+		esac
+		NTYPE="$(uci -q get "$APP.$NODE" 2>/dev/null || true)"
+		[ -n "$NTYPE" ] || {
+			echo "错误: 节点 section '$NODE' 不存在。当前可选节点：" >&2
+			list_nodes >&2
+			exit 1
+		}
+		EFFECTIVE_DEFAULT="$NODE"
+	else
+		PREV_DEFAULT="$(uci -q get "$APP.$NODE_ID.default_node" 2>/dev/null || true)"
+		# 之前选的节点已经不在了（被删）就回到未指定，避免 default_node 指向空节点
+		if [ -n "$PREV_DEFAULT" ] && [ -z "$(uci -q get "$APP.$PREV_DEFAULT" 2>/dev/null || true)" ]; then
+			PREV_DEFAULT=''
+		fi
+		case "$PREV_DEFAULT" in
+			""|_default|_direct) EFFECTIVE_DEFAULT='_direct' ;;
+			*) EFFECTIVE_DEFAULT="$PREV_DEFAULT" ;;
+		esac
+	fi
 	if [ -n "$NODE_FILE" ]; then
 		[ -f "$NODE_FILE" ] || die "找不到 $NODE_FILE"
 		NODE_TPL="$NODE_FILE"
@@ -229,7 +241,9 @@ if [ "$RULES_ONLY" != "1" ]; then
 		echo "下载分流节点模板: $REPO_BASE/shunt-node.template.uci"
 		fetch "$REPO_BASE/shunt-node.template.uci" "$NODE_TPL" || die "分流节点模板下载失败（可用 --node-file 指定本地文件）"
 	fi
-	sed -e "s|__PROXY_NODE__|$NODE|g" -e "s|__CORE__|$CORE_TYPE|g" "$NODE_TPL" > "$TMP_DIR/node.uci"
+	# 模板里 default_node 是字面量 '_direct'（旧版模板是占位符 __PROXY_NODE__），两种都兼容
+	sed -e "s|__CORE__|$CORE_TYPE|g" -e "s|__PROXY_NODE__|$EFFECTIVE_DEFAULT|g" "$NODE_TPL" > "$TMP_DIR/node.raw"
+	sed -e "s|option default_node '_direct'|option default_node '$EFFECTIVE_DEFAULT'|" "$TMP_DIR/node.raw" > "$TMP_DIR/node.uci"
 	grep -q "^config nodes '$NODE_ID'" "$TMP_DIR/node.uci" || die "$NODE_TPL 看起来不是本仓库的 shunt-node.template.uci"
 fi
 
@@ -238,7 +252,7 @@ if [ "$DRY_RUN" = "1" ]; then
 	echo "===== [dry-run] 将写入 $CONFIG_FILE 的规则段（$RULE_COUNT 条）====="
 	cat "$RULES_SRC"
 	if [ "$RULES_ONLY" != "1" ]; then
-		echo "===== [dry-run] 分流节点 $NODE_ID（core=$CORE_TYPE, node=$NODE）====="
+		echo "===== [dry-run] 分流节点 $NODE_ID（core=$CORE_TYPE, default_node=$EFFECTIVE_DEFAULT）====="
 		cat "$TMP_DIR/node.uci"
 	fi
 	echo "===== [dry-run] Geo 源（$GEO_SOURCE）====="
@@ -324,8 +338,14 @@ echo ""
 echo "完成："
 echo "  - 规则: $GROUP 组 PWS_* 共 $RULE_COUNT 条（按优先级顺序写入）"
 if [ "$RULES_ONLY" != "1" ]; then
-	echo "  - 分流节点: $NODE_ID（$CORE_TYPE，shunt_group=$GROUP，default_node=$NODE）"
-	echo "  - 兜底（default_node）→ $NODE；代理类规则用 _default 跟随它"
+	echo "  - 分流节点: $NODE_ID（$CORE_TYPE，shunt_group=$GROUP，default_node=$EFFECTIVE_DEFAULT）"
+	if [ "$EFFECTIVE_DEFAULT" = "_direct" ]; then
+		echo "  - 出口节点未指定（default_node=_direct）：代理类规则现在按直连走；请到 LuCI「节点列表 → 编辑 $NODE_ID → Default 行」选你自己的出口节点"
+	elif [ -n "$NODE" ]; then
+		echo "  - 兜底（default_node）→ $NODE（--node 预设）；代理类规则用 _default 跟随它"
+	else
+		echo "  - 兜底（default_node）→ $EFFECTIVE_DEFAULT（沿用你在 LuCI 里选好的出口节点）；代理类规则用 _default 跟随它"
+	fi
 else
 	echo "  - 未创建分流节点（--rules-only）：请在 LuCI 新建分流节点，分流规则组选 $GROUP"
 fi
@@ -334,5 +354,5 @@ echo "                         $GEOSITE_URL"
 echo ""
 echo "后续："
 echo "  1) 首次安装请在 LuCI「规则管理 → 规则版本」里更新 GeoSite/GeoIP（或重跑并加 --update-geo）"
-echo "  2) 在「节点列表」把 $NODE_ID 设为当前主节点；要给 AI/流媒体单独指定地区，编辑 $NODE_ID 改对应规则的目标节点"
-echo "  3) 更新规则：重跑本脚本（同一个 --node 即可，脚本幂等）；卸载：sh install.sh --uninstall"
+echo "  2) 在「基本设置 → 主节点」把 $NODE_ID 设为当前主节点；再在「节点列表 → 编辑 $NODE_ID」的 Default 行选出口节点（代理类规则都用它；AI/流媒体等单条规则也能单独指定）"
+echo "  3) 更新规则：重跑本脚本即可（幂等，会沿用你在 LuCI 里选好的出口节点；--node 只是可选预设）；卸载：sh install.sh --uninstall"

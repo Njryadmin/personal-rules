@@ -151,7 +151,10 @@ def render_node_template(cfg: dict, rules: list, stamp: str) -> str:
     lines = [
         "# ============================================================",
         "# personal-rules · PassWall / PassWall2 分流节点模板（type: _shunt）",
-        "# 由安装脚本 install.sh 替换 __PROXY_NODE__（出口节点 section）与 __CORE__（Xray / sing-box）后写入 uci",
+        "# 由安装脚本 install.sh 替换 __CORE__（Xray / sing-box）后写入 uci",
+        "# 出口节点故意不预设：default_node 保持 '_direct'（PassWall 对「未指定」的默认值，LuCI 的 Default 行也显示「直连」）。",
+        "# 装完到 LuCI「节点列表 → 编辑 " + node["id"] + " → Default 行」选你自己的出口节点（代理类规则都用它，单条规则也能单独选）；",
+        "# 安装脚本 --node <section> 只作可选预设，重跑脚本会沿用你在 LuCI 里已经选好的节点。",
         f"# 生成: scripts/make_passwall.py ← config/passwall.json    {stamp}",
         "# 规则组 shunt_group = " + node["shunt_group"] + "：只应用 group 相同的 PWS_* 规则",
         "# ============================================================",
@@ -161,7 +164,7 @@ def render_node_template(cfg: dict, rules: list, stamp: str) -> str:
         "\toption type '__CORE__'",
         f"\toption protocol '{node['protocol']}'",
         f"\toption shunt_group '{node['shunt_group']}'",
-        "\toption default_node '__PROXY_NODE__'",
+        "\toption default_node '_direct'",
         f"\toption domainStrategy '{node['domainStrategy']}'",
     ]
     for rule in rules:
@@ -221,25 +224,25 @@ def render_readme(cfg: dict, repo: dict, rules: list, stamp: str) -> str:
     a("|---|---|")
     a("| `install.sh` | 路由器上运行的安装脚本（幂等，重跑即更新；支持卸载 / dry-run） |")
     a("| `shunt-rules.uci` | 纯规则段：`config shunt_rules` × " + str(len(rules)) + "，可直接追加到 `/etc/config/passwall(2)` |")
-    a("| `shunt-node.template.uci` | 分流节点（`protocol '_shunt'`）模板，含每条规则的默认落点；安装脚本会替换占位符后写入 |")
+    a("| `shunt-node.template.uci` | 分流节点（`protocol '_shunt'`）模板，含每条规则的默认落点；安装脚本替换 `__CORE__` 后写入。出口节点不预设：`default_node` 留 `_direct`，装完在 LuCI 的 Default 行选 |")
     a("| `MANIFEST.json` | 规则、引用标签、geo 地址的机器可读清单 |")
     a("")
     a("## 一键安装（推荐）")
     a("")
-    a("在路由器 SSH 里执行（把 `--node` 换成你的出口节点 section 名）：")
+    a("在路由器 SSH 里执行（出口节点不用写死，装完到 LuCI 里选）：")
     a("")
     a("```sh")
     a(f"wget -qO /tmp/pws-install.sh {raw_base}/install.sh")
-    a("sh /tmp/pws-install.sh --node <你的出口节点section>")
+    a("sh /tmp/pws-install.sh                        # 默认 --core xray；节点全是 sing-box 就加 --core sing-box")
     a("```")
     a("")
-    a("找 section 名：`uci show passwall | grep \"=nodes\" | cut -d. -f2 | cut -d= -f1`（PassWall2 把 `passwall` 换成 `passwall2`）。")
+    a("**出口节点不在脚本里预设**：分流节点的 `default_node` 留 `_direct`（PassWall 对「未指定」的默认值，LuCI 的 Default 行同样显示「直连」），脚本不替用户选。装完到 LuCI「节点列表 → 编辑 `" + node["id"] + "`」把 **Default** 行选成你自己的出口节点——代理类规则（`_default`）都用它，单条规则也能单独指定。重跑安装脚本会沿用你在 LuCI 里已经选好的节点；想安装时就预设（批量部署）：`sh /tmp/pws-install.sh --node <出口节点section>`，找 section 名：`uci show passwall | grep \"=nodes\" | cut -d. -f2 | cut -d= -f1`（PassWall2 把 `passwall` 换成 `passwall2`）。没选之前代理类规则会按直连走。")
     a("")
     a("脚本会做这些事：")
     a("")
     a("1. 备份 `/etc/config/<app>` 到 `/tmp/`；删除旧的 `PWS_*` 规则段与 `" + node["id"] + "` 节点（可重复执行）")
     a("2. 追加 `shunt-rules.uci` 的 " + str(len(rules)) + " 条规则（`option group '" + group + "'`）")
-    a("3. 按 `--node` / `--core` 写入分流节点 `" + node["id"] + "`：直连类 → `_direct`，拦截类 → `_blackhole`，代理类 → `_default`（跟随默认出口 = `--node`）")
+    a("3. 按 `--core` 写入分流节点 `" + node["id"] + "`：直连类 → `_direct`，拦截类 → `_blackhole`，代理类 → `_default`（跟随分流节点的 Default 行）；`default_node` 不预设（留 `_direct`），传了 `--node` 或之前已在 LuCI 选过才会写具体节点")
     a("4. 把 GeoIP/GeoSite 更新地址写成 MetaCubeX，并打开 `geoip_update` / `geosite_update`")
     a("5. `uci commit` 并重启服务")
     a("")
@@ -247,7 +250,7 @@ def render_readme(cfg: dict, repo: dict, rules: list, stamp: str) -> str:
     a("")
     a("| 参数 | 说明 |")
     a("|---|---|")
-    a("| `--node <section>` | 出口节点 section 名（写入分流节点 `default_node`；代理类规则走 `_default` 即指向它） |")
+    a("| `--node <section>` | 可选：预设出口节点（写入分流节点 `default_node`）。不传就留 `_direct`，装完到 LuCI「节点列表 → 编辑 `" + node["id"] + "` → Default 行」自己选；重跑脚本时沿用已有选择 |")
     a("| `--core xray\\|sing-box` | 分流节点核心类型，默认 `xray` |")
     a("| `--app passwall\\|passwall2` | 同时装了二者时指定，默认自动探测 |")
     a("| `--geo-source github\\|jsdelivr` | Geo 数据下载源，默认 `github`（release 最新版） |")
@@ -298,7 +301,7 @@ def render_readme(cfg: dict, repo: dict, rules: list, stamp: str) -> str:
         note = rule["remarks"] + ("（可选）" if rule.get("optional") else "")
         a(f"| {index} | `{rule['id']}` | {note} | {'<br>'.join(parts)} | `{rule['target']}` | `{mirror}` |")
     a("")
-    a("分流节点的 `default_node`（兜底）= `--node` 指定的出口节点，等价于 Mihomo 版 `MATCH → Final`。")
+    a("分流节点的 `default_node`（LuCI 里的 **Default** 行，兜底）= 你在 LuCI 里选的出口节点（或 `--node` 预设的那个），等价于 Mihomo 版 `MATCH → Final`。脚本不替用户选：没选之前它是 `_direct`，代理类规则（`_default`）会直连——所以装完第一件事是到 LuCI 的 Default 行选节点。")
     a("想让 AI / 流媒体 / 社交走不同地区的节点：LuCI「节点列表 → 编辑 `" + node["id"] + "`」，在分流规则表里把对应规则从「使用默认节点」改成具体节点即可，不用改文件。")
     a("")
     a("## 与 Mihomo / Shadowrocket 版的差异")
@@ -315,8 +318,8 @@ def render_readme(cfg: dict, repo: dict, rules: list, stamp: str) -> str:
     a("## 更新与卸载")
     a("")
     a("```sh")
-    a("# 更新（重跑即更新规则 + 刷新分流节点选项，出口节点不变就传同一个 --node）")
-    a("sh /tmp/pws-install.sh --node <你的出口节点section>")
+    a("# 更新（重跑即更新规则 + 刷新分流节点选项；会沿用你在 LuCI 里选好的出口节点）")
+    a("sh /tmp/pws-install.sh")
     a("")
     a("# 卸载")
     a("sh /tmp/pws-install.sh --uninstall")
