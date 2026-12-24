@@ -26,7 +26,7 @@ usage() {
 	cat <<EOF
 personal-rules · PassWall / PassWall2 分流规则安装脚本（生成于 $GENERATED）
 
-用法: sh install.sh --node <出口节点section> [选项]
+用法: sh install.sh [--node <出口节点section>] [选项]
 
   --node <section>          可选：预设出口节点（写入分流节点 default_node）。不传则不替用户选：
                             default_node 留 _direct（PassWall 对「未指定」的默认值），装完到
