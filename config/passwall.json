@@ -152,25 +152,55 @@
       "why": "X / Facebook / Instagram / Reddit / TikTok（meta 含 FB/IG/WhatsApp/Threads；用 twitter 而不是 x，避免把 x.ai 从 AI 规则里抢走）"
     },
     {
+      "id": "PWS_GamesCN",
+      "remarks": "PWS·国内游戏平台",
+      "target": "_direct",
+      "mirror": "games",
+      "domain_list": [
+        "geosite:steam@cn",
+        "geosite:category-games@cn",
+        "geosite:category-games-cn",
+        "geosite:category-game-platforms-download@cn",
+        "geosite:category-game-accelerator-cn"
+      ],
+      "ip_list": [
+        "45.121.184.0/24",
+        "103.10.124.0/23",
+        "103.28.54.0/24",
+        "146.66.152.0/24",
+        "146.66.155.0/24",
+        "153.254.86.0/24",
+        "155.133.224.0/22",
+        "155.133.230.0/24",
+        "155.133.232.0/23",
+        "155.133.234.0/24",
+        "155.133.236.0/22",
+        "155.133.240.0/23",
+        "155.133.244.0/23",
+        "155.133.246.0/24",
+        "155.133.248.0/21",
+        "162.254.192.0/21",
+        "185.25.182.0/23",
+        "190.217.32.0/22",
+        "192.69.96.0/22",
+        "205.196.6.0/24",
+        "208.64.200.0/22",
+        "208.78.164.0/22",
+        "205.185.194.0/24"
+      ],
+      "why": "国内游戏平台直连：Steam 国内 CDN / 蒸汽平台 / 国服游戏 / 国内加速器（@cn 属性行 + category-games-cn）；ip_list 沿用原 DirectGame 的 23 个 Steam 下载/对局网段（sing-box 与 Xray 的单条规则里域名与 IP 是「或」关系：域名命中或 IP 落在任一段都直连；Steam 商店/社区域名解析到的 Akamai IP 不在这 23 段里）。必须排在 PWS_Games 之前，否则 @cn 域名会先被海外规则接走"
+    },
+    {
       "id": "PWS_Games",
-      "remarks": "PWS·游戏平台",
+      "remarks": "PWS·海外游戏平台",
       "target": "_default",
       "mirror": "games",
       "domain_list": [
         "geosite:steam",
-        "geosite:epicgames",
-        "geosite:blizzard",
-        "geosite:nintendo",
-        "geosite:playstation",
-        "geosite:xbox",
-        "geosite:riot",
-        "geosite:ea",
-        "geosite:ubisoft",
-        "geosite:gog",
-        "geosite:rockstar",
-        "geosite:activision-blizzard"
+        "geosite:category-games-!cn",
+        "geosite:category-game-platforms-download"
       ],
-      "why": "Steam / Epic / 暴雪 / 任天堂等游戏平台"
+      "why": "海外游戏平台走代理：Steam 商店/社区/API 等 Steam 全量标签、category-games-!cn（实测为 EPICGAMES / BLIZZARD / NINTENDO / PLAYSTATION / XBOX / RIOT / EA / UBISOFT / GOG / ROCKSTAR / ACTIVISION-BLIZZARD 的超集）、category-game-platforms-download（Steam cache*.steamcontent.com、Riot CDN、Xbox 等下载域名）。国内部分已由前一条 PWS_GamesCN 先接走"
     },
     {
       "id": "PWS_Payment",

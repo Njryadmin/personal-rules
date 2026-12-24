@@ -5,7 +5,7 @@
 > 上游调研与选型依据见 **[docs/research.md](docs/research.md)**（含实测踩坑记录）。
 > 产物已用 **mihomo v1.19.35 内核 `mihomo -t` 校验通过**；PassWall 分流规则已用 **Xray 26.12.22 `xray run -test`** 针对 MetaCubeX geo 数据校验通过，并在 **iStoreOS 24.10.8（luci-app-passwall 26.12.13 / sing-box 1.14.9）实机安装跑通**。
 
-当前状态：**21 个规则集 · 463,850 条规则 · 162 个上游源 0 失败**；另有 **PassWall 分流规则 18 条（规则组 `PWS`）**
+当前状态：**21 个规则集 · 463,850 条规则 · 162 个上游源 0 失败**；另有 **PassWall 分流规则 19 条（规则组 `PWS`）**
 
 ---
 
@@ -90,11 +90,12 @@ private(局域网) → ads(广告) → adult → networktest(测速)
 
 ## 4. PassWall / PassWall2 分流规则（MetaCubeX Geo 数据源）
 
-面向 OpenWrt **PassWall / PassWall2**（Sing-Box / Xray 核心）的 `config shunt_rules`，共 **18 条**（启用 17 条 + 可选 1 条），挂在独立规则组 `PWS` 下，不与自带规则组冲突。匹配内容不是逐条搬运上面的 list，而是引用 **[MetaCubeX/meta-rules-dat](https://github.com/MetaCubeX/meta-rules-dat)** 维护的 `geosite:` / `geoip:` 分类；Geo 数据下载地址也指向 MetaCubeX（release 最新版，带 `.sha256sum` 校验）。
+面向 OpenWrt **PassWall / PassWall2**（Sing-Box / Xray 核心）的 `config shunt_rules`，共 **19 条**（启用 18 条 + 可选 1 条），挂在独立规则组 `PWS` 下，不与自带规则组冲突。匹配内容不是逐条搬运上面的 list，而是引用 **[MetaCubeX/meta-rules-dat](https://github.com/MetaCubeX/meta-rules-dat)** 维护的 `geosite:` / `geoip:` 分类；Geo 数据下载地址也指向 MetaCubeX（release 最新版，带 `.sha256sum` 校验）。
 
 - 配置源 `config/passwall.json` → 生成器 `scripts/make_passwall.py` → 产物 `dist/passwall/`（`install.sh` / `shunt-rules.uci` / `shunt-node.template.uci` / `README.md` / `MANIFEST.json`）→ 校验 `scripts/validate_passwall.py`
-- 顺序与 Mihomo 版一一对应：`Private → Ads → Adult → NetworkTest → AI → Telegram → Media → Social → Games → Payment → Google → Microsoft → Apple → CN → Proxy →（ProxyExtra 可选）→ CNIP → BlockQUIC`
-- 落点：直连类（Private / NetworkTest / CN / CNIP）→ `_direct`；拦截类（Ads / Adult / BlockQUIC）→ `_blackhole`；代理类 → `_default`（跟随分流节点 `default_node`，等价 Mihomo 的 `MATCH → Final`）
+- 顺序与 Mihomo 版一一对应：`Private → Ads → Adult → NetworkTest → AI → Telegram → Media → Social → GamesCN → Games → Payment → Google → Microsoft → Apple → CN → Proxy →（ProxyExtra 可选）→ CNIP → BlockQUIC`
+- 落点：直连类（Private / NetworkTest / GamesCN / CN / CNIP）→ `_direct`；拦截类（Ads / Adult / BlockQUIC）→ `_blackhole`；代理类 → `_default`（跟随分流节点 `default_node`，等价 Mihomo 的 `MATCH → Final`）
+- 游戏平台分国内 / 海外两条：`PWS_GamesCN`（直连）= `geosite:steam@cn` + `geosite:category-games@cn` + `geosite:category-games-cn` + `geosite:category-game-platforms-download@cn` + `geosite:category-game-accelerator-cn` + 23 个 Steam 下载/对局网段（原 DirectGame 的 ip_list）；`PWS_Games`（代理）= `geosite:steam` + `geosite:category-games-!cn` + `geosite:category-game-platforms-download`。`@cn` 标签只挑带 `cn` 属性的行（Steam 国内 CDN、蒸汽平台、国服游戏），排在前面先接走；Steam 商店 / 社区 / API 与 Epic、暴雪等海外平台落到后一条走代理
 
 **一键安装**（路由器 SSH，root）：
 

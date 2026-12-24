@@ -1,6 +1,6 @@
 {
-  "generated": "2026-12-24T03:44:34Z",
-  "generated_label": "2026-12-24 03:44 UTC",
+  "generated": "2026-12-24T04:02:11Z",
+  "generated_label": "2026-12-24 04:02 UTC",
   "repository": "Njryadmin/personal-rules@main",
   "target": "OpenWrt PassWall / PassWall2 (Sing-Box / Xray shunt_rules)",
   "group": "PWS",
@@ -201,33 +201,68 @@
     },
     {
       "order": 9,
+      "id": "PWS_GamesCN",
+      "remarks": "PWS·国内游戏平台",
+      "target": "_direct",
+      "optional": false,
+      "mirror": "games",
+      "domain_list": [
+        "geosite:steam@cn",
+        "geosite:category-games@cn",
+        "geosite:category-games-cn",
+        "geosite:category-game-platforms-download@cn",
+        "geosite:category-game-accelerator-cn"
+      ],
+      "ip_list": [
+        "45.121.184.0/24",
+        "103.10.124.0/23",
+        "103.28.54.0/24",
+        "146.66.152.0/24",
+        "146.66.155.0/24",
+        "153.254.86.0/24",
+        "155.133.224.0/22",
+        "155.133.230.0/24",
+        "155.133.232.0/23",
+        "155.133.234.0/24",
+        "155.133.236.0/22",
+        "155.133.240.0/23",
+        "155.133.244.0/23",
+        "155.133.246.0/24",
+        "155.133.248.0/21",
+        "162.254.192.0/21",
+        "185.25.182.0/23",
+        "190.217.32.0/22",
+        "192.69.96.0/22",
+        "205.196.6.0/24",
+        "208.64.200.0/22",
+        "208.78.164.0/22",
+        "205.185.194.0/24"
+      ],
+      "protocol": [],
+      "network": "tcp,udp",
+      "port": null,
+      "why": "国内游戏平台直连：Steam 国内 CDN / 蒸汽平台 / 国服游戏 / 国内加速器（@cn 属性行 + category-games-cn）；ip_list 沿用原 DirectGame 的 23 个 Steam 下载/对局网段（sing-box 与 Xray 的单条规则里域名与 IP 是「或」关系：域名命中或 IP 落在任一段都直连；Steam 商店/社区域名解析到的 Akamai IP 不在这 23 段里）。必须排在 PWS_Games 之前，否则 @cn 域名会先被海外规则接走"
+    },
+    {
+      "order": 10,
       "id": "PWS_Games",
-      "remarks": "PWS·游戏平台",
+      "remarks": "PWS·海外游戏平台",
       "target": "_default",
       "optional": false,
       "mirror": "games",
       "domain_list": [
         "geosite:steam",
-        "geosite:epicgames",
-        "geosite:blizzard",
-        "geosite:nintendo",
-        "geosite:playstation",
-        "geosite:xbox",
-        "geosite:riot",
-        "geosite:ea",
-        "geosite:ubisoft",
-        "geosite:gog",
-        "geosite:rockstar",
-        "geosite:activision-blizzard"
+        "geosite:category-games-!cn",
+        "geosite:category-game-platforms-download"
       ],
       "ip_list": [],
       "protocol": [],
       "network": "tcp,udp",
       "port": null,
-      "why": "Steam / Epic / 暴雪 / 任天堂等游戏平台"
+      "why": "海外游戏平台走代理：Steam 商店/社区/API 等 Steam 全量标签、category-games-!cn（实测为 EPICGAMES / BLIZZARD / NINTENDO / PLAYSTATION / XBOX / RIOT / EA / UBISOFT / GOG / ROCKSTAR / ACTIVISION-BLIZZARD 的超集）、category-game-platforms-download（Steam cache*.steamcontent.com、Riot CDN、Xbox 等下载域名）。国内部分已由前一条 PWS_GamesCN 先接走"
     },
     {
-      "order": 10,
+      "order": 11,
       "id": "PWS_Payment",
       "remarks": "PWS·支付/加密",
       "target": "_default",
@@ -245,7 +280,7 @@
       "why": "PayPal / Binance 及加密交易所，需要固定地区出口"
     },
     {
-      "order": 11,
+      "order": 12,
       "id": "PWS_Google",
       "remarks": "PWS·Google",
       "target": "_default",
@@ -261,7 +296,7 @@
       "why": "Google 全站服务；注意 MetaCubeX 的 geosite:google 含 google.cn / googleapis.cn / gstatic.cn / google.com.hk，与 Mihomo 版一样排在 cn 之前（google 走 Google 组）"
     },
     {
-      "order": 12,
+      "order": 13,
       "id": "PWS_Microsoft",
       "remarks": "PWS·Microsoft",
       "target": "_default",
@@ -281,7 +316,7 @@
       "why": "Microsoft 全站服务（含 Bing / Azure / OneDrive）"
     },
     {
-      "order": 13,
+      "order": 14,
       "id": "PWS_Apple",
       "remarks": "PWS·Apple",
       "target": "_default",
@@ -301,7 +336,7 @@
       "why": "Apple 需代理服务（Apple TV+ / Apple Music / Apple Intelligence / iCloud 专用代理）；与 Mihomo 版一致排在 cn 之前"
     },
     {
-      "order": 14,
+      "order": 15,
       "id": "PWS_CN",
       "remarks": "PWS·国内直连",
       "target": "_direct",
@@ -319,7 +354,7 @@
       "why": "国内域名直连（MetaCubeX 的 geosite:cn 来自 ChinaMax_Domain，约 11 万条）"
     },
     {
-      "order": 15,
+      "order": 16,
       "id": "PWS_Proxy",
       "remarks": "PWS·GFW 代理",
       "target": "_default",
@@ -335,7 +370,7 @@
       "why": "GFW 封锁清单兜底代理；放在 cn 之后，命中即走代理"
     },
     {
-      "order": 16,
+      "order": 17,
       "id": "PWS_ProxyExtra",
       "remarks": "PWS·境外全量（可选）",
       "target": "_default",
@@ -351,7 +386,7 @@
       "why": "相当于 Mihomo 版 proxy-extra。默认不启用：生成的节点模板不给它设目标；需要时在分流节点里给它选节点即可"
     },
     {
-      "order": 17,
+      "order": 18,
       "id": "PWS_CNIP",
       "remarks": "PWS·国内 IP 直连",
       "target": "_direct",
@@ -367,7 +402,7 @@
       "why": "国内 IP 段直连；放在 GFW 规则之后，避免被墙域名解析到国内 IP 时被劫持成直连"
     },
     {
-      "order": 18,
+      "order": 19,
       "id": "PWS_BlockQUIC",
       "remarks": "PWS·屏蔽 QUIC",
       "target": "_blackhole",
@@ -384,10 +419,10 @@
     }
   ],
   "totals": {
-    "rules": 18,
-    "active_rules": 17,
+    "rules": 19,
+    "active_rules": 18,
     "optional_rules": 1,
-    "geosite_tags": 74,
+    "geosite_tags": 70,
     "geoip_tags": 3
   },
   "tags": {
@@ -437,18 +472,14 @@
       "twitter",
       "reddit",
       "tiktok",
+      "steam@cn",
+      "category-games@cn",
+      "category-games-cn",
+      "category-game-platforms-download@cn",
+      "category-game-accelerator-cn",
       "steam",
-      "epicgames",
-      "blizzard",
-      "nintendo",
-      "playstation",
-      "xbox",
-      "riot",
-      "ea",
-      "ubisoft",
-      "gog",
-      "rockstar",
-      "activision-blizzard",
+      "category-games-!cn",
+      "category-game-platforms-download",
       "paypal",
       "binance",
       "category-cryptocurrency",

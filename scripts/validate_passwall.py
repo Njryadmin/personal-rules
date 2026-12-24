@@ -72,7 +72,7 @@ def _iter_fields(buf: bytes):
 
 
 def parse_geosite(path: Path) -> dict:
-    """geosite.dat -> {TAG: {"domains": [(type, value)], "attrs": set()}}"""
+    """geosite.dat -> {TAG: {"domains": [(type, value, (attr, ...))], "attrs": set()}}"""
     data = path.read_bytes()
     out = {}
     for field, wt, val in _iter_fields(data):
@@ -87,6 +87,7 @@ def parse_geosite(path: Path) -> dict:
             elif f2 == 2 and w2 == 2:
                 dtype = 0
                 value = None
+                row_attrs = []
                 for f3, w3, v3 in _iter_fields(v2):
                     if f3 == 1 and w3 == 0:
                         dtype = v3
@@ -95,9 +96,11 @@ def parse_geosite(path: Path) -> dict:
                     elif f3 == 3 and w3 == 2:
                         for f4, w4, v4 in _iter_fields(v3):
                             if f4 == 1 and w4 == 2:
-                                attr_keys.add(v4.decode("utf-8", "replace").lower())
+                                attr = v4.decode("utf-8", "replace").lower()
+                                attr_keys.add(attr)
+                                row_attrs.append(attr)
                 if value is not None:
-                    rows.append((dtype, value.lower()))
+                    rows.append((dtype, value.lower(), tuple(row_attrs)))
         if tag:
             out[tag.upper()] = {"domains": rows, "attrs": attr_keys}
     return out
@@ -174,19 +177,20 @@ class GeoTags:
         self._cache = {}
 
     def compile(self, tag: str, attrs: list[str] | None):
-        """按 v2ray/geoview 语义编译：无属性标签取全部；带 @attr 时要求域名带全部指定属性。"""
+        """按 v2ray/geoview 语义编译：无属性标签取全部；带 @attr 时只取带全部指定属性的行。"""
         attrs = [a.lower() for a in (attrs or [])]
         key = (tag.upper(), tuple(attrs))
         if key in self._cache:
             return self._cache[key]
         entry = self.geosite.get(tag.upper())
         suffix, exact, keyword, regex = set(), set(), [], []
-        if entry:
-            # 简化：geosite.dat 解析时未保存逐条属性，带 @attr 的标签不做精确覆盖率统计（标称 None）
-            if attrs:
+        if entry and (entry["domains"] or entry["attrs"]):
+            if attrs and not all(a in entry["attrs"] for a in attrs):
                 self._cache[key] = None
                 return None
-            for dtype, value in entry["domains"]:
+            for dtype, value, row_attrs in entry["domains"]:
+                if attrs and not all(a in row_attrs for a in attrs):
+                    continue
                 if dtype == 2:
                     suffix.add(value)
                 elif dtype == 3:

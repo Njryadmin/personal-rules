@@ -1,7 +1,7 @@
 # ============================================================
 # personal-rules · PassWall / PassWall2 分流节点模板（type: _shunt）
 # 由安装脚本 install.sh 替换 __PROXY_NODE__（出口节点 section）与 __CORE__（Xray / sing-box）后写入 uci
-# 生成: scripts/make_passwall.py ← config/passwall.json    2026-12-24 03:44 UTC
+# 生成: scripts/make_passwall.py ← config/passwall.json    2026-12-24 04:02 UTC
 # 规则组 shunt_group = PWS：只应用 group 相同的 PWS_* 规则
 # ============================================================
 
@@ -20,6 +20,7 @@ config nodes 'pws_shunt'
 	option PWS_Telegram '_default'
 	option PWS_Media '_default'
 	option PWS_Social '_default'
+	option PWS_GamesCN '_direct'
 	option PWS_Games '_default'
 	option PWS_Payment '_default'
 	option PWS_Google '_default'

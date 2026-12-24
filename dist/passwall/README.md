@@ -1,16 +1,16 @@
 # PassWall / PassWall2 分流规则（MetaCubeX Geo 数据源）
 
 > 由 `scripts/make_passwall.py` 从 `config/passwall.json` 生成，勿手改。
-> 生成时间（UTC）：2026-12-24 03:44 UTC
+> 生成时间（UTC）：2026-12-24 04:02 UTC
 
-面向 OpenWrt **PassWall / PassWall2** 的 Sing-Box / Xray 分流规则：18 条 `config shunt_rules`（启用 17 条，可选 1 条），全部挂在规则组 `PWS` 下；匹配内容引用 **MetaCubeX/meta-rules-dat** 维护的 `geosite:` / `geoip:` 分类。
+面向 OpenWrt **PassWall / PassWall2** 的 Sing-Box / Xray 分流规则：19 条 `config shunt_rules`（启用 18 条，可选 1 条），全部挂在规则组 `PWS` 下；匹配内容引用 **MetaCubeX/meta-rules-dat** 维护的 `geosite:` / `geoip:` 分类。
 
 ## 文件
 
 | 文件 | 作用 |
 |---|---|
 | `install.sh` | 路由器上运行的安装脚本（幂等，重跑即更新；支持卸载 / dry-run） |
-| `shunt-rules.uci` | 纯规则段：`config shunt_rules` × 18，可直接追加到 `/etc/config/passwall(2)` |
+| `shunt-rules.uci` | 纯规则段：`config shunt_rules` × 19，可直接追加到 `/etc/config/passwall(2)` |
 | `shunt-node.template.uci` | 分流节点（`protocol '_shunt'`）模板，含每条规则的默认落点；安装脚本会替换占位符后写入 |
 | `MANIFEST.json` | 规则、引用标签、geo 地址的机器可读清单 |
 
@@ -28,7 +28,7 @@ sh /tmp/pws-install.sh --node <你的出口节点section>
 脚本会做这些事：
 
 1. 备份 `/etc/config/<app>` 到 `/tmp/`；删除旧的 `PWS_*` 规则段与 `pws_shunt` 节点（可重复执行）
-2. 追加 `shunt-rules.uci` 的 18 条规则（`option group 'PWS'`）
+2. 追加 `shunt-rules.uci` 的 19 条规则（`option group 'PWS'`）
 3. 按 `--node` / `--core` 写入分流节点 `pws_shunt`：直连类 → `_direct`，拦截类 → `_blackhole`，代理类 → `_default`（跟随默认出口 = `--node`）
 4. 把 GeoIP/GeoSite 更新地址写成 MetaCubeX，并打开 `geoip_update` / `geosite_update`
 5. `uci commit` 并重启服务
@@ -78,16 +78,17 @@ sh /tmp/pws-install.sh --node <你的出口节点section>
 | 6 | `PWS_Telegram` | PWS·Telegram | `geosite:telegram`<br>`geoip:telegram` | `_default` | `telegram` |
 | 7 | `PWS_Media` | PWS·流媒体 | `geosite:netflix`<br>`geosite:disney`<br>`geosite:hbo`<br>`geosite:hulu`<br>`geosite:primevideo`<br>`geosite:youtube`<br>`geosite:spotify`<br>`geosite:twitch`<br>`geosite:apple-tvplus`<br>`geosite:apple-music`<br>`geosite:biliintl`<br>`geosite:abema`<br>`geosite:dailymotion`<br>`geosite:viu`<br>`geosite:tidal`<br>`geosite:soundcloud`<br>`geosite:deezer`<br>`geosite:bbc`<br>`geosite:iqiyi`<br>`geosite:hotstar`<br>`geosite:bahamut`<br>`geosite:tvb`<br>`geosite:kktv` | `_default` | `media` |
 | 8 | `PWS_Social` | PWS·社交平台 | `geosite:meta`<br>`geosite:twitter`<br>`geosite:reddit`<br>`geosite:tiktok` | `_default` | `social` |
-| 9 | `PWS_Games` | PWS·游戏平台 | `geosite:steam`<br>`geosite:epicgames`<br>`geosite:blizzard`<br>`geosite:nintendo`<br>`geosite:playstation`<br>`geosite:xbox`<br>`geosite:riot`<br>`geosite:ea`<br>`geosite:ubisoft`<br>`geosite:gog`<br>`geosite:rockstar`<br>`geosite:activision-blizzard` | `_default` | `games` |
-| 10 | `PWS_Payment` | PWS·支付/加密 | `geosite:paypal`<br>`geosite:binance`<br>`geosite:category-cryptocurrency` | `_default` | `payment` |
-| 11 | `PWS_Google` | PWS·Google | `geosite:google` | `_default` | `google` |
-| 12 | `PWS_Microsoft` | PWS·Microsoft | `geosite:microsoft`<br>`geosite:microsoft-dev`<br>`geosite:bing`<br>`geosite:azure`<br>`geosite:onedrive` | `_default` | `microsoft` |
-| 13 | `PWS_Apple` | PWS·Apple | `geosite:apple`<br>`geosite:apple-tvplus`<br>`geosite:apple-music`<br>`geosite:apple-intelligence`<br>`geosite:icloudprivaterelay` | `_default` | `apple` |
-| 14 | `PWS_CN` | PWS·国内直连 | `geosite:cn`<br>`geosite:google-cn`<br>`geosite:apple-cn` | `_direct` | `cn` |
-| 15 | `PWS_Proxy` | PWS·GFW 代理 | `geosite:gfw` | `_default` | `proxy` |
-| 16 | `PWS_ProxyExtra` | PWS·境外全量（可选）（可选） | `geosite:geolocation-!cn` | `_default` | `proxy-extra` |
-| 17 | `PWS_CNIP` | PWS·国内 IP 直连 | `geoip:cn` | `_direct` | `cnip` |
-| 18 | `PWS_BlockQUIC` | PWS·屏蔽 QUIC | `protocol=quic, udp/443` | `_blackhole` | `-` |
+| 9 | `PWS_GamesCN` | PWS·国内游戏平台 | `geosite:steam@cn`<br>`geosite:category-games@cn`<br>`geosite:category-games-cn`<br>`geosite:category-game-platforms-download@cn`<br>`geosite:category-game-accelerator-cn`<br>`45.121.184.0/24`<br>`103.10.124.0/23`<br>`103.28.54.0/24`<br>`146.66.152.0/24`<br>`146.66.155.0/24`<br>`153.254.86.0/24`<br>`155.133.224.0/22`<br>`155.133.230.0/24`<br>`155.133.232.0/23`<br>`155.133.234.0/24`<br>`155.133.236.0/22`<br>`155.133.240.0/23`<br>`155.133.244.0/23`<br>`155.133.246.0/24`<br>`155.133.248.0/21`<br>`162.254.192.0/21`<br>`185.25.182.0/23`<br>`190.217.32.0/22`<br>`192.69.96.0/22`<br>`205.196.6.0/24`<br>`208.64.200.0/22`<br>`208.78.164.0/22`<br>`205.185.194.0/24` | `_direct` | `games` |
+| 10 | `PWS_Games` | PWS·海外游戏平台 | `geosite:steam`<br>`geosite:category-games-!cn`<br>`geosite:category-game-platforms-download` | `_default` | `games` |
+| 11 | `PWS_Payment` | PWS·支付/加密 | `geosite:paypal`<br>`geosite:binance`<br>`geosite:category-cryptocurrency` | `_default` | `payment` |
+| 12 | `PWS_Google` | PWS·Google | `geosite:google` | `_default` | `google` |
+| 13 | `PWS_Microsoft` | PWS·Microsoft | `geosite:microsoft`<br>`geosite:microsoft-dev`<br>`geosite:bing`<br>`geosite:azure`<br>`geosite:onedrive` | `_default` | `microsoft` |
+| 14 | `PWS_Apple` | PWS·Apple | `geosite:apple`<br>`geosite:apple-tvplus`<br>`geosite:apple-music`<br>`geosite:apple-intelligence`<br>`geosite:icloudprivaterelay` | `_default` | `apple` |
+| 15 | `PWS_CN` | PWS·国内直连 | `geosite:cn`<br>`geosite:google-cn`<br>`geosite:apple-cn` | `_direct` | `cn` |
+| 16 | `PWS_Proxy` | PWS·GFW 代理 | `geosite:gfw` | `_default` | `proxy` |
+| 17 | `PWS_ProxyExtra` | PWS·境外全量（可选）（可选） | `geosite:geolocation-!cn` | `_default` | `proxy-extra` |
+| 18 | `PWS_CNIP` | PWS·国内 IP 直连 | `geoip:cn` | `_direct` | `cnip` |
+| 19 | `PWS_BlockQUIC` | PWS·屏蔽 QUIC | `protocol=quic, udp/443` | `_blackhole` | `-` |
 
 分流节点的 `default_node`（兜底）= `--node` 指定的出口节点，等价于 Mihomo 版 `MATCH → Final`。
 想让 AI / 流媒体 / 社交走不同地区的节点：LuCI「节点列表 → 编辑 `pws_shunt`」，在分流规则表里把对应规则从「使用默认节点」改成具体节点即可，不用改文件。
@@ -98,7 +99,8 @@ sh /tmp/pws-install.sh --node <你的出口节点section>
 - **广告拦截弱一些**：MetaCubeX 的 `category-ads-all` + `category-ads-and-telemetry` 约 1 千余条，远小于 `ads-lite`（1.5 万条）。需要更狠的广告拦截：用 PassWall 自带广告拦截，或把 `ads-lite.list` 转成 `block_host` 放进 `/etc/passwall/rules/`。
 - **没有 PROCESS-NAME / IP-ASN 规则**：PassWall 分流规则没有对应字段（Telegram 的机房段改用 `geoip:telegram`）。
 - **Google / Apple 分类含中国可直连域名**：MetaCubeX 的 `geosite:google` 含 `google.cn` / `googleapis.cn` / `gstatic.cn`，`geosite:apple` 含 `apple.com.cn`；本规则与 Mihomo 版一样把 Google / Apple 排在 `cn` 之前，所以它们跟 Mihomo 版去向一致（走 Google / Apple 组）。
-- **`@属性` 标签未使用**：像 `geosite:category-games@cn` 这种带 `@` 的写法只有部分内核/geoview 支持，本规则只用普通标签。
+- **`@属性` 只用在游戏拆分**：`PWS_GamesCN` 用 `geosite:steam@cn` / `geosite:category-games@cn` / `geosite:category-game-platforms-download@cn` 挑出 MetaCubeX 标了 `cn` 属性的国内行（Steam 国内 CDN、蒸汽平台、国服游戏等），`PWS_Games` 再用全量标签把剩下的海外平台接走。geoview（Sing-Box）按 `@` 拆分属性；Xray 26.12.22 实测同样接受 `@` 写法，但**属性写错不会报错、只会匹配不到任何域名**，所以 `validate_passwall.py` 会核对 `@属性` 确实存在于该标签（`steam@cn` 通过，`steam@xx` 直接报错）。
+- **游戏平台拆成国内 / 海外两条**：`PWS_GamesCN`（直连，含 23 个 Steam 下载/对局网段）排在 `PWS_Games`（代理）之前——单条规则里域名与 IP 在 Sing-Box / Xray 都是「或」关系，Steam 国内 CDN 域名或落在 Steam 网段的连接直连，商店 / 社区 / API 及海外平台走代理。Mihomo 版只有一条 `games → Game`。
 - **屏蔽 QUIC**：`PWS_BlockQUIC` 放在 `PWS_CNIP` 之后、兜底之前，与 Mihomo 版位置一致（只拦会落到兜底的 UDP/443）。Xray 依赖分流节点的 sniffing（`_shunt` 节点默认开）；Sing-Box 内核本身还会在用户规则后追加一条 QUIC 拒绝。
 - **Xray / sing-box 前缀语义差异已避开**：域名行一律显式写 `domain:` / `full:` / `geosite:`——PassWall 的 sing-box 实现会把裸域名当日志关键词（`domain_keyword`）而非后缀匹配，Xray 则当后缀匹配。
 

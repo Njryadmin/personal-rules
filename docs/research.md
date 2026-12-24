@@ -206,12 +206,13 @@ PassWall 的 `rule_update.lua` 默认 Geo 地址是 Loyalsoldier 的 geoip/geosi
 - **只有 `protocol` 的规则**：`util_xray.lua` 里没有域名/IP 的规则，只有 `protocol` 非空时才会生成（QUIC 拦截规则靠这个，必须带 `option protocol 'quic'`）。
 - `_shunt` 节点默认开 sniffing（`destOverride = {"http","tls","quic"}`），QUIC 协议识别依赖它；Sing-Box 内核会在用户规则后自己追加 QUIC/UDP443 拒绝规则。
 - Sing-Box 核心的 `geosite:` 靠 geoview（`check_geoview()` 要求 ≥ 0.1.10）把 geosite 转成 `.srs`；Xray 直接读 dat。缺失 geoview 时 Sing-Box 分流不可用。
-- 标签大小写：geoview 用 `strings.ToUpper` 匹配，Xray 实测大写 `geosite:GOOGLE` 也能通过；`@属性` 过滤（如 `geosite:category-games@cn`）只有 geoview/Sing-Box 侧支持，Xray 兼容性不确定，本仓库**不使用 `@` 标签**。
+- 标签大小写：geoview 用 `strings.ToUpper` 匹配，Xray 实测大写 `geosite:GOOGLE` 也能通过。`@属性` 过滤（`geosite:steam@cn`、`geosite:category-games@cn`、`geosite:category-game-platforms-download@cn`）只在游戏拆分里使用：geoview 按 `@` 拆出属性，只把带该属性的行写进 `.srs`；Xray 26.12.22 对同样写法 `xray run -test` 也是 exit 0。**坑**：Xray 遇到不存在的属性（`geosite:steam@nosuchattr`）不报错、只是匹配不到任何域名，所以 `validate_passwall.py` 会核对 `@属性` 是否真的出现在该标签的 attrs 里（`steam@xx` 直接判错）。
+- **单条规则里域名与 IP 是「或」关系**：PassWall 把 `domain_list` + `ip_list` 拼进同一条 sing-box 规则（`rule_set` + `ip_cidr`）。sing-box 1.14.9 `route/rule/rule_abstract.go` 的 `evaluateGroups` 把域名匹配项与目标 IP CIDR 放进同一个 `destinationAddress` 组（命中任一个即满足），Xray 路由规则同样是「任一条件命中」。实机用 `rule_set: geosite-cn` + `ip_cidr: 1.2.3.4/32` 测试，`www.baidu.com` 仍命中规则（走 `block`），证明是或而不是与。注意：域名目的地址（如 SOCKS 带域名）不会触发 IP 匹配，只有按 IP 拨号（透明代理/重定向的真实 LAN 流量就是按 IP）才走 `ip_cidr`。
 - PassWall v1 与 PassWall2 的上述字段名与语义一致（两份源码分别核对过）。
 
-### 3. 引用标签（74 个 geosite + 3 个 geoip）与个人 list 的覆盖率
+### 3. 引用标签（68 个 geosite + 3 个 geoip）与个人 list 的覆盖率
 
-`scripts/validate_passwall.py --coverage` 实测（域名口径，按 MetaCubeX 标签内容比对 `dist/rules/*.list`）：
+`scripts/validate_passwall.py --coverage` 实测（域名口径，按 MetaCubeX 标签内容比对 `dist/rules/*.list`；带 `@cn` 的标签只比对真正带 `cn` 属性的行）：
 
 | 规则 | 个人 list 域名条目 | 被引用 geosite 标签覆盖 |
 |---|---:|---:|
@@ -223,7 +224,8 @@ PassWall 的 `rule_update.lua` 默认 Geo 地址是 Loyalsoldier 的 geoip/geosi
 | `PWS_Telegram` | 30 | 60.0% |
 | `PWS_Media` | 1,636 | 42.3% |
 | `PWS_Social` | 668 | 88.9% |
-| `PWS_Games` | 987 | 61.7% |
+| `PWS_GamesCN`（国内，直连） | 987 | 5.6%（55 条：`steam@cn` / `category-games@cn` / `category-games-cn` / `category-game-platforms-download@cn`） |
+| `PWS_Games`（海外，代理） | 987 | 92.3% |
 | `PWS_Payment` | 482 | 67.0% |
 | `PWS_Google` | 85 | 98.8% |
 | `PWS_Microsoft` | 661 | 82.3% |
@@ -234,11 +236,13 @@ PassWall 的 `rule_update.lua` 默认 Geo 地址是 Loyalsoldier 的 geoip/geosi
 
 结论：除了广告（MetaCubeX 广告类目只有约 1 千条，远小于 `ads-lite` 的 1.5 万条）与流媒体（个人 list 收录了大量播放/CDN 域名，geosite 的媒体标签更窄），其余分类覆盖率在 60%~100%。广告要更狠只能另走 PassWall 自带广告拦截或 `block_host`。
 
+游戏拆分的口径：`games.list` 987 条里 `PWS_GamesCN` 命中 55 条（54 个不重复域名）、`PWS_Games` 命中 911 条（908 个不重复），两者重叠 39 个域名（就是 `geosite:category-games-!cn` 里带 `cn` 属性的那 39 行），靠顺序由 `PWS_GamesCN` 先接走；并集 923 个不重复域名（93.5%），比拆分前单条 `PWS_Games`（只列 12 个平台标签，61.7%）高——`category-games-!cn`（909 行）实测是 11 个平台标签的超集，`category-game-platforms-download`（492 行）补上了下载 CDN 长尾。
+
 ### 4. 校验手段（都实际跑过）
 
-- `scripts/validate_passwall.py`：纯标准库解析 v2ray 二进制格式的 `geosite.dat` / `geoip.dat`，逐条核对引用的 74 + 3 个标签存在、`domain:` / `full:` / `regexp:` 行与 IP/CIDR 行格式、每条规则都有匹配条件，并比对 `dist/passwall/*` 与 `config/passwall.json` 的渲染结果（忽略生成时间戳），防止"改了配置忘了重新生成"。CI 用 `--refresh` 重新下载 dat。
+- `scripts/validate_passwall.py`：纯标准库解析 v2ray 二进制格式的 `geosite.dat` / `geoip.dat`，逐条核对引用的 68 + 3 个标签存在（含 `steam@cn` / `category-games@cn` / `category-game-platforms-download@cn` 三个 `@cn` 属性标签，并核对属性真的出现在该标签里）、`domain:` / `full:` / `regexp:` 行与 IP/CIDR 行格式、每条规则都有匹配条件，并比对 `dist/passwall/*` 与 `config/passwall.json` 的渲染结果（忽略生成时间戳），防止"改了配置忘了重新生成"。解析时保留了每行的属性列表，`--coverage` 对 `@cn` 标签也能给出精确覆盖率。CI 用 `--refresh` 重新下载 dat。
 - 行尾：仓库根加了 `.gitattributes`，把 `dist/passwall/*` 与 `scripts/install-passwall.sh` 固定为 `eol=lf`——Windows 上 `core.autocrlf=true` 时不会把它们 checkout / 提交成 CRLF（路由器上 `sh` 与 `uci` 对 `\r` 零容忍）。
-- 真实内核：按 PassWall `util_xray.lua` 的语义把规则拼成 Xray routing 配置，用 **Xray 26.12.22 `xray run -test`** 针对 MetaCubeX dat 跑出 `Configuration OK.`（exit 0）；把某个 `geosite:` 换成不存在的标签、或 `geoip:` 换成不存在的名字，立刻 exit=23 失败（证明测试有牙齿）。
+- 真实内核：按 PassWall `util_xray.lua` 的语义把全部 19 条规则拼成 Xray routing 配置，用 **Xray 26.12.22 `xray run -test`** 针对 MetaCubeX dat 跑出 `Configuration OK.`（exit 0）；把某个 `geosite:` 换成不存在的标签、或 `geoip:` 换成不存在的名字，立刻 exit=23 失败（证明测试有牙齿）。注意 Xray 对不存在的 `@属性` 不报错（exit 0），这类错误由 `validate_passwall.py` 拦。
 - 安装脚本：`sh -n` / `bash -n` 语法检查通过；开发机上用 mock `uci` 把 `install.sh` 跑了 **60 项流程校验**（dry-run、完整安装、重跑幂等、缺 `--node`、非法节点名、`--core sing-box`、`--rules-only`、损坏规则文件回滚、jsdelivr 源、主节点 / ACL 引用保护下的卸载拒绝、正常卸载），全部通过——这一步抓出一个真 bug：`--rules-only` 原本会把已有的分流节点也删掉。
 
 ### 5. 实机验证（2026-12-24，iStoreOS 24.10.8 / x86_64）
@@ -246,11 +250,16 @@ PassWall 的 `rule_update.lua` 默认 Geo 地址是 Loyalsoldier 的 geoip/geosi
 环境：`luci-app-passwall 26.12.13-r1`（PassWall v1，没装 PassWall2）、`sing-box 1.14.9`、`xray-core 26.11.9`、`geoview 0.2.9`；路由器已有 200+ 个节点全是 `type=sing-box`（anytls / hysteria2 / urltest），所以分流节点用 `--core sing-box`、`--node` 指向当时的默认 urltest 节点。
 
 1. 第一次实机安装就踩坑：规则段追加后 `uci commit` 报 `uci: Parse error (invalid character in name field) at line 5199`，原因是节点 section 名带了连字符（`pws-shunt`）。脚本按设计把备份 `/etc/config/passwall` 恢复回去（`PWS_*` 为 0、主节点未变），没有留下半截配置。
-2. 改成 `pws_shunt`（并在 mock `uci` 里补上 section 名合法性校验，复现同样的 Parse error）后安装成功：18 条 `PWS_*` 规则 + `pws_shunt`（`type=sing-box`、`protocol=_shunt`、`shunt_group=PWS`、`default_node=<urltest 节点>`、`domainStrategy=IPOnDemand`）写进 `/etc/config/passwall`，脚本里 `uci commit` / 数量校验 / 节点字段冒烟校验全部通过。
+2. 改成 `pws_shunt`（并在 mock `uci` 里补上 section 名合法性校验，复现同样的 Parse error）后安装成功：`PWS_*` 规则 + `pws_shunt`（`type=sing-box`、`protocol=_shunt`、`shunt_group=PWS`、`default_node=<urltest 节点>`、`domainStrategy=IPOnDemand`）写进 `/etc/config/passwall`，脚本里 `uci commit` / 数量校验 / 节点字段冒烟校验全部通过。
 3. 主节点切到 `pws_shunt` 并 `restart` 后（restart 用时约 4 秒）：
-   - 生成的 `/tmp/etc/passwall/acl/default/global.json` 里，17 条启用规则按预期顺序出现在 `route.rules`，出口分别映射到 `direct` / `reject` / `urltest-<出口>`；可选规则 `PWS_ProxyExtra` 未启用所以没出现；sing-box 内建 QUIC 拒绝规则排在我们那条 `reject udp/443 quic` 后面。
-   - 74 个 geosite 标签经 geoview 转成 75 个 `.srs` 文件放在 `/tmp/etc/passwall_tmp/singbox_srss/`（合计 848 KB，首次约 4 秒生成完），`sing-box check -c global.json` 返回 0，进程稳定。
+   - 生成的 `/tmp/etc/passwall/acl/default/global.json` 里，18 条启用规则按预期顺序出现在 `route.rules`，出口分别映射到 `direct` / `reject` / `urltest-<出口>`；可选规则 `PWS_ProxyExtra` 未启用所以没出现；sing-box 内建 QUIC 拒绝规则排在我们那条 `reject udp/443 quic` 后面。
+   - 68 个 geosite + 3 个 geoip 标签经 geoview 转成 71 个 `.srs` 文件放在 `/tmp/etc/passwall_tmp/singbox_srss/`（合计 836 KB），`sing-box check -c global.json` 返回 0，进程稳定。
 4. 局域网客户端（本机）实测：百度 / B站 / 淘宝直连 200；Google / YouTube / ChatGPT / GitHub / X 全部 200；Cloudflare trace 出口 `158.247.248.32`（`loc=KR`、`colo=ICN`，跟随 `default_node` 的韩国 urltest）；`doubleclick.net` / `googlesyndication.com` / `googleadservices.com` 直接连接失败（拦截规则在 DNS 阶段就 reject 掉）。
 5. 一个容易误会的点：`ifconfig.me` / `ipinfo.io` / `api.ip.sb` 这些查 IP 站点落在 `geosite:category-ip-geo-detect`，被 `PWS_NetworkTest` 规则直连，所以它们显示的是宽带出口 IP 而不是代理出口 IP；要看代理出口得用 Cloudflare trace 之类不在该标签里的地址。
+6. 游戏拆分（`PWS_GamesCN` 直连 → `PWS_Games` 代理）重装后（19 条 `PWS_*`，脚本自动备份为 `/tmp/passwall.pws.bak.20261224120340`，`restart` 重建配置，`sing-box check` 通过）：
+   - `global.json` 的 `route.rules` 第 13 条是 `{"outbound":"direct","ip_cidr":[23 个 Steam 网段],"rule_set":["geosite-steam@cn","geosite-category-games@cn","geosite-category-games-cn","geosite-category-game-platforms-download@cn","geosite-category-game-accelerator-cn"],"action":"route"}`，第 14 条是 `{"outbound":"urltest-14eic282","rule_set":["geosite-steam","geosite-category-games-!cn","geosite-category-game-platforms-download"],"action":"route"}`——顺序与落点都对。geoview 为 `@cn` 标签单独生成 `.srs`：`geosite-steam@cn.srs` 314 B、`geosite-category-games@cn.srs` 505 B、`geosite-category-game-platforms-download@cn.srs` 428 B（很小，说明只装了带 `cn` 属性的行）。
+   - 语义 A/B 测试：在路由器上用 sing-box 1.14.9 另起一个只含这两条规则的临时 SOCKS 实例（`rule_set` 直接指向 `/tmp/etc/passwall_tmp/singbox_srss/` 里的真实 `.srs`）。**A 配置**（国内→`direct`，海外→`block`，兜底 `block`）：`steamchina.com` 302、`dl.steam.clngaa.com` 200、`www.4399.com` 301、`www.leigod.com` 301、`dl.delivery.mp.microsoft.com` 404 全部放行（命中 GamesCN）；`store.steampowered.com` / `steamcommunity.com` / `www.epicgames.com` / `www.blizzard.com` 全被 block。**B 配置**（国内→`block`，海外→`direct`）：前 5 个全被 block，后 4 个 302 / 302 / 301 / 307 放行（命中 Games）；`example.com` 两套都 block（落到兜底）。
+   - `ip_list`：同一配置下按 IP 拨 `103.28.54.136`（Steam 内容缓存网段）→ 200 放行，`1.1.1.1` → block；按域名拨 `cache1-hkg1.steamcontent.com`（域名不在 `@cn` 标签里、但解析到该网段）→ block，因为 sing-box 对「域名目的地」不会自动解析去匹配 `ip_cidr`；局域网流量走透明代理（重定向）时目的地址本来就是 IP，这条网段才生效。
+   - 局域网客户端实测：`store.steampowered.com` 200（3.0s，经代理）、`steamcommunity.com` 200、`api.steampowered.com` 404（可达）、`www.epicgames.com` 403（可达）、`www.blizzard.com` 307、`steamchina.com` 302（0.25s）、`dl.steam.clngaa.com` 200（0.23s）、`st.dl.eccdnx.com` 200（0.25s）；对照百度 200（0.09s），Google / YouTube 200；Cloudflare trace 出口 `158.247.235.77`（`loc=KR`、`colo=ICN`）。
 
-**仍未实机验证**：`--core xray` 路径（这台路由器节点全是 sing-box 类型）、PassWall2、真正 QUIC 流量的拦截效果（本机 curl 不带 HTTP/3，只在生成的 sing-box 规则里确认了那两条 reject 规则）、`--update-geo` 触发 `rule_update.lua` 重新下载 MetaCubeX 大文件（路由器上此前已有 MetaCubeX 的 geo 文件，安装脚本只是把地址与开关对齐）。
+**仍未实机验证**：`--core xray` 路径（这台路由器节点全是 sing-box 类型；含 `@cn` 标签的 19 条规则只在本机 Xray 26.12.22 跑过 `run -test` 配置加载）、PassWall2、真正 QUIC 流量的拦截效果（本机 curl 不带 HTTP/3，只在生成的 sing-box 规则里确认了那两条 reject 规则）、`--update-geo` 触发 `rule_update.lua` 重新下载 MetaCubeX 大文件（路由器上此前已有 MetaCubeX 的 geo 文件，安装脚本只是把地址与开关对齐）、真实 Steam 客户端下载走直连（只验证了规则语义、`ip_list` 按 IP 命中与站点可达，没有跑客户端下载测速/抓包）。
