@@ -77,173 +77,146 @@ proxy-providers:
 proxy-groups:
   - name: "Proxies"
     type: select
-    include-all: true
-    use:
-      - "Subscribe"
-    proxies: ["HongKong", "Taiwan", "Japan", "Singapore", "United States", "Korea", "Other", "HomeBroadband", "LowRate", "DIRECT"]
-  - name: "Proxy"
-    type: fallback
-    include-all: true
-    use:
-      - "Subscribe"
-    proxies: ["HongKong", "Taiwan", "Japan", "Singapore", "United States", "Korea", "DIRECT"]
-    url: "http://1.1.1.1/generate_204"
-    interval: 300
-    tolerance: 50
-  - name: "AI"
-    type: fallback
-    include-all: true
-    use:
-      - "Subscribe"
-    proxies: ["United States", "Japan", "Singapore", "HongKong"]
-    url: "http://1.1.1.1/generate_204"
-    interval: 300
-    tolerance: 50
-  - name: "Telegram"
-    type: fallback
-    include-all: true
-    use:
-      - "Subscribe"
-    proxies: ["HongKong", "Japan", "Singapore"]
-    url: "http://1.1.1.1/generate_204"
-    interval: 300
-    tolerance: 50
-  - name: "Streaming"
-    type: fallback
-    include-all: true
-    use:
-      - "Subscribe"
-    proxies: ["HongKong", "Taiwan", "Japan", "Singapore", "United States"]
-    url: "http://1.1.1.1/generate_204"
-    interval: 300
-    tolerance: 50
-  - name: "Social"
-    type: fallback
-    include-all: true
-    use:
-      - "Subscribe"
-    proxies: ["HongKong", "Japan", "Singapore", "United States"]
-    url: "http://1.1.1.1/generate_204"
-    interval: 300
-    tolerance: 50
-  - name: "Game"
+    proxies: ["Select", "HongKong", "Taiwan", "Japan", "Singapore", "United States", "Korea", "Other", "HomeBroadband", "LowRate", "DIRECT"]
+  - name: "Select"
     type: select
     include-all: true
     use:
       - "Subscribe"
-    proxies: ["DIRECT", "Proxies", "HongKong", "Japan", "Singapore", "United States"]
+  - name: "Proxy"
+    type: select
+    proxies: ["Select", "HongKong", "Taiwan", "Japan", "Singapore", "United States", "Korea", "Other", "HomeBroadband", "LowRate", "DIRECT"]
+  - name: "AI"
+    type: fallback
+    use:
+      - "Subscribe"
+    proxies: ["HongKong", "Taiwan", "Japan", "Singapore", "United States", "Korea", "Other", "HomeBroadband", "LowRate", "DIRECT"]
+    url: "http://www.gstatic.com/generate_204"
+    interval: 300
+    tolerance: 150
+  - name: "Telegram"
+    type: fallback
+    use:
+      - "Subscribe"
+    proxies: ["HongKong", "Taiwan", "Japan", "Singapore", "United States", "Korea", "Other", "HomeBroadband", "LowRate"]
+    url: "http://www.gstatic.com/generate_204"
+    interval: 300
+    tolerance: 150
+  - name: "Streaming"
+    type: fallback
+    use:
+      - "Subscribe"
+    proxies: ["HongKong", "Taiwan", "Japan", "Singapore", "United States", "Korea", "Other", "HomeBroadband", "LowRate"]
+    url: "http://www.gstatic.com/generate_204"
+    interval: 300
+    tolerance: 150
+  - name: "Social"
+    type: fallback
+    use:
+      - "Subscribe"
+    proxies: ["HongKong", "Taiwan", "Japan", "Singapore", "United States", "Korea", "Other", "HomeBroadband", "LowRate"]
+    url: "http://www.gstatic.com/generate_204"
+    interval: 300
+    tolerance: 150
+  - name: "Game"
+    type: select
+    proxies: ["DIRECT", "Proxies", "Select", "HongKong", "Taiwan", "Japan", "Singapore", "United States", "Korea", "Other", "HomeBroadband", "LowRate"]
   - name: "Payment"
     type: fallback
-    include-all: true
     use:
       - "Subscribe"
-    proxies: ["United States", "HongKong", "Japan"]
-    url: "http://1.1.1.1/generate_204"
+    proxies: ["HongKong", "Taiwan", "Japan", "Singapore", "United States", "Korea", "Other", "HomeBroadband", "LowRate"]
+    url: "http://www.gstatic.com/generate_204"
     interval: 300
-    tolerance: 50
+    tolerance: 150
   - name: "Google"
     type: fallback
-    include-all: true
     use:
       - "Subscribe"
-    proxies: ["HongKong", "Taiwan", "Japan", "Singapore", "United States"]
-    url: "http://1.1.1.1/generate_204"
+    proxies: ["HongKong", "Taiwan", "Japan", "Singapore", "United States", "Korea", "Other", "HomeBroadband", "LowRate"]
+    url: "http://www.gstatic.com/generate_204"
     interval: 300
-    tolerance: 50
+    tolerance: 150
   - name: "Microsoft"
-    type: fallback
-    include-all: true
-    use:
-      - "Subscribe"
-    proxies: ["HongKong", "Japan", "Singapore", "United States"]
-    url: "http://1.1.1.1/generate_204"
-    interval: 300
-    tolerance: 50
+    type: select
+    proxies: ["DIRECT", "Proxies", "Select", "HongKong", "Taiwan", "Japan", "Singapore", "United States", "Korea", "Other", "HomeBroadband", "LowRate"]
   - name: "Apple"
-    type: fallback
-    include-all: true
-    use:
-      - "Subscribe"
-    proxies: ["HongKong", "Japan", "Singapore"]
-    url: "http://1.1.1.1/generate_204"
-    interval: 300
-    tolerance: 50
+    type: select
+    proxies: ["DIRECT", "Proxies", "Select", "HongKong", "Taiwan", "Japan", "Singapore", "United States", "Korea", "Other", "HomeBroadband", "LowRate"]
   - name: "HongKong"
     type: url-test
     use:
       - "Subscribe"
     filter: '(?i)(🇭🇰|港|\bHK(?:[-_ ]?\d+(?:[-_ ]?[A-Za-z]{2,})?)?\b|hk|Hong Kong|HongKong|hongkong|HONG KONG|HONGKONG|深港|HKG|九龙|Kowloon|新界|沙田|荃湾|葵涌)'
-    url: "http://1.1.1.1/generate_204"
+    url: "http://www.gstatic.com/generate_204"
     interval: 300
-    tolerance: 50
+    tolerance: 150
   - name: "Taiwan"
     type: url-test
     use:
       - "Subscribe"
     filter: '(?i)(🇹🇼|🇼🇸|台|新北|彰化|\bTW(?:[-_ ]?\d+(?:[-_ ]?[A-Za-z]{2,})?)?\b|Taiwan|TAIWAN|TWN|TPE|ROC)'
-    url: "http://1.1.1.1/generate_204"
+    url: "http://www.gstatic.com/generate_204"
     interval: 300
-    tolerance: 50
+    tolerance: 150
   - name: "Japan"
     type: url-test
     use:
       - "Subscribe"
     filter: '(?i)(🇯🇵|日本|川日|东京|大阪|泉日|埼玉|沪日|深日|(?<!尼|-)日|\bJP(?:[-_ ]?\d+(?:[-_ ]?[A-Za-z]{2,})?)?\b|Japan|JAPAN|JPN|NRT|HND|KIX|TYO|OSA|关西|Kansai|KANSAI)'
-    url: "http://1.1.1.1/generate_204"
+    url: "http://www.gstatic.com/generate_204"
     interval: 300
-    tolerance: 50
+    tolerance: 150
   - name: "Singapore"
     type: url-test
     use:
       - "Subscribe"
     filter: '(?i)(🇸🇬|新加坡|坡|狮城|\bSG(?:[-_ ]?\d+(?:[-_ ]?[A-Za-z]{2,})?)?\b|Singapore|SINGAPORE|SIN)'
-    url: "http://1.1.1.1/generate_204"
+    url: "http://www.gstatic.com/generate_204"
     interval: 300
-    tolerance: 50
+    tolerance: 150
   - name: "United States"
     type: url-test
     use:
       - "Subscribe"
     filter: '(?i)(🇺🇸|美|波特兰|达拉斯|俄勒冈|凤凰城|费利蒙|硅谷|拉斯维加斯|洛杉矶|圣何塞|圣克拉拉|西雅图|芝加哥|纽约|纽纽|亚特兰大|迈阿密|华盛顿|\bUS(?:[-_ ]?\d+(?:[-_ ]?[A-Za-z]{2,})?)?\b|United States|UnitedStates|UNITED STATES|USA|America|AMERICA|JFK|EWR|IAD|ATL|ORD|MIA|NYC|LAX|SFO|SEA|DFW|SJC)'
-    url: "http://1.1.1.1/generate_204"
+    url: "http://www.gstatic.com/generate_204"
     interval: 300
-    tolerance: 50
+    tolerance: 150
   - name: "Korea"
     type: url-test
     use:
       - "Subscribe"
     filter: '(?i)(🇰🇷|\bKR(?:[-_ ]?\d+(?:[-_ ]?[A-Za-z]{2,})?)?\b|Korea|KOREA|KOR|首尔|韩|韓|春川|Chuncheon|ICN)'
-    url: "http://1.1.1.1/generate_204"
+    url: "http://www.gstatic.com/generate_204"
     interval: 300
-    tolerance: 50
+    tolerance: 150
   - name: "Other"
     type: url-test
     use:
       - "Subscribe"
     filter: '(?i)(^(?!.*(🇭🇰|港|\bHK(?:[-_ ]?\d+(?:[-_ ]?[A-Za-z]{2,})?)?\b|hk|Hong Kong|HongKong|hongkong|HONG KONG|HONGKONG|深港|HKG|九龙|Kowloon|新界|沙田|荃湾|葵涌|🇹🇼|🇼🇸|台|新北|彰化|\bTW(?:[-_ ]?\d+(?:[-_ ]?[A-Za-z]{2,})?)?\b|Taiwan|TAIWAN|TWN|TPE|ROC|🇯🇵|日本|川日|东京|大阪|泉日|埼玉|沪日|深日|(?<!尼|-)日|\bJP(?:[-_ ]?\d+(?:[-_ ]?[A-Za-z]{2,})?)?\b|Japan|JAPAN|JPN|NRT|HND|KIX|TYO|OSA|关西|Kansai|KANSAI|🇸🇬|新加坡|坡|狮城|\bSG(?:[-_ ]?\d+(?:[-_ ]?[A-Za-z]{2,})?)?\b|Singapore|SINGAPORE|SIN|🇺🇸|美|波特兰|达拉斯|俄勒冈|凤凰城|费利蒙|硅谷|拉斯维加斯|洛杉矶|圣何塞|圣克拉拉|西雅图|芝加哥|纽约|纽纽|亚特兰大|迈阿密|华盛顿|\bUS(?:[-_ ]?\d+(?:[-_ ]?[A-Za-z]{2,})?)?\b|United States|UnitedStates|UNITED STATES|USA|America|AMERICA|JFK|EWR|IAD|ATL|ORD|MIA|NYC|LAX|SFO|SEA|DFW|SJC|🇰🇷|\bKR(?:[-_ ]?\d+(?:[-_ ]?[A-Za-z]{2,})?)?\b|Korea|KOREA|KOR|首尔|韩|韓|春川|Chuncheon|ICN|家宽|家庭宽带|住宅|Residential|低倍率|低倍|(?<![\d\.])0?\.\d+(?![0-9])(?:x|倍)?|倍率[:： ]?0?\.\d+)).*)'
-    url: "http://1.1.1.1/generate_204"
+    url: "http://www.gstatic.com/generate_204"
     interval: 300
-    tolerance: 50
+    tolerance: 150
   - name: "HomeBroadband"
     type: url-test
     use:
       - "Subscribe"
     filter: '(?i)(家宽|家庭宽带|住宅|Residential)'
-    url: "http://1.1.1.1/generate_204"
+    url: "http://www.gstatic.com/generate_204"
     interval: 300
-    tolerance: 50
+    tolerance: 150
   - name: "LowRate"
     type: url-test
     use:
       - "Subscribe"
     filter: '(?i)(低倍率|低倍|(?<![\d\.])0?\.\d+(?![0-9])(?:x|倍)?|倍率[:： ]?0?\.\d+)'
-    url: "http://1.1.1.1/generate_204"
+    url: "http://www.gstatic.com/generate_204"
     interval: 300
-    tolerance: 50
+    tolerance: 150
   - name: "NonstandardPort"
     type: select
-    use:
-      - "Subscribe"
     proxies: ["DIRECT", "Proxies"]
 
 # ---------- 规则集提供者 ----------

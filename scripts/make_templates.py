@@ -6,11 +6,11 @@
                                      Netherlands / Turkey / Russia 七个地区组，把这些组
                                      加入 Proxies 的候选项，并把 Other 的排除正则扩展到
                                      全部 13 个地区组。
-  dist/mihomo/profile.fallback.yaml  故障转移版：首项为 Proxies 的业务/兜底组
-                                     （Proxy / AI / Telegram / Streaming / Social /
-                                     Payment / Google / Microsoft / Apple）由 select 改为
-                                     fallback：去掉 Proxies 后按地区组顺序自动选用第一个
-                                     可用项，DIRECT 保留在末尾（若原来有）。
+  dist/mihomo/profile.fallback.yaml  故障转移版：首项为 Proxies 的业务组
+                                     （AI / Telegram / Streaming / Social / Payment /
+                                     Google）由 select 改为 fallback：去掉 Proxies 与
+                                     Select 后按地区组顺序自动选用第一个可用项，
+                                     DIRECT 保留在末尾（若原来有）。
 
 两份模板只替换 proxy-groups 段；dns / tun / proxy-providers / rule-providers / rules 与
 主模板完全一致，策略组名称不变（rules 引用的组名不变），业务组沿用 policy.json 里的定义。
@@ -64,8 +64,8 @@ REGION_ORDER = [
     "Canada", "United Kingdom", "France", "Germany", "Netherlands", "Turkey", "Russia",
 ]
 
-# 故障转移版里保持 select 的「直连优先」组（首项是 DIRECT）
-FALLBACK_SKIP = {"Proxies", "Game", "NonstandardPort"}
+# 故障转移版里保持 select 的组（Proxies / Select 是聚合入口，Game 首项是 DIRECT，NonstandardPort 默认直连）
+FALLBACK_SKIP = {"Proxies", "Select", "Game", "NonstandardPort"}
 
 VARIANTS = {
     "profile.full.yaml": "full",
@@ -133,7 +133,7 @@ def build_fallback_groups(policy: dict) -> dict:
         proxies = grp.get("proxies") or []
         if not proxies or proxies[0] != "Proxies":
             continue
-        rest = [p for p in proxies if p not in ("Proxies", "DIRECT")]
+        rest = [p for p in proxies if p not in ("Proxies", "Select", "DIRECT")]
         if not rest:
             continue
         grp["type"] = "fallback"

@@ -291,8 +291,8 @@
   "groups": {
     "Proxies": {
       "type": "select",
-      "includeAll": true,
       "proxies": [
+        "Select",
         "HongKong",
         "Taiwan",
         "Japan",
@@ -304,128 +304,184 @@
         "LowRate",
         "DIRECT"
       ],
-      "desc": "所有区域节点的聚合出口（默认香港）"
+      "desc": "所有区域节点的聚合出口（首项跟随 Select，也可直接指定某个地区/补充组）"
+    },
+    "Select": {
+      "type": "select",
+      "includeAll": true,
+      "desc": "收纳全部订阅节点供单独选择（Proxies / Proxy / 各业务组均可选它）"
     },
     "Proxy": {
       "type": "select",
-      "includeAll": true,
       "proxies": [
-        "Proxies",
+        "Select",
         "HongKong",
         "Taiwan",
         "Japan",
         "Singapore",
         "United States",
         "Korea",
+        "Other",
+        "HomeBroadband",
+        "LowRate",
         "DIRECT"
       ],
-      "desc": "GFW 兜底代理出口"
+      "desc": "GFW 兜底代理出口（首项 Select）"
     },
     "AI": {
       "type": "select",
-      "includeAll": true,
       "proxies": [
         "Proxies",
-        "United States",
+        "Select",
+        "HongKong",
+        "Taiwan",
         "Japan",
         "Singapore",
-        "HongKong"
+        "United States",
+        "Korea",
+        "Other",
+        "HomeBroadband",
+        "LowRate",
+        "DIRECT"
       ],
       "desc": "AI 服务出口（建议美区）"
     },
     "Telegram": {
       "type": "select",
-      "includeAll": true,
       "proxies": [
         "Proxies",
+        "Select",
         "HongKong",
+        "Taiwan",
         "Japan",
-        "Singapore"
+        "Singapore",
+        "United States",
+        "Korea",
+        "Other",
+        "HomeBroadband",
+        "LowRate"
       ],
       "desc": "Telegram 出口"
     },
     "Streaming": {
       "type": "select",
-      "includeAll": true,
       "proxies": [
         "Proxies",
+        "Select",
         "HongKong",
         "Taiwan",
         "Japan",
         "Singapore",
-        "United States"
+        "United States",
+        "Korea",
+        "Other",
+        "HomeBroadband",
+        "LowRate"
       ],
       "desc": "流媒体出口（注意解锁区域）"
     },
     "Social": {
       "type": "select",
-      "includeAll": true,
       "proxies": [
         "Proxies",
+        "Select",
         "HongKong",
+        "Taiwan",
         "Japan",
         "Singapore",
-        "United States"
+        "United States",
+        "Korea",
+        "Other",
+        "HomeBroadband",
+        "LowRate"
       ],
       "desc": "社交平台出口"
     },
     "Game": {
       "type": "select",
-      "includeAll": true,
       "proxies": [
         "DIRECT",
         "Proxies",
+        "Select",
         "HongKong",
+        "Taiwan",
         "Japan",
         "Singapore",
-        "United States"
+        "United States",
+        "Korea",
+        "Other",
+        "HomeBroadband",
+        "LowRate"
       ],
       "desc": "游戏平台出口（默认 DIRECT 直连，可切代理）"
     },
     "Payment": {
       "type": "select",
-      "includeAll": true,
       "proxies": [
         "Proxies",
-        "United States",
+        "Select",
         "HongKong",
-        "Japan"
+        "Taiwan",
+        "Japan",
+        "Singapore",
+        "United States",
+        "Korea",
+        "Other",
+        "HomeBroadband",
+        "LowRate"
       ],
       "desc": "支付/加密出口（需固定地区）"
     },
     "Google": {
       "type": "select",
-      "includeAll": true,
       "proxies": [
         "Proxies",
+        "Select",
         "HongKong",
         "Taiwan",
         "Japan",
         "Singapore",
-        "United States"
+        "United States",
+        "Korea",
+        "Other",
+        "HomeBroadband",
+        "LowRate"
       ],
       "desc": "Google 出口"
     },
     "Microsoft": {
       "type": "select",
-      "includeAll": true,
       "proxies": [
+        "DIRECT",
         "Proxies",
+        "Select",
         "HongKong",
+        "Taiwan",
         "Japan",
         "Singapore",
-        "United States"
+        "United States",
+        "Korea",
+        "Other",
+        "HomeBroadband",
+        "LowRate"
       ],
       "desc": "Microsoft 出口"
     },
     "Apple": {
       "type": "select",
-      "includeAll": true,
       "proxies": [
+        "DIRECT",
         "Proxies",
+        "Select",
         "HongKong",
+        "Taiwan",
         "Japan",
-        "Singapore"
+        "Singapore",
+        "United States",
+        "Korea",
+        "Other",
+        "HomeBroadband",
+        "LowRate"
       ],
       "desc": "Apple 需代理服务出口"
     },

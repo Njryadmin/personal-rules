@@ -93,14 +93,15 @@ private(局域网) → ads(广告) → adult → networktest(测速)
 - **cnip 排在 proxy 之后**：反过来会把「被墙但恰好解析到国内 IP」的域名劫持成直连。
 - **屏蔽 QUIC（UDP/443）**：国内 UDP 443 常被 RST，强制回落 TCP 后 YouTube / Google 更稳。不想要就删掉那条 `AND,((NETWORK,udp),(DST-PORT,443)),REJECT`。
 
-**策略组（`config/policy.json` → `groups`，Mihomo 主模板 21 组）**：
+**策略组（`config/policy.json` → `groups`，Mihomo 主模板 22 组）**：
 
-- `Proxies`（select，兜底聚合出口，首项 `HongKong`，可选 6 个地区组 + `Other` / `HomeBroadband` / `LowRate` 三个补充组 / `DIRECT`）。
-- `Proxy`（select，GFW 兜底出口）、`AI` / `Telegram` / `Streaming` / `Social` / `Payment` / `Google` / `Microsoft` / `Apple`（select；候选项统一为 `Proxies` → 各首选地区组，`Game` 首项仍是 `DIRECT`）。
-- 地区组 `HongKong` / `Taiwan` / `Japan` / `Singapore` / `United States` / `Korea`（url-test，按节点名正则过滤；正则取自上游 Custom_OpenClash_Rules 模板，覆盖国旗 emoji、中英文城市、机场三字码与 `HK01` 这类无分隔写法；`filter` 以 YAML 单引号输出，`\b` 才保持字面量）。
-- 地区补充组 `Other`（未被六个地区正则命中的节点，排除正则由地区组自动拼出）、`HomeBroadband`（家宽/住宅关键词）、`LowRate`（`0.5x` / 低倍率等）。
+- `Select`（select + `include-all: true`，收纳全部订阅节点供单独选择；`Proxies` / `Proxy` / 各业务组都可以选它，模板里只有它展开节点清单）。
+- `Proxies`（select，兜底聚合出口，首项 `Select`，可选 6 个地区组 + `Other` / `HomeBroadband` / `LowRate` 三个补充组 / `DIRECT`）。
+- `Proxy`（select，GFW 兜底出口；不引用 `Proxies` 避免回环，首项 `Select`，候选与 `Proxies` 相同）、`AI` / `Telegram` / `Streaming` / `Social` / `Payment` / `Google` / `Microsoft` / `Apple`（select；候选项统一为 `Proxies` → `Select` → 6 个地区组 → 三个补充组，`AI` 末位带 `DIRECT`，`Game` / `Microsoft` / `Apple` 首项仍是 `DIRECT`）。所有 select 组都只列候选组、不展开节点（不写 `use:`，也不写 `include-all`）。
+- 地区组 `HongKong` / `Taiwan` / `Japan` / `Singapore` / `United States` / `Korea`（url-test，按节点名正则过滤；正则取自上游 Custom_OpenClash_Rules 模板，覆盖国旗 emoji、中英文城市、机场三字码与 `HK01` 这类无分隔写法；`filter` 以 YAML 单引号输出，`\b` 才保持字面量）。所有 url-test 组的健康检查统一为 `url: http://www.gstatic.com/generate_204`、`interval: 300`、`tolerance: 150`（`proxy-providers.Subscribe.health-check` 是订阅拉取用的，保持独立设置）。
+- 地区补充组 `Other`（未被六个地区正则命中的节点，排除正则由地区组自动拼出，不包含 `Select`）、`HomeBroadband`（家宽/住宅关键词）、`LowRate`（`0.5x` / 低倍率等）。
 - `NonstandardPort`（select，`[DIRECT, Proxies]`）：配合 `rules` 末尾的 `DST-PORT,1-79 / 81-442 / 444-65535` 三条 raw 规则，把 80/443 之外的端口默认直连（可在客户端切到 `Proxies`）。`proxy-providers.Subscribe.filter` 会先排除「剩余流量/到期/官网」等非节点条目，避免它们混进任何策略组。
-- 变体模板由 `scripts/make_templates.py` 从主模板派生（只换 `proxy-groups` 段，业务组名与规则映射不变）：`profile.full.yaml` 追加 `Canada` / `United Kingdom` / `France` / `Germany` / `Netherlands` / `Turkey` / `Russia` 并把它们加入 `Proxies` 与 `Other` 排除集；`profile.fallback.yaml` 把首项为 `Proxies` 的 9 个组改成 `fallback`（去掉 `Proxies`，`DIRECT` 保留在末尾，若原来有）。
+- 变体模板由 `scripts/make_templates.py` 从主模板派生（只换 `proxy-groups` 段，业务组名与规则映射不变）：`profile.full.yaml` 追加 `Canada` / `United Kingdom` / `France` / `Germany` / `Netherlands` / `Turkey` / `Russia` 并把它们加入 `Proxies` 与 `Other` 排除集；`profile.fallback.yaml` 把首项为 `Proxies` 的 6 个组（`AI` / `Telegram` / `Streaming` / `Social` / `Payment` / `Google`）改成 `fallback`（去掉 `Proxies` 与 `Select`，`DIRECT` 保留在末尾，若原来有）。
 - Shadowrocket 侧不生成策略组定义，需要按上面「Shadowrocket 模块说明」自建同名组。
 
 ---
@@ -174,9 +175,9 @@ sh /tmp/pws-install.sh                        # 出口节点不用传；默认 -
 │   └── validate_passwall.py # 解析 MetaCubeX geosite/geoip dat，校验标签与产物同步
 ├── dist/                  # 产物（由脚本生成，勿手改）
 │   ├── rules/*.list       # 21 个规则集（classical 格式，通用）
-│   ├── mihomo/profile.yaml           # 主模板（21 个策略组）
-│   ├── mihomo/profile.full.yaml      # 变体：全量地区版（28 个策略组）
-│   ├── mihomo/profile.fallback.yaml  # 变体：故障转移版（9 个 fallback 组）
+│   ├── mihomo/profile.yaml           # 主模板（22 个策略组）
+│   ├── mihomo/profile.full.yaml      # 变体：全量地区版（29 个策略组）
+│   ├── mihomo/profile.fallback.yaml  # 变体：故障转移版（6 个 fallback 组）
 │   ├── shadowrocket/mozzie-Rules.sgmodule
 │   ├── passwall/          # PassWall / PassWall2 分流规则（install.sh 等 5 个文件）
 │   └── MANIFEST.json      # 每个上游的状态、每个规则集的条目数

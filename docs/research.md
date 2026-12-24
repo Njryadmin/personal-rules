@@ -87,7 +87,9 @@ GitHub 上做 Clash/Mihomo/Shadowrocket 分流规则的仓库，**没有一个�
 
 ### 5. include-all: true 不满足 mihomo 的策略组校验
 
-v1.19.35 直接报 `proxy group[0]: Korea: `use` or `proxies` missing`。策略组必须显式写 `proxies:` 或 `use:`（本仓库统一写 `use: [Subscribe]`）。
+v1.19.35 直接报 `proxy group[0]: Korea: `use` or `proxies` missing`。策略组必须显式写 `proxies:` 或 `use:`。
+
+另外 `use: [Subscribe]` 会把该 provider 的全部节点追加进组内（v1.19.36 实测 `/proxies`：带 `use` 的 select 组 `all` 里会多出全部订阅节点，只有 `include-all: true` 的组才是纯净的全量节点）。所以本仓库只给需要从订阅取节点的组写 `use:`——url-test/fallback 等非 select 组、带 `filter` 的组、以及 `include-all: true` 的 `Select`；普通 select 组只列 `proxies` 候选，不写 `use:`，也不写 `include-all`。
 
 ### 6. 规则顺序比规则内容更重要
 

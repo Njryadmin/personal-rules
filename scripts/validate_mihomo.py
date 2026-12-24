@@ -33,7 +33,7 @@ PROFILE_PATH = ROOT / "dist" / "mihomo" / "profile.yaml"
 SG_FULL_PATH = ROOT / "dist" / "shadowrocket" / "mozzie-Rules.sgmodule"
 SG_MINI_PATH = ROOT / "dist" / "shadowrocket" / "mozzie-Rules-mini.sgmodule"
 
-HEALTH_URL = "http://1.1.1.1/generate_204"
+HEALTH_URL = "http://www.gstatic.com/generate_204"
 VERSION_RE = re.compile(r"^#!version=\d{4}\.\d{2}\.\d{2}$")
 SKIP_POLICIES = {"DIRECT", "REJECT", "N/A"}
 
@@ -80,7 +80,10 @@ def render_group(name: str, group: dict, repo: dict) -> list[str]:
     lines = [f'  - name: "{name}"', f"    type: {group['type']}"]
     if group.get("includeAll"):
         lines.append("    include-all: true")
-    if repo.get("proxyProvider"):
+    # mihomo 会把 `use` 指向的 provider 全部节点追加进该组；只有需要从订阅取节点的组
+    # （url-test/fallback 等非 select 组、include-all 的 Select、带 filter 的组）才渲染 use，
+    # 普通 select 组只列 proxies 候选，不展开节点。
+    if repo.get("proxyProvider") and (group["type"] != "select" or group.get("includeAll") or group.get("filter")):
         lines += ["    use:", f'      - "{repo["proxyProvider"]}"']
     if group.get("filter"):
         # YAML 单引号标量：正则里的 \b / \. 保持字面量（双引号会把 \b 解析成退格符）
@@ -88,7 +91,7 @@ def render_group(name: str, group: dict, repo: dict) -> list[str]:
     if group.get("proxies"):
         lines.append("    proxies: [" + ", ".join('"' + p + '"' for p in group["proxies"]) + "]")
     if group["type"] != "select":
-        lines += [f'    url: "{HEALTH_URL}"', "    interval: 300", "    tolerance: 50"]
+        lines += [f'    url: "{HEALTH_URL}"', "    interval: 300", "    tolerance: 150"]
     return lines
 
 

@@ -77,202 +77,172 @@ proxy-providers:
 proxy-groups:
   - name: "Proxies"
     type: select
+    proxies: ["Select", "HongKong", "Taiwan", "Japan", "Singapore", "United States", "Korea", "Canada", "United Kingdom", "France", "Germany", "Netherlands", "Turkey", "Russia", "Other", "HomeBroadband", "LowRate", "DIRECT"]
+  - name: "Select"
+    type: select
     include-all: true
     use:
       - "Subscribe"
-    proxies: ["HongKong", "Taiwan", "Japan", "Singapore", "United States", "Korea", "Canada", "United Kingdom", "France", "Germany", "Netherlands", "Turkey", "Russia", "Other", "HomeBroadband", "LowRate", "DIRECT"]
   - name: "Proxy"
     type: select
-    include-all: true
-    use:
-      - "Subscribe"
-    proxies: ["Proxies", "HongKong", "Taiwan", "Japan", "Singapore", "United States", "Korea", "DIRECT"]
+    proxies: ["Select", "HongKong", "Taiwan", "Japan", "Singapore", "United States", "Korea", "Other", "HomeBroadband", "LowRate", "DIRECT"]
   - name: "AI"
     type: select
-    include-all: true
-    use:
-      - "Subscribe"
-    proxies: ["Proxies", "United States", "Japan", "Singapore", "HongKong"]
+    proxies: ["Proxies", "Select", "HongKong", "Taiwan", "Japan", "Singapore", "United States", "Korea", "Other", "HomeBroadband", "LowRate", "DIRECT"]
   - name: "Telegram"
     type: select
-    include-all: true
-    use:
-      - "Subscribe"
-    proxies: ["Proxies", "HongKong", "Japan", "Singapore"]
+    proxies: ["Proxies", "Select", "HongKong", "Taiwan", "Japan", "Singapore", "United States", "Korea", "Other", "HomeBroadband", "LowRate"]
   - name: "Streaming"
     type: select
-    include-all: true
-    use:
-      - "Subscribe"
-    proxies: ["Proxies", "HongKong", "Taiwan", "Japan", "Singapore", "United States"]
+    proxies: ["Proxies", "Select", "HongKong", "Taiwan", "Japan", "Singapore", "United States", "Korea", "Other", "HomeBroadband", "LowRate"]
   - name: "Social"
     type: select
-    include-all: true
-    use:
-      - "Subscribe"
-    proxies: ["Proxies", "HongKong", "Japan", "Singapore", "United States"]
+    proxies: ["Proxies", "Select", "HongKong", "Taiwan", "Japan", "Singapore", "United States", "Korea", "Other", "HomeBroadband", "LowRate"]
   - name: "Game"
     type: select
-    include-all: true
-    use:
-      - "Subscribe"
-    proxies: ["DIRECT", "Proxies", "HongKong", "Japan", "Singapore", "United States"]
+    proxies: ["DIRECT", "Proxies", "Select", "HongKong", "Taiwan", "Japan", "Singapore", "United States", "Korea", "Other", "HomeBroadband", "LowRate"]
   - name: "Payment"
     type: select
-    include-all: true
-    use:
-      - "Subscribe"
-    proxies: ["Proxies", "United States", "HongKong", "Japan"]
+    proxies: ["Proxies", "Select", "HongKong", "Taiwan", "Japan", "Singapore", "United States", "Korea", "Other", "HomeBroadband", "LowRate"]
   - name: "Google"
     type: select
-    include-all: true
-    use:
-      - "Subscribe"
-    proxies: ["Proxies", "HongKong", "Taiwan", "Japan", "Singapore", "United States"]
+    proxies: ["Proxies", "Select", "HongKong", "Taiwan", "Japan", "Singapore", "United States", "Korea", "Other", "HomeBroadband", "LowRate"]
   - name: "Microsoft"
     type: select
-    include-all: true
-    use:
-      - "Subscribe"
-    proxies: ["Proxies", "HongKong", "Japan", "Singapore", "United States"]
+    proxies: ["DIRECT", "Proxies", "Select", "HongKong", "Taiwan", "Japan", "Singapore", "United States", "Korea", "Other", "HomeBroadband", "LowRate"]
   - name: "Apple"
     type: select
-    include-all: true
-    use:
-      - "Subscribe"
-    proxies: ["Proxies", "HongKong", "Japan", "Singapore"]
+    proxies: ["DIRECT", "Proxies", "Select", "HongKong", "Taiwan", "Japan", "Singapore", "United States", "Korea", "Other", "HomeBroadband", "LowRate"]
   - name: "HongKong"
     type: url-test
     use:
       - "Subscribe"
     filter: '(?i)(🇭🇰|港|\bHK(?:[-_ ]?\d+(?:[-_ ]?[A-Za-z]{2,})?)?\b|hk|Hong Kong|HongKong|hongkong|HONG KONG|HONGKONG|深港|HKG|九龙|Kowloon|新界|沙田|荃湾|葵涌)'
-    url: "http://1.1.1.1/generate_204"
+    url: "http://www.gstatic.com/generate_204"
     interval: 300
-    tolerance: 50
+    tolerance: 150
   - name: "Taiwan"
     type: url-test
     use:
       - "Subscribe"
     filter: '(?i)(🇹🇼|🇼🇸|台|新北|彰化|\bTW(?:[-_ ]?\d+(?:[-_ ]?[A-Za-z]{2,})?)?\b|Taiwan|TAIWAN|TWN|TPE|ROC)'
-    url: "http://1.1.1.1/generate_204"
+    url: "http://www.gstatic.com/generate_204"
     interval: 300
-    tolerance: 50
+    tolerance: 150
   - name: "Japan"
     type: url-test
     use:
       - "Subscribe"
     filter: '(?i)(🇯🇵|日本|川日|东京|大阪|泉日|埼玉|沪日|深日|(?<!尼|-)日|\bJP(?:[-_ ]?\d+(?:[-_ ]?[A-Za-z]{2,})?)?\b|Japan|JAPAN|JPN|NRT|HND|KIX|TYO|OSA|关西|Kansai|KANSAI)'
-    url: "http://1.1.1.1/generate_204"
+    url: "http://www.gstatic.com/generate_204"
     interval: 300
-    tolerance: 50
+    tolerance: 150
   - name: "Singapore"
     type: url-test
     use:
       - "Subscribe"
     filter: '(?i)(🇸🇬|新加坡|坡|狮城|\bSG(?:[-_ ]?\d+(?:[-_ ]?[A-Za-z]{2,})?)?\b|Singapore|SINGAPORE|SIN)'
-    url: "http://1.1.1.1/generate_204"
+    url: "http://www.gstatic.com/generate_204"
     interval: 300
-    tolerance: 50
+    tolerance: 150
   - name: "United States"
     type: url-test
     use:
       - "Subscribe"
     filter: '(?i)(🇺🇸|美|波特兰|达拉斯|俄勒冈|凤凰城|费利蒙|硅谷|拉斯维加斯|洛杉矶|圣何塞|圣克拉拉|西雅图|芝加哥|纽约|纽纽|亚特兰大|迈阿密|华盛顿|\bUS(?:[-_ ]?\d+(?:[-_ ]?[A-Za-z]{2,})?)?\b|United States|UnitedStates|UNITED STATES|USA|America|AMERICA|JFK|EWR|IAD|ATL|ORD|MIA|NYC|LAX|SFO|SEA|DFW|SJC)'
-    url: "http://1.1.1.1/generate_204"
+    url: "http://www.gstatic.com/generate_204"
     interval: 300
-    tolerance: 50
+    tolerance: 150
   - name: "Korea"
     type: url-test
     use:
       - "Subscribe"
     filter: '(?i)(🇰🇷|\bKR(?:[-_ ]?\d+(?:[-_ ]?[A-Za-z]{2,})?)?\b|Korea|KOREA|KOR|首尔|韩|韓|春川|Chuncheon|ICN)'
-    url: "http://1.1.1.1/generate_204"
+    url: "http://www.gstatic.com/generate_204"
     interval: 300
-    tolerance: 50
+    tolerance: 150
   - name: "Canada"
     type: url-test
     use:
       - "Subscribe"
     filter: '(?i)(🇨🇦|加拿大|\bCA(?:[-_ ]?\d+(?:[-_ ]?[A-Za-z]{2,})?)?\b|Canada|CANADA|CAN|渥太华|温哥华|卡尔加里|蒙特利尔|Montreal|YVR|YYZ|YUL)'
-    url: "http://1.1.1.1/generate_204"
+    url: "http://www.gstatic.com/generate_204"
     interval: 300
-    tolerance: 50
+    tolerance: 150
   - name: "United Kingdom"
     type: url-test
     use:
       - "Subscribe"
     filter: '(?i)(🇬🇧|英国|Britain|United Kingdom|UNITED KINGDOM|England|伦敦|曼彻斯特|Manchester|\bUK(?:[-_ ]?\d+(?:[-_ ]?[A-Za-z]{2,})?)?\b|GBR|LHR|MAN)'
-    url: "http://1.1.1.1/generate_204"
+    url: "http://www.gstatic.com/generate_204"
     interval: 300
-    tolerance: 50
+    tolerance: 150
   - name: "France"
     type: url-test
     use:
       - "Subscribe"
     filter: '(?i)(🇫🇷|法国|\bFR(?:[-_ ]?\d+(?:[-_ ]?[A-Za-z]{2,})?)?\b|France|FRANCE|FRA|巴黎|马赛|Marseille|CDG|MRS)'
-    url: "http://1.1.1.1/generate_204"
+    url: "http://www.gstatic.com/generate_204"
     interval: 300
-    tolerance: 50
+    tolerance: 150
   - name: "Germany"
     type: url-test
     use:
       - "Subscribe"
     filter: '(?i)(🇩🇪|德国|Germany|GERMANY|\bDE(?:[-_ ]?\d+(?:[-_ ]?[A-Za-z]{2,})?)?\b|DEU|柏林|法兰克福|慕尼黑|Munich|MUC)'
-    url: "http://1.1.1.1/generate_204"
+    url: "http://www.gstatic.com/generate_204"
     interval: 300
-    tolerance: 50
+    tolerance: 150
   - name: "Netherlands"
     type: url-test
     use:
       - "Subscribe"
     filter: '(?i)(🇳🇱|荷兰|Netherlands|NETHERLANDS|\bNL(?:[-_ ]?\d+(?:[-_ ]?[A-Za-z]{2,})?)?\b|NLD|阿姆斯特丹|AMS)'
-    url: "http://1.1.1.1/generate_204"
+    url: "http://www.gstatic.com/generate_204"
     interval: 300
-    tolerance: 50
+    tolerance: 150
   - name: "Turkey"
     type: url-test
     use:
       - "Subscribe"
     filter: '(?i)(🇹🇷|土耳其|Turkey|TURKEY|Türkiye|\bTR(?:[-_ ]?\d+(?:[-_ ]?[A-Za-z]{2,})?)?\b|TUR|IST|ANK)'
-    url: "http://1.1.1.1/generate_204"
+    url: "http://www.gstatic.com/generate_204"
     interval: 300
-    tolerance: 50
+    tolerance: 150
   - name: "Russia"
     type: url-test
     use:
       - "Subscribe"
     filter: '(?i)(🇷🇺|(?<!白)俄罗斯|(?<!白)俄|莫斯科|圣彼得堡|新西伯利亚|海参崴|符拉迪沃斯托克|哈巴罗夫斯克|伯力|\bRU(?:[-_ ]?\d+)?\b|Russia)'
-    url: "http://1.1.1.1/generate_204"
+    url: "http://www.gstatic.com/generate_204"
     interval: 300
-    tolerance: 50
+    tolerance: 150
   - name: "Other"
     type: url-test
     use:
       - "Subscribe"
     filter: '(?i)(^(?!.*(🇭🇰|港|\bHK(?:[-_ ]?\d+(?:[-_ ]?[A-Za-z]{2,})?)?\b|hk|Hong Kong|HongKong|hongkong|HONG KONG|HONGKONG|深港|HKG|九龙|Kowloon|新界|沙田|荃湾|葵涌|🇹🇼|🇼🇸|台|新北|彰化|\bTW(?:[-_ ]?\d+(?:[-_ ]?[A-Za-z]{2,})?)?\b|Taiwan|TAIWAN|TWN|TPE|ROC|🇯🇵|日本|川日|东京|大阪|泉日|埼玉|沪日|深日|(?<!尼|-)日|\bJP(?:[-_ ]?\d+(?:[-_ ]?[A-Za-z]{2,})?)?\b|Japan|JAPAN|JPN|NRT|HND|KIX|TYO|OSA|关西|Kansai|KANSAI|🇸🇬|新加坡|坡|狮城|\bSG(?:[-_ ]?\d+(?:[-_ ]?[A-Za-z]{2,})?)?\b|Singapore|SINGAPORE|SIN|🇺🇸|美|波特兰|达拉斯|俄勒冈|凤凰城|费利蒙|硅谷|拉斯维加斯|洛杉矶|圣何塞|圣克拉拉|西雅图|芝加哥|纽约|纽纽|亚特兰大|迈阿密|华盛顿|\bUS(?:[-_ ]?\d+(?:[-_ ]?[A-Za-z]{2,})?)?\b|United States|UnitedStates|UNITED STATES|USA|America|AMERICA|JFK|EWR|IAD|ATL|ORD|MIA|NYC|LAX|SFO|SEA|DFW|SJC|🇰🇷|\bKR(?:[-_ ]?\d+(?:[-_ ]?[A-Za-z]{2,})?)?\b|Korea|KOREA|KOR|首尔|韩|韓|春川|Chuncheon|ICN|🇨🇦|加拿大|\bCA(?:[-_ ]?\d+(?:[-_ ]?[A-Za-z]{2,})?)?\b|Canada|CANADA|CAN|渥太华|温哥华|卡尔加里|蒙特利尔|Montreal|YVR|YYZ|YUL|🇬🇧|英国|Britain|United Kingdom|UNITED KINGDOM|England|伦敦|曼彻斯特|Manchester|\bUK(?:[-_ ]?\d+(?:[-_ ]?[A-Za-z]{2,})?)?\b|GBR|LHR|MAN|🇫🇷|法国|\bFR(?:[-_ ]?\d+(?:[-_ ]?[A-Za-z]{2,})?)?\b|France|FRANCE|FRA|巴黎|马赛|Marseille|CDG|MRS|🇩🇪|德国|Germany|GERMANY|\bDE(?:[-_ ]?\d+(?:[-_ ]?[A-Za-z]{2,})?)?\b|DEU|柏林|法兰克福|慕尼黑|Munich|MUC|🇳🇱|荷兰|Netherlands|NETHERLANDS|\bNL(?:[-_ ]?\d+(?:[-_ ]?[A-Za-z]{2,})?)?\b|NLD|阿姆斯特丹|AMS|🇹🇷|土耳其|Turkey|TURKEY|Türkiye|\bTR(?:[-_ ]?\d+(?:[-_ ]?[A-Za-z]{2,})?)?\b|TUR|IST|ANK|🇷🇺|(?<!白)俄罗斯|(?<!白)俄|莫斯科|圣彼得堡|新西伯利亚|海参崴|符拉迪沃斯托克|哈巴罗夫斯克|伯力|\bRU(?:[-_ ]?\d+)?\b|Russia|家宽|家庭宽带|住宅|Residential|低倍率|低倍|(?<![\d\.])0?\.\d+(?![0-9])(?:x|倍)?|倍率[:： ]?0?\.\d+)).*)'
-    url: "http://1.1.1.1/generate_204"
+    url: "http://www.gstatic.com/generate_204"
     interval: 300
-    tolerance: 50
+    tolerance: 150
   - name: "HomeBroadband"
     type: url-test
     use:
       - "Subscribe"
     filter: '(?i)(家宽|家庭宽带|住宅|Residential)'
-    url: "http://1.1.1.1/generate_204"
+    url: "http://www.gstatic.com/generate_204"
     interval: 300
-    tolerance: 50
+    tolerance: 150
   - name: "LowRate"
     type: url-test
     use:
       - "Subscribe"
     filter: '(?i)(低倍率|低倍|(?<![\d\.])0?\.\d+(?![0-9])(?:x|倍)?|倍率[:： ]?0?\.\d+)'
-    url: "http://1.1.1.1/generate_204"
+    url: "http://www.gstatic.com/generate_204"
     interval: 300
-    tolerance: 50
+    tolerance: 150
   - name: "NonstandardPort"
     type: select
-    use:
-      - "Subscribe"
     proxies: ["DIRECT", "Proxies"]
 
 # ---------- 规则集提供者 ----------

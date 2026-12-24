@@ -463,16 +463,17 @@ foreach ($g in $polCfg.groups.PSObject.Properties) {
     Y ('  - name: "' + $g.Name + '"')
     Y ('    type: ' + $v.type)
     if ($v.includeAll) { Y '    include-all: true' }
-    if ($repoCfg.proxyProvider) {
+    # mihomo 会把 use 指向的 provider 全部节点追加进该组；普通 select 组只列 proxies 候选
+    if ($repoCfg.proxyProvider -and ($v.type -ne 'select' -or $v.includeAll -or $v.filter)) {
         Y '    use:'
         Y ('      - "' + $repoCfg.proxyProvider + '"')
     }
     if ($v.filter)      { Y ("    filter: '" + ($v.filter -replace "'","''") + "'") }
     if ($v.proxies)     { Y ('    proxies: [' + (($v.proxies | ForEach-Object { '"' + $_ + '"' }) -join ', ') + ']') }
     if ($v.type -ne 'select') {
-        Y '    url: "http://1.1.1.1/generate_204"'
+        Y '    url: "http://www.gstatic.com/generate_204"'
         Y '    interval: 300'
-        Y '    tolerance: 50'
+        Y '    tolerance: 150'
     }
 }
 Y ''
