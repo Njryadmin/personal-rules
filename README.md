@@ -36,7 +36,7 @@ git add -A && git commit -m "init" && git push
 
 ### 3️⃣ 客户端引用
 
-- **Mihomo**：把 `dist/mihomo/profile.yaml` 作为配置模板，填入自己的机场订阅地址。
+- **Mihomo**：把 `dist/mihomo/profile.yaml` 作为配置模板，填入自己的机场订阅地址。另有两份由主模板派生的变体可选：`dist/mihomo/profile.full.yaml`（全量地区版：多 7 个国家地区组）与 `dist/mihomo/profile.fallback.yaml`（故障转移版：业务/兜底组由 select 改 fallback，按地区顺序自动切换）。
 - **Shadowrocket**：模块地址填 `https://raw.githubusercontent.com/Njryadmin/personal-rules/main/dist/shadowrocket/mozzie-Rules.sgmodule`
 
 ### 4️⃣ Shadowrocket 模块说明
@@ -93,12 +93,14 @@ private(局域网) → ads(广告) → adult → networktest(测速)
 - **cnip 排在 proxy 之后**：反过来会把「被墙但恰好解析到国内 IP」的域名劫持成直连。
 - **屏蔽 QUIC（UDP/443）**：国内 UDP 443 常被 RST，强制回落 TCP 后 YouTube / Google 更稳。不想要就删掉那条 `AND,((NETWORK,udp),(DST-PORT,443)),REJECT`。
 
-**策略组（`config/policy.json` → `groups`）**：
+**策略组（`config/policy.json` → `groups`，Mihomo 主模板 22 组）**：
 
-- `Proxies`（select，兜底聚合出口，首项 `HongKong`，可选地区组 / `Auto` / `DIRECT`）、`Auto`（url-test，全部节点）。
-- `Proxy`（select，GFW 兜底出口）、`AI` / `Telegram` / `Streaming` / `Social` / `Payment` / `Google` / `Microsoft` / `Apple`（select）。
-- `Game`（select，**默认首项 `DIRECT`**，全部游戏默认直连，可在客户端切到代理）。
-- 地区组 `HongKong` / `Taiwan` / `Japan` / `Singapore` / `United States` / `Korea`（url-test，按节点名正则过滤，正则里带国旗 emoji / 中英文地区名）。
+- `Proxies`（select，兜底聚合出口，首项 `HongKong`，可选 9 个地区组 / `Auto` / `DIRECT`）、`Auto`（url-test，全部节点）。
+- `Proxy`（select，GFW 兜底出口）、`AI` / `Telegram` / `Streaming` / `Social` / `Payment` / `Google` / `Microsoft` / `Apple`（select；候选项统一为 `Proxies` → `Auto` → 各首选地区组，`Game` 首项仍是 `DIRECT`）。
+- 地区组 `HongKong` / `Taiwan` / `Japan` / `Singapore` / `United States` / `Korea`（url-test，按节点名正则过滤；正则取自上游 Custom_OpenClash_Rules 模板，覆盖国旗 emoji、中英文城市、机场三字码与 `HK01` 这类无分隔写法；`filter` 以 YAML 单引号输出，`\b` 才保持字面量）。
+- 地区补充组 `Other`（未被六个地区正则命中的节点，排除正则由地区组自动拼出）、`HomeBroadband`（家宽/住宅关键词）、`LowRate`（`0.5x` / 低倍率等）。
+- `NonstandardPort`（select，`[DIRECT, Proxies]`）：配合 `rules` 末尾的 `DST-PORT,1-79 / 81-442 / 444-65535` 三条 raw 规则，把 80/443 之外的端口默认直连（可在客户端切到 `Proxies`）。`proxy-providers.Subscribe.filter` 会先排除「剩余流量/到期/官网」等非节点条目，避免被 `Auto` 选中。
+- 变体模板由 `scripts/make_templates.py` 从主模板派生（只换 `proxy-groups` 段，业务组名与规则映射不变）：`profile.full.yaml` 追加 `Canada` / `United Kingdom` / `France` / `Germany` / `Netherlands` / `Turkey` / `Russia` 并把它们加入 `Proxies` 与 `Other` 排除集；`profile.fallback.yaml` 把首项为 `Proxies` 的 9 个组改成 `fallback`（去掉 `Proxies`、`Auto` 挪到末尾兜底）。
 - Shadowrocket 侧不生成策略组定义，需要按上面「Shadowrocket 模块说明」自建同名组。
 
 ---
@@ -164,14 +166,17 @@ sh /tmp/pws-install.sh                        # 出口节点不用传；默认 -
 ├── scripts/
 │   ├── sync.ps1           # 同步 + 归一化 + 冲突消解 + 渲染（PowerShell 7+）
 │   ├── summary.py         # 生成 Actions 摘要
-│   ├── make_test_config.py# 生成离线校验用的测试配置
+│   ├── make_test_config.py# 生成离线校验用的测试配置（三份模板各一份）
+│   ├── make_templates.py  # 从主模板派生 profile.full.yaml / profile.fallback.yaml
 │   ├── validate_mihomo.py # 离线校验已提交的 Mihomo / Shadowrocket 产物与 config 一致
 │   ├── make_passwall.py   # 生成 dist/passwall/*（纯标准库，不联网）
 │   ├── install-passwall.sh# 路由器上执行的安装脚本模板（由 make_passwall.py 渲染）
 │   └── validate_passwall.py # 解析 MetaCubeX geosite/geoip dat，校验标签与产物同步
 ├── dist/                  # 产物（由脚本生成，勿手改）
 │   ├── rules/*.list       # 21 个规则集（classical 格式，通用）
-│   ├── mihomo/profile.yaml
+│   ├── mihomo/profile.yaml           # 主模板（22 个策略组）
+│   ├── mihomo/profile.full.yaml      # 变体：全量地区版（29 个策略组）
+│   ├── mihomo/profile.fallback.yaml  # 变体：故障转移版（9 个 fallback 组）
 │   ├── shadowrocket/mozzie-Rules.sgmodule
 │   ├── passwall/          # PassWall / PassWall2 分流规则（install.sh 等 5 个文件）
 │   └── MANIFEST.json      # 每个上游的状态、每个规则集的条目数
@@ -229,7 +234,7 @@ python scripts/validate_passwall.py --coverage --offline   # 顺带看每个规�
 
 **💻 本地跑一次**：`pwsh -File scripts/sync.ps1`（用缓存，秒级）；加 `-Refresh` 强制重拉上游。
 
-**✅ 校验已提交产物**：`python scripts/validate_mihomo.py`（离线、只读，核对 `dist/mihomo/profile.yaml` 与 `dist/shadowrocket/*.sgmodule` 是否与 `config/policy.json` + `config/repo.json` 的渲染一致）。
+**✅ 校验已提交产物**：`python scripts/validate_mihomo.py`（离线、只读，核对 `dist/mihomo/profile.yaml`、两份变体 `profile.full.yaml` / `profile.fallback.yaml` 与 `dist/shadowrocket/*.sgmodule` 是否与 `config/policy.json` + `config/repo.json` 的渲染一致）。改了 `policy.json` 后要重跑渲染与 `python scripts/make_templates.py`。
 
 ---
 
@@ -237,8 +242,8 @@ python scripts/validate_passwall.py --coverage --offline   # 顺带看每个规�
 
 | 工作流 | 触发 | 作用 |
 |---|---|---|
-| `sync.yml` | 每天 03:17 UTC+8 / 手动 | 拉取 162 个上游 → 归一化 → 消解 → 生成 dist → 校验 Mihomo/Shadowrocket 产物与 config 一致 → 仅当 PassWall 配置/脚本有变化或手动触发时才重新生成 `dist/passwall` → 自动提交 |
-| `validate.yml` | 每次 PR / 手动 | 先离线校验已提交的 Mihomo/Shadowrocket 产物与 config 一致，再下载 mihomo 内核跑 `mihomo -t`；另有 job 用 MetaCubeX 最新 dat 校验 PassWall 规则引用的 `geosite:` / `geoip:` 标签全部存在、产物与配置同步 |
+| `sync.yml` | 每天 03:17 UTC+8 / 手动 | 拉取 162 个上游 → 归一化 → 消解 → 生成 dist → `make_templates.py` 派生两份变体模板 → 校验 Mihomo/Shadowrocket 产物与 config 一致 → 仅当 PassWall 配置/脚本有变化或手动触发时才重新生成 `dist/passwall` → 自动提交 |
+| `validate.yml` | 每次 PR / 手动 | 先离线校验已提交的 Mihomo/Shadowrocket 产物（含两份变体模板）与 config 一致，再重跑同步与 `make_templates.py`、下载 mihomo 内核对 `profile.yaml` / `profile.full.yaml` / `profile.fallback.yaml` 各跑一次 `mihomo -t`；另有 job 用 MetaCubeX 最新 dat 校验 PassWall 规则引用的 `geosite:` / `geoip:` 标签全部存在、产物与配置同步 |
 
 同步失败不会覆盖上一份可用产物：脚本按 URL 缓存到 `.cache/`，单个源拉取失败时回退到缓存，只要还有内容就继续。
 

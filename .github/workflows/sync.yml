@@ -26,6 +26,10 @@ jobs:
         shell: pwsh
         run: ./scripts/sync.ps1 -Refresh
 
+      - name: Render extra Mihomo templates
+        shell: bash
+        run: python3 scripts/make_templates.py
+
       - name: Validate rendered Mihomo/Shadowrocket artifacts
         shell: bash
         run: python3 scripts/validate_mihomo.py

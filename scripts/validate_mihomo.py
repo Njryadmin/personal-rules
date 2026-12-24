@@ -4,6 +4,7 @@
 读:
   config/policy.json, config/repo.json
   dist/mihomo/profile.yaml
+  dist/mihomo/profile.full.yaml, dist/mihomo/profile.fallback.yaml（由 make_templates.py 派生）
   dist/shadowrocket/mozzie-Rules.sgmodule
   dist/shadowrocket/mozzie-Rules-mini.sgmodule
 
@@ -13,6 +14,8 @@
   3. profile.yaml 的 rules：顺序、策略与注释
   4. 两个 sgmodule：除 #!version 日期行外逐行一致
   5. sgmodule 的 FINAL 策略名 == policy.json 的 MATCH 策略名；#!notice 分组列表与规则引用一致
+  6. profile.full.yaml / profile.fallback.yaml == make_templates.build_variant_texts() 的派生结果；
+     policy.json 里 Other 的排除正则 == build_other_filter(groups)（防止地区组与 Other 脱节）
 
 不联网、只读；不触碰 dist/passwall。用法: python3 scripts/validate_mihomo.py
 """
@@ -80,7 +83,8 @@ def render_group(name: str, group: dict, repo: dict) -> list[str]:
     if repo.get("proxyProvider"):
         lines += ["    use:", f'      - "{repo["proxyProvider"]}"']
     if group.get("filter"):
-        lines.append('    filter: "' + group["filter"].replace('"', '\\"') + '"')
+        # YAML 单引号标量：正则里的 \b / \. 保持字面量（双引号会把 \b 解析成退格符）
+        lines.append("    filter: '" + group["filter"].replace("'", "''") + "'")
     if group.get("proxies"):
         lines.append("    proxies: [" + ", ".join('"' + p + '"' for p in group["proxies"]) + "]")
     if group["type"] != "select":
@@ -346,6 +350,33 @@ def main() -> int:
         if final_lines != ["FINAL," + final]:
             errors.append(f"mozzie-Rules-mini.sgmodule: FINAL 策略应为 FINAL,{final}，实际 {final_lines}")
 
+    # 6) 变体模板 + Other 排除正则不变量
+    from make_templates import build_other_filter, build_variant_texts  # 延迟导入，避免循环依赖
+
+    policy_groups = policy.get("groups") or {}
+    if "Other" in policy_groups:
+        expected_other = build_other_filter(policy_groups)
+        if policy_groups["Other"].get("filter") != expected_other:
+            errors.append(
+                "config/policy.json: groups.Other.filter 与各地区组/家宽/低倍率 filter 不同步；"
+                "请用 make_templates.build_other_filter(groups) 的输出替换"
+            )
+    profile_text = PROFILE_PATH.read_text(encoding="utf-8")
+    variant_texts = build_variant_texts(policy, repo, profile_text)
+    for fname, expected_text in variant_texts.items():
+        path = PROFILE_PATH.parent / fname
+        if not path.exists():
+            errors.append(f"缺少 {path.relative_to(ROOT)}（应运行 scripts/make_templates.py）")
+            continue
+        actual_text = path.read_text(encoding="utf-8").replace("\r\n", "\n")
+        if actual_text != expected_text:
+            exp_lines = expected_text.split("\n")
+            act_lines = actual_text.split("\n")
+            errors.append(
+                f"{path.relative_to(ROOT)} 与 policy.json + 主模板的派生结果不一致"
+                f"（应运行 scripts/make_templates.py）；" + diff_hint(exp_lines, act_lines)
+            )
+
     if errors:
         print("[validate_mihomo] 校验失败：")
         for err in errors:
@@ -354,7 +385,7 @@ def main() -> int:
     print(
         f"[validate_mihomo] 全部通过 ✓ "
         f"(groups={len(expected_group_names)}, rule-providers={len(expected_provider_names)}, "
-        f"rules={len(expected_rules)}, MATCH→{final})"
+        f"rules={len(expected_rules)}, templates={len(variant_texts)}, MATCH→{final})"
     )
     return 0
 

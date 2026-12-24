@@ -52,7 +52,7 @@ GitHub 上做 Clash/Mihomo/Shadowrocket 分流规则的仓库，**没有一个�
 
 ---
 
-## 四、实测发现的 7 个坑（都会直接导致规则失效）
+## 四、实测发现的 8 个坑（都会直接导致规则失效）
 
 ### 1. blackmatrix7/ios_rule_script 已归档
 
@@ -102,6 +102,10 @@ v1.19.35 直接报 `proxy group[0]: Korea: `use` or `proxies` missing`。策略�
 `广告  >  专用分组(AI/流媒体/社交/游戏/支付)  >  GFW proxy  >  国内 cn`
 
 本次运行剔除了 **2,158 条**广告重叠、**226 条**国内重叠。校验：`cn` 与 `proxy` 的精确交集 = **0**。
+
+### 8. 策略组 filter 写在 YAML 双引号里，`\b` 会变成退格符
+
+旧的地区组写法 `filter: "(?i)🇭🇰|香港|\b(HK|Hong ?Kong)\b"` 在 YAML 双引号标量里 `\b` 被解析成退格符（0x08），`\bHK…\b` 这一支实际从不生效，`HK-01`、`HK01`、`US01` 这类节点名命不中。2026-12-25 起 `sync.ps1` / `validate_mihomo.py` 统一用 YAML 单引号标量输出 `filter`，`\b`、`\.` 保持字面量；并用 mihomo 实测确认 `HK-02`/`HK01`/`US01`/`JP01`/`SGP`/`TWN-03`/`KR01` 等写法都能归入对应地区组（策略组模板的地区正则与 `Other` 排除正则参考上游 `Aethersailor/Custom_OpenClash_Rules` 的 `proxy-groups` 模板）。
 
 ---
 
@@ -156,9 +160,9 @@ v1.19.35 直接报 `proxy group[0]: Korea: `use` or `proxies` missing`。策略�
 产物不是"看起来对"，而是**用 mihomo 内核实测过**：
 
 - `mihomo -t -f config.yaml` → `test is successful`（EXIT=0）
-- 校验覆盖：YAML 语法、`profile.yaml` 里 36 个 rule-provider（18 个启用规则集 × raw/cdn 双源）对应的 classical 规则文件语法、规则顺序、策略组引用、`fake-ip-filter` 的 `rule-set:` 引用、`GEOIP,CN` 加载（8,630 条记录）
+- 校验覆盖：YAML 语法、`profile.yaml` 里 36 个 rule-provider（18 个启用规则集 × raw/cdn 双源）对应的 classical 规则文件语法、规则顺序、策略组引用、`fake-ip-filter` 的 `rule-set:` 引用、`GEOIP,CN` 加载（8,630 条记录）；`profile.yaml`、`profile.full.yaml`（全量地区版）、`profile.fallback.yaml`（故障转移版）三份模板各自通过 `mihomo -t`
 - 校验脚本已内置到 `.github/workflows/validate.yml`，每次 PR 自动跑
-- 离线一致性校验：`python scripts/validate_mihomo.py`（纯标准库、只读）核对已提交的 `dist/mihomo/profile.yaml` 与 `dist/shadowrocket/*.sgmodule` 是否与 `config/policy.json` + `config/repo.json` 的渲染一致，防止改了配置忘重新生成产物；validate.yml 在 `sync.ps1 -Refresh` 之前跑它，sync.yml 在渲染之后、提交之前跑它
+- 离线一致性校验：`python scripts/validate_mihomo.py`（纯标准库、只读）核对已提交的 `dist/mihomo/profile.yaml`、两份派生模板（`profile.full.yaml` / `profile.fallback.yaml`，由 `make_templates.py` 从主模板 + `policy.json` 派生）与 `dist/shadowrocket/*.sgmodule` 是否与 `config/policy.json` + `config/repo.json` 的渲染一致，并校验 `Other` 的排除正则与各地区组 filter 同步，防止改了配置忘重新生成产物；validate.yml 在 `sync.ps1 -Refresh` 之前跑它，sync.yml 在渲染之后、提交之前跑它
 
 内容抽查：`ai.list` 命中 `chatgpt.com` / `anthropic.com` / `claude.ai` / `grok.com` / `gemini.google.com`；`cn.list` 命中 `baidu.com` / `taobao.com` / `qq.com` / `aliyun.com`；`proxy.list` 命中 `google.com` / `twitter.com` / `github.com`。
 

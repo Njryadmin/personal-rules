@@ -23,6 +23,10 @@ jobs:
         shell: pwsh
         run: ./scripts/sync.ps1 -Refresh
 
+      - name: Render extra Mihomo templates
+        shell: bash
+        run: python3 scripts/make_templates.py
+
       - name: Download mihomo core
         shell: bash
         run: |
@@ -42,7 +46,10 @@ jobs:
         run: python3 scripts/make_test_config.py
 
       - name: mihomo -t
-        run: mihomo -t -f test/config.yaml -d test
+        run: |
+          mihomo -t -f test/config.yaml -d test
+          mihomo -t -f test/config.full.yaml -d test
+          mihomo -t -f test/config.fallback.yaml -d test
 
   passwall:
     name: PassWall shunt rules test

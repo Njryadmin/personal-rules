@@ -1,0 +1,588 @@
+# ============================================================
+# 个人分流规则集 · Njryadmin/personal-rules
+# 生成时间: 2026-12-24 10:35:57 UTC
+# 上游同步: scripts/sync.ps1  (config/sources.json -> dist/)
+# 使用方法: 把本文件作为 mihomo 配置模板，填入 proxy-providers 即可
+# ============================================================
+
+mixed-port: 7890
+allow-lan: false
+mode: rule
+log-level: info
+ipv6: false
+unified-delay: true
+tcp-concurrent: true
+external-controller: 127.0.0.1:9090
+profile: { store-selected: true, store-fake-ip: false }
+
+geodata-mode: true
+geo-auto-update: true
+geo-update-interval: 24
+geox-url:
+  geoip: "https://cdn.jsdelivr.net/gh/DustinWin/ruleset_geodata@mihomo-geodata/geoip.dat"
+  geosite: "https://cdn.jsdelivr.net/gh/DustinWin/ruleset_geodata@mihomo-geodata/geosite.dat"
+  mmdb: "https://cdn.jsdelivr.net/gh/DustinWin/ruleset_geodata@mihomo-geodata/Country.mmdb"
+  asn: "https://cdn.jsdelivr.net/gh/DustinWin/ruleset_geodata@mihomo-geodata/Country-ASN.mmdb"
+
+dns:
+  enable: true
+  ipv6: false
+  listen: 0.0.0.0:1053
+  enhanced-mode: fake-ip
+  fake-ip-range: 198.18.0.1/16
+  fake-ip-filter:
+    - "rule-set:fakeip-filter"
+    - "rule-set:trackers"
+    - "+.lan"
+    - "+.local"
+    - "+.in-addr.arpa"
+  cache-algorithm: arc
+  default-nameserver:
+    - "223.5.5.5"
+    - "119.29.29.29"
+  nameserver:
+    - "https://dns.alidns.com/dns-query"
+    - "https://doh.pub/dns-query"
+  proxy-server-nameserver:
+    - "https://dns.alidns.com/dns-query"
+    - "https://doh.pub/dns-query"
+  direct-nameserver:
+    - "https://dns.alidns.com/dns-query"
+    - "https://doh.pub/dns-query"
+
+sniffer:
+  enable: true
+  force-dns-mapping: true
+  parse-pure-ip: true
+  sniff: { HTTP: { ports: [80], override-destination: true }, TLS: { ports: [443, 8443] } }
+
+tun:
+  enable: true
+  stack: mixed
+  dns-hijack: [any:53]
+  auto-route: true
+  auto-detect-interface: true
+
+# ---------- 节点订阅：把下面的 url 换成你自己的机场订阅 ----------
+proxy-providers:
+  Subscribe:
+    type: http
+    url: "http://your-service-provider"
+    interval: 86400
+    path: ./proxy_providers/subscribe.yaml
+    filter: "^(?!.*(DIRECT|直接连接|群|邀请|返利|循环|官网|客服|网站|网址|获取|订阅|流量|到期|机场|下次|版本|官址|备用|过期|已用|联系|邮箱|工单|贩卖|通知|倒卖|防止|地址|频道|无法|说明|提示|特别|访问|支持|教程|关注|更新|作者|加入|剩余|重置|套餐|USE|USED|TOTAL|EXPIRE|EMAIL|Panel|Channel|Author|Traffic|GB|Expire)).*$"
+    health-check: { enable: true, url: "http://1.1.1.1/generate_204", interval: 1800, timeout: 5000 }
+
+# ---------- 策略组 ----------
+proxy-groups:
+  - name: "Proxies"
+    type: select
+    include-all: true
+    use:
+      - "Subscribe"
+    proxies: ["HongKong", "Taiwan", "Japan", "Singapore", "United States", "Korea", "Canada", "United Kingdom", "France", "Germany", "Netherlands", "Turkey", "Russia", "Other", "HomeBroadband", "LowRate", "Auto", "DIRECT"]
+  - name: "Auto"
+    type: url-test
+    include-all: true
+    use:
+      - "Subscribe"
+    url: "http://1.1.1.1/generate_204"
+    interval: 300
+    tolerance: 50
+  - name: "Proxy"
+    type: select
+    include-all: true
+    use:
+      - "Subscribe"
+    proxies: ["Proxies", "Auto", "HongKong", "Taiwan", "Japan", "Singapore", "United States", "Korea", "DIRECT"]
+  - name: "AI"
+    type: select
+    include-all: true
+    use:
+      - "Subscribe"
+    proxies: ["Proxies", "Auto", "United States", "Japan", "Singapore", "HongKong"]
+  - name: "Telegram"
+    type: select
+    include-all: true
+    use:
+      - "Subscribe"
+    proxies: ["Proxies", "Auto", "HongKong", "Japan", "Singapore"]
+  - name: "Streaming"
+    type: select
+    include-all: true
+    use:
+      - "Subscribe"
+    proxies: ["Proxies", "Auto", "HongKong", "Taiwan", "Japan", "Singapore", "United States"]
+  - name: "Social"
+    type: select
+    include-all: true
+    use:
+      - "Subscribe"
+    proxies: ["Proxies", "Auto", "HongKong", "Japan", "Singapore", "United States"]
+  - name: "Game"
+    type: select
+    include-all: true
+    use:
+      - "Subscribe"
+    proxies: ["DIRECT", "Proxies", "Auto", "HongKong", "Japan", "Singapore", "United States"]
+  - name: "Payment"
+    type: select
+    include-all: true
+    use:
+      - "Subscribe"
+    proxies: ["Proxies", "Auto", "United States", "HongKong", "Japan"]
+  - name: "Google"
+    type: select
+    include-all: true
+    use:
+      - "Subscribe"
+    proxies: ["Proxies", "Auto", "HongKong", "Taiwan", "Japan", "Singapore", "United States"]
+  - name: "Microsoft"
+    type: select
+    include-all: true
+    use:
+      - "Subscribe"
+    proxies: ["Proxies", "Auto", "HongKong", "Japan", "Singapore", "United States"]
+  - name: "Apple"
+    type: select
+    include-all: true
+    use:
+      - "Subscribe"
+    proxies: ["Proxies", "Auto", "HongKong", "Japan", "Singapore"]
+  - name: "HongKong"
+    type: url-test
+    use:
+      - "Subscribe"
+    filter: '(?i)(🇭🇰|港|\bHK(?:[-_ ]?\d+(?:[-_ ]?[A-Za-z]{2,})?)?\b|hk|Hong Kong|HongKong|hongkong|HONG KONG|HONGKONG|深港|HKG|九龙|Kowloon|新界|沙田|荃湾|葵涌)'
+    url: "http://1.1.1.1/generate_204"
+    interval: 300
+    tolerance: 50
+  - name: "Taiwan"
+    type: url-test
+    use:
+      - "Subscribe"
+    filter: '(?i)(🇹🇼|🇼🇸|台|新北|彰化|\bTW(?:[-_ ]?\d+(?:[-_ ]?[A-Za-z]{2,})?)?\b|Taiwan|TAIWAN|TWN|TPE|ROC)'
+    url: "http://1.1.1.1/generate_204"
+    interval: 300
+    tolerance: 50
+  - name: "Japan"
+    type: url-test
+    use:
+      - "Subscribe"
+    filter: '(?i)(🇯🇵|日本|川日|东京|大阪|泉日|埼玉|沪日|深日|(?<!尼|-)日|\bJP(?:[-_ ]?\d+(?:[-_ ]?[A-Za-z]{2,})?)?\b|Japan|JAPAN|JPN|NRT|HND|KIX|TYO|OSA|关西|Kansai|KANSAI)'
+    url: "http://1.1.1.1/generate_204"
+    interval: 300
+    tolerance: 50
+  - name: "Singapore"
+    type: url-test
+    use:
+      - "Subscribe"
+    filter: '(?i)(🇸🇬|新加坡|坡|狮城|\bSG(?:[-_ ]?\d+(?:[-_ ]?[A-Za-z]{2,})?)?\b|Singapore|SINGAPORE|SIN)'
+    url: "http://1.1.1.1/generate_204"
+    interval: 300
+    tolerance: 50
+  - name: "United States"
+    type: url-test
+    use:
+      - "Subscribe"
+    filter: '(?i)(🇺🇸|美|波特兰|达拉斯|俄勒冈|凤凰城|费利蒙|硅谷|拉斯维加斯|洛杉矶|圣何塞|圣克拉拉|西雅图|芝加哥|纽约|纽纽|亚特兰大|迈阿密|华盛顿|\bUS(?:[-_ ]?\d+(?:[-_ ]?[A-Za-z]{2,})?)?\b|United States|UnitedStates|UNITED STATES|USA|America|AMERICA|JFK|EWR|IAD|ATL|ORD|MIA|NYC|LAX|SFO|SEA|DFW|SJC)'
+    url: "http://1.1.1.1/generate_204"
+    interval: 300
+    tolerance: 50
+  - name: "Korea"
+    type: url-test
+    use:
+      - "Subscribe"
+    filter: '(?i)(🇰🇷|\bKR(?:[-_ ]?\d+(?:[-_ ]?[A-Za-z]{2,})?)?\b|Korea|KOREA|KOR|首尔|韩|韓|春川|Chuncheon|ICN)'
+    url: "http://1.1.1.1/generate_204"
+    interval: 300
+    tolerance: 50
+  - name: "Canada"
+    type: url-test
+    use:
+      - "Subscribe"
+    filter: '(?i)(🇨🇦|加拿大|\bCA(?:[-_ ]?\d+(?:[-_ ]?[A-Za-z]{2,})?)?\b|Canada|CANADA|CAN|渥太华|温哥华|卡尔加里|蒙特利尔|Montreal|YVR|YYZ|YUL)'
+    url: "http://1.1.1.1/generate_204"
+    interval: 300
+    tolerance: 50
+  - name: "United Kingdom"
+    type: url-test
+    use:
+      - "Subscribe"
+    filter: '(?i)(🇬🇧|英国|Britain|United Kingdom|UNITED KINGDOM|England|伦敦|曼彻斯特|Manchester|\bUK(?:[-_ ]?\d+(?:[-_ ]?[A-Za-z]{2,})?)?\b|GBR|LHR|MAN)'
+    url: "http://1.1.1.1/generate_204"
+    interval: 300
+    tolerance: 50
+  - name: "France"
+    type: url-test
+    use:
+      - "Subscribe"
+    filter: '(?i)(🇫🇷|法国|\bFR(?:[-_ ]?\d+(?:[-_ ]?[A-Za-z]{2,})?)?\b|France|FRANCE|FRA|巴黎|马赛|Marseille|CDG|MRS)'
+    url: "http://1.1.1.1/generate_204"
+    interval: 300
+    tolerance: 50
+  - name: "Germany"
+    type: url-test
+    use:
+      - "Subscribe"
+    filter: '(?i)(🇩🇪|德国|Germany|GERMANY|\bDE(?:[-_ ]?\d+(?:[-_ ]?[A-Za-z]{2,})?)?\b|DEU|柏林|法兰克福|慕尼黑|Munich|MUC)'
+    url: "http://1.1.1.1/generate_204"
+    interval: 300
+    tolerance: 50
+  - name: "Netherlands"
+    type: url-test
+    use:
+      - "Subscribe"
+    filter: '(?i)(🇳🇱|荷兰|Netherlands|NETHERLANDS|\bNL(?:[-_ ]?\d+(?:[-_ ]?[A-Za-z]{2,})?)?\b|NLD|阿姆斯特丹|AMS)'
+    url: "http://1.1.1.1/generate_204"
+    interval: 300
+    tolerance: 50
+  - name: "Turkey"
+    type: url-test
+    use:
+      - "Subscribe"
+    filter: '(?i)(🇹🇷|土耳其|Turkey|TURKEY|Türkiye|\bTR(?:[-_ ]?\d+(?:[-_ ]?[A-Za-z]{2,})?)?\b|TUR|IST|ANK)'
+    url: "http://1.1.1.1/generate_204"
+    interval: 300
+    tolerance: 50
+  - name: "Russia"
+    type: url-test
+    use:
+      - "Subscribe"
+    filter: '(?i)(🇷🇺|(?<!白)俄罗斯|(?<!白)俄|莫斯科|圣彼得堡|新西伯利亚|海参崴|符拉迪沃斯托克|哈巴罗夫斯克|伯力|\bRU(?:[-_ ]?\d+)?\b|Russia)'
+    url: "http://1.1.1.1/generate_204"
+    interval: 300
+    tolerance: 50
+  - name: "Other"
+    type: url-test
+    use:
+      - "Subscribe"
+    filter: '(?i)(^(?!.*(🇭🇰|港|\bHK(?:[-_ ]?\d+(?:[-_ ]?[A-Za-z]{2,})?)?\b|hk|Hong Kong|HongKong|hongkong|HONG KONG|HONGKONG|深港|HKG|九龙|Kowloon|新界|沙田|荃湾|葵涌|🇹🇼|🇼🇸|台|新北|彰化|\bTW(?:[-_ ]?\d+(?:[-_ ]?[A-Za-z]{2,})?)?\b|Taiwan|TAIWAN|TWN|TPE|ROC|🇯🇵|日本|川日|东京|大阪|泉日|埼玉|沪日|深日|(?<!尼|-)日|\bJP(?:[-_ ]?\d+(?:[-_ ]?[A-Za-z]{2,})?)?\b|Japan|JAPAN|JPN|NRT|HND|KIX|TYO|OSA|关西|Kansai|KANSAI|🇸🇬|新加坡|坡|狮城|\bSG(?:[-_ ]?\d+(?:[-_ ]?[A-Za-z]{2,})?)?\b|Singapore|SINGAPORE|SIN|🇺🇸|美|波特兰|达拉斯|俄勒冈|凤凰城|费利蒙|硅谷|拉斯维加斯|洛杉矶|圣何塞|圣克拉拉|西雅图|芝加哥|纽约|纽纽|亚特兰大|迈阿密|华盛顿|\bUS(?:[-_ ]?\d+(?:[-_ ]?[A-Za-z]{2,})?)?\b|United States|UnitedStates|UNITED STATES|USA|America|AMERICA|JFK|EWR|IAD|ATL|ORD|MIA|NYC|LAX|SFO|SEA|DFW|SJC|🇰🇷|\bKR(?:[-_ ]?\d+(?:[-_ ]?[A-Za-z]{2,})?)?\b|Korea|KOREA|KOR|首尔|韩|韓|春川|Chuncheon|ICN|🇨🇦|加拿大|\bCA(?:[-_ ]?\d+(?:[-_ ]?[A-Za-z]{2,})?)?\b|Canada|CANADA|CAN|渥太华|温哥华|卡尔加里|蒙特利尔|Montreal|YVR|YYZ|YUL|🇬🇧|英国|Britain|United Kingdom|UNITED KINGDOM|England|伦敦|曼彻斯特|Manchester|\bUK(?:[-_ ]?\d+(?:[-_ ]?[A-Za-z]{2,})?)?\b|GBR|LHR|MAN|🇫🇷|法国|\bFR(?:[-_ ]?\d+(?:[-_ ]?[A-Za-z]{2,})?)?\b|France|FRANCE|FRA|巴黎|马赛|Marseille|CDG|MRS|🇩🇪|德国|Germany|GERMANY|\bDE(?:[-_ ]?\d+(?:[-_ ]?[A-Za-z]{2,})?)?\b|DEU|柏林|法兰克福|慕尼黑|Munich|MUC|🇳🇱|荷兰|Netherlands|NETHERLANDS|\bNL(?:[-_ ]?\d+(?:[-_ ]?[A-Za-z]{2,})?)?\b|NLD|阿姆斯特丹|AMS|🇹🇷|土耳其|Turkey|TURKEY|Türkiye|\bTR(?:[-_ ]?\d+(?:[-_ ]?[A-Za-z]{2,})?)?\b|TUR|IST|ANK|🇷🇺|(?<!白)俄罗斯|(?<!白)俄|莫斯科|圣彼得堡|新西伯利亚|海参崴|符拉迪沃斯托克|哈巴罗夫斯克|伯力|\bRU(?:[-_ ]?\d+)?\b|Russia|家宽|家庭宽带|住宅|Residential|低倍率|低倍|(?<![\d\.])0?\.\d+(?![0-9])(?:x|倍)?|倍率[:： ]?0?\.\d+)).*)'
+    url: "http://1.1.1.1/generate_204"
+    interval: 300
+    tolerance: 50
+  - name: "HomeBroadband"
+    type: url-test
+    use:
+      - "Subscribe"
+    filter: '(?i)(家宽|家庭宽带|住宅|Residential)'
+    url: "http://1.1.1.1/generate_204"
+    interval: 300
+    tolerance: 50
+  - name: "LowRate"
+    type: url-test
+    use:
+      - "Subscribe"
+    filter: '(?i)(低倍率|低倍|(?<![\d\.])0?\.\d+(?![0-9])(?:x|倍)?|倍率[:： ]?0?\.\d+)'
+    url: "http://1.1.1.1/generate_204"
+    interval: 300
+    tolerance: 50
+  - name: "NonstandardPort"
+    type: select
+    use:
+      - "Subscribe"
+    proxies: ["DIRECT", "Proxies"]
+
+# ---------- 规则集提供者 ----------
+rule-providers:
+  private:
+    type: http
+    behavior: classical
+    format: text
+    interval: 86400
+    path: ./ruleset/private.list
+    url: "https://raw.githubusercontent.com/Njryadmin/personal-rules/main/dist/rules/private.list"
+  private-cdn:
+    type: http
+    behavior: classical
+    format: text
+    interval: 86400
+    path: ./ruleset/private-cdn.list
+    url: "https://cdn.jsdelivr.net/gh/Njryadmin/personal-rules@main/dist/rules/private.list"
+  ads:
+    type: http
+    behavior: classical
+    format: text
+    interval: 86400
+    path: ./ruleset/ads.list
+    url: "https://raw.githubusercontent.com/Njryadmin/personal-rules/main/dist/rules/ads.list"
+  ads-cdn:
+    type: http
+    behavior: classical
+    format: text
+    interval: 86400
+    path: ./ruleset/ads-cdn.list
+    url: "https://cdn.jsdelivr.net/gh/Njryadmin/personal-rules@main/dist/rules/ads.list"
+  adult:
+    type: http
+    behavior: classical
+    format: text
+    interval: 86400
+    path: ./ruleset/adult.list
+    url: "https://raw.githubusercontent.com/Njryadmin/personal-rules/main/dist/rules/adult.list"
+  adult-cdn:
+    type: http
+    behavior: classical
+    format: text
+    interval: 86400
+    path: ./ruleset/adult-cdn.list
+    url: "https://cdn.jsdelivr.net/gh/Njryadmin/personal-rules@main/dist/rules/adult.list"
+  networktest:
+    type: http
+    behavior: classical
+    format: text
+    interval: 86400
+    path: ./ruleset/networktest.list
+    url: "https://raw.githubusercontent.com/Njryadmin/personal-rules/main/dist/rules/networktest.list"
+  networktest-cdn:
+    type: http
+    behavior: classical
+    format: text
+    interval: 86400
+    path: ./ruleset/networktest-cdn.list
+    url: "https://cdn.jsdelivr.net/gh/Njryadmin/personal-rules@main/dist/rules/networktest.list"
+  ai:
+    type: http
+    behavior: classical
+    format: text
+    interval: 86400
+    path: ./ruleset/ai.list
+    url: "https://raw.githubusercontent.com/Njryadmin/personal-rules/main/dist/rules/ai.list"
+  ai-cdn:
+    type: http
+    behavior: classical
+    format: text
+    interval: 86400
+    path: ./ruleset/ai-cdn.list
+    url: "https://cdn.jsdelivr.net/gh/Njryadmin/personal-rules@main/dist/rules/ai.list"
+  telegram:
+    type: http
+    behavior: classical
+    format: text
+    interval: 86400
+    path: ./ruleset/telegram.list
+    url: "https://raw.githubusercontent.com/Njryadmin/personal-rules/main/dist/rules/telegram.list"
+  telegram-cdn:
+    type: http
+    behavior: classical
+    format: text
+    interval: 86400
+    path: ./ruleset/telegram-cdn.list
+    url: "https://cdn.jsdelivr.net/gh/Njryadmin/personal-rules@main/dist/rules/telegram.list"
+  media:
+    type: http
+    behavior: classical
+    format: text
+    interval: 86400
+    path: ./ruleset/media.list
+    url: "https://raw.githubusercontent.com/Njryadmin/personal-rules/main/dist/rules/media.list"
+  media-cdn:
+    type: http
+    behavior: classical
+    format: text
+    interval: 86400
+    path: ./ruleset/media-cdn.list
+    url: "https://cdn.jsdelivr.net/gh/Njryadmin/personal-rules@main/dist/rules/media.list"
+  social:
+    type: http
+    behavior: classical
+    format: text
+    interval: 86400
+    path: ./ruleset/social.list
+    url: "https://raw.githubusercontent.com/Njryadmin/personal-rules/main/dist/rules/social.list"
+  social-cdn:
+    type: http
+    behavior: classical
+    format: text
+    interval: 86400
+    path: ./ruleset/social-cdn.list
+    url: "https://cdn.jsdelivr.net/gh/Njryadmin/personal-rules@main/dist/rules/social.list"
+  games:
+    type: http
+    behavior: classical
+    format: text
+    interval: 86400
+    path: ./ruleset/games.list
+    url: "https://raw.githubusercontent.com/Njryadmin/personal-rules/main/dist/rules/games.list"
+  games-cdn:
+    type: http
+    behavior: classical
+    format: text
+    interval: 86400
+    path: ./ruleset/games-cdn.list
+    url: "https://cdn.jsdelivr.net/gh/Njryadmin/personal-rules@main/dist/rules/games.list"
+  payment:
+    type: http
+    behavior: classical
+    format: text
+    interval: 86400
+    path: ./ruleset/payment.list
+    url: "https://raw.githubusercontent.com/Njryadmin/personal-rules/main/dist/rules/payment.list"
+  payment-cdn:
+    type: http
+    behavior: classical
+    format: text
+    interval: 86400
+    path: ./ruleset/payment-cdn.list
+    url: "https://cdn.jsdelivr.net/gh/Njryadmin/personal-rules@main/dist/rules/payment.list"
+  google:
+    type: http
+    behavior: classical
+    format: text
+    interval: 86400
+    path: ./ruleset/google.list
+    url: "https://raw.githubusercontent.com/Njryadmin/personal-rules/main/dist/rules/google.list"
+  google-cdn:
+    type: http
+    behavior: classical
+    format: text
+    interval: 86400
+    path: ./ruleset/google-cdn.list
+    url: "https://cdn.jsdelivr.net/gh/Njryadmin/personal-rules@main/dist/rules/google.list"
+  microsoft:
+    type: http
+    behavior: classical
+    format: text
+    interval: 86400
+    path: ./ruleset/microsoft.list
+    url: "https://raw.githubusercontent.com/Njryadmin/personal-rules/main/dist/rules/microsoft.list"
+  microsoft-cdn:
+    type: http
+    behavior: classical
+    format: text
+    interval: 86400
+    path: ./ruleset/microsoft-cdn.list
+    url: "https://cdn.jsdelivr.net/gh/Njryadmin/personal-rules@main/dist/rules/microsoft.list"
+  apple:
+    type: http
+    behavior: classical
+    format: text
+    interval: 86400
+    path: ./ruleset/apple.list
+    url: "https://raw.githubusercontent.com/Njryadmin/personal-rules/main/dist/rules/apple.list"
+  apple-cdn:
+    type: http
+    behavior: classical
+    format: text
+    interval: 86400
+    path: ./ruleset/apple-cdn.list
+    url: "https://cdn.jsdelivr.net/gh/Njryadmin/personal-rules@main/dist/rules/apple.list"
+  cn:
+    type: http
+    behavior: classical
+    format: text
+    interval: 86400
+    path: ./ruleset/cn.list
+    url: "https://raw.githubusercontent.com/Njryadmin/personal-rules/main/dist/rules/cn.list"
+  cn-cdn:
+    type: http
+    behavior: classical
+    format: text
+    interval: 86400
+    path: ./ruleset/cn-cdn.list
+    url: "https://cdn.jsdelivr.net/gh/Njryadmin/personal-rules@main/dist/rules/cn.list"
+  cnip:
+    type: http
+    behavior: classical
+    format: text
+    interval: 86400
+    path: ./ruleset/cnip.list
+    url: "https://raw.githubusercontent.com/Njryadmin/personal-rules/main/dist/rules/cnip.list"
+  cnip-cdn:
+    type: http
+    behavior: classical
+    format: text
+    interval: 86400
+    path: ./ruleset/cnip-cdn.list
+    url: "https://cdn.jsdelivr.net/gh/Njryadmin/personal-rules@main/dist/rules/cnip.list"
+  proxy:
+    type: http
+    behavior: classical
+    format: text
+    interval: 86400
+    path: ./ruleset/proxy.list
+    url: "https://raw.githubusercontent.com/Njryadmin/personal-rules/main/dist/rules/proxy.list"
+  proxy-cdn:
+    type: http
+    behavior: classical
+    format: text
+    interval: 86400
+    path: ./ruleset/proxy-cdn.list
+    url: "https://cdn.jsdelivr.net/gh/Njryadmin/personal-rules@main/dist/rules/proxy.list"
+  fakeip-filter:
+    type: http
+    behavior: classical
+    format: text
+    interval: 86400
+    path: ./ruleset/fakeip-filter.list
+    url: "https://raw.githubusercontent.com/Njryadmin/personal-rules/main/dist/rules/fakeip-filter.list"
+  fakeip-filter-cdn:
+    type: http
+    behavior: classical
+    format: text
+    interval: 86400
+    path: ./ruleset/fakeip-filter-cdn.list
+    url: "https://cdn.jsdelivr.net/gh/Njryadmin/personal-rules@main/dist/rules/fakeip-filter.list"
+  trackers:
+    type: http
+    behavior: classical
+    format: text
+    interval: 86400
+    path: ./ruleset/trackers.list
+    url: "https://raw.githubusercontent.com/Njryadmin/personal-rules/main/dist/rules/trackers.list"
+  trackers-cdn:
+    type: http
+    behavior: classical
+    format: text
+    interval: 86400
+    path: ./ruleset/trackers-cdn.list
+    url: "https://cdn.jsdelivr.net/gh/Njryadmin/personal-rules@main/dist/rules/trackers.list"
+
+# ---------- 规则顺序（改动前请读 docs/research.md）----------
+rules:
+  - RULE-SET,private,DIRECT   # 局域网/私有地址优先直连，避免 VPN 与内网冲突
+  - RULE-SET,private-cdn,DIRECT
+  - RULE-SET,ads,REJECT   # 广告拦截优先级最高，防止广告域名被后续规则劫持
+  - RULE-SET,ads-cdn,REJECT
+  - RULE-SET,adult,REJECT   # 成人内容默认拒绝
+  - RULE-SET,adult-cdn,REJECT
+  - RULE-SET,networktest,DIRECT   # 测速站点直连，避免消耗代理流量
+  - RULE-SET,networktest-cdn,DIRECT
+  - RULE-SET,ai,AI   # AI 服务必须走代理（大陆直连会被风控/封号）
+  - RULE-SET,ai-cdn,AI
+  - RULE-SET,telegram,Telegram   # Telegram 含机房 IP 段，需要独立出口
+  - RULE-SET,telegram-cdn,Telegram
+  - RULE-SET,media,Streaming   # 流媒体独立分组，避免污染全局出口导致掉播
+  - RULE-SET,media-cdn,Streaming
+  - RULE-SET,social,Social   # 社交平台独立分组
+  - RULE-SET,social-cdn,Social
+  - RULE-SET,games,Game   # 游戏平台独立分组，便于下载 CDN 直连
+  - RULE-SET,games-cdn,Game
+  - RULE-SET,payment,Payment   # 支付/加密需要固定地区出口
+  - RULE-SET,payment-cdn,Payment
+  - RULE-SET,google,Google   # Google 服务独立分组（Google CN 已在 cn 内）
+  - RULE-SET,google-cdn,Google
+  - RULE-SET,microsoft,Microsoft   # Microsoft 独立分组（微软中国服务已在 cn 内）
+  - RULE-SET,microsoft-cdn,Microsoft
+  - RULE-SET,apple,Apple   # Apple 需代理部分（Apple 中国服务已在 cn 内）
+  - RULE-SET,apple-cdn,Apple
+  - RULE-SET,cn,DIRECT   # 国内域名直连（合并阶段已与专用分组做过冲突消解）
+  - RULE-SET,cn-cdn,DIRECT
+  - RULE-SET,proxy,Proxy   # GFW 封锁清单 → 代理兜底（放在 cn 之后，命中即代理）
+  - RULE-SET,proxy-cdn,Proxy
+  - RULE-SET,cnip,DIRECT   # 国内 IP 段直连（放在 proxy 之后，避免劫持 GFW 域名的解析结果）
+  - RULE-SET,cnip-cdn,DIRECT
+  - GEOIP,CN,DIRECT   # GeoIP 中国直连兜底
+  - AND,((NETWORK,udp),(DST-PORT,443)),REJECT   # 屏蔽 QUIC(UDP/443)，国内 UDP 443 常被 RST，强制回落 TCP 更稳
+  - DST-PORT,1-79,NonstandardPort   # 非标端口 1-79 交给非标准端口组（默认直连，可切代理）
+  - DST-PORT,81-442,NonstandardPort   # 非标端口 81-442（不含 80/443）交给非标准端口组
+  - DST-PORT,444-65535,NonstandardPort   # 非标端口 444-65535 交给非标准端口组
+  - MATCH,Proxies
+
+# ---------- 可选规则集（按需取消注释）----------
+#   cn-lite      国内域名精简版，内存/流量受限时用它替换 cn
+#   proxy-extra  境外全量域名（GFW 清单之外的宽松兜底，命中量大）
+# cn-lite: { type: http, behavior: classical, format: text, interval: 86400, url: "https://raw.githubusercontent.com/Njryadmin/personal-rules/main/dist/rules/cn-lite.list" }
+# proxy-extra: { type: http, behavior: classical, format: text, interval: 86400, url: "https://raw.githubusercontent.com/Njryadmin/personal-rules/main/dist/rules/proxy-extra.list" }
+# ads-lite: { type: http, behavior: classical, format: text, interval: 86400, url: "https://raw.githubusercontent.com/Njryadmin/personal-rules/main/dist/rules/ads-lite.list" }
+
