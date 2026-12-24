@@ -9,8 +9,8 @@
   dist/mihomo/profile.fallback.yaml  故障转移版：首项为 Proxies 的业务/兜底组
                                      （Proxy / AI / Telegram / Streaming / Social /
                                      Payment / Google / Microsoft / Apple）由 select 改为
-                                     fallback：去掉 Proxies 与 Auto 后按地区组顺序自动
-                                     选用第一个可用项，Auto 挪到末尾兜底。
+                                     fallback：去掉 Proxies 后按地区组顺序自动选用第一个
+                                     可用项，DIRECT 保留在末尾（若原来有）。
 
 两份模板只替换 proxy-groups 段；dns / tun / proxy-providers / rule-providers / rules 与
 主模板完全一致，策略组名称不变（rules 引用的组名不变），业务组沿用 policy.json 里的定义。
@@ -65,7 +65,7 @@ REGION_ORDER = [
 ]
 
 # 故障转移版里保持 select 的「直连优先」组（首项是 DIRECT）
-FALLBACK_SKIP = {"Proxies", "Auto", "Game", "NonstandardPort"}
+FALLBACK_SKIP = {"Proxies", "Game", "NonstandardPort"}
 
 VARIANTS = {
     "profile.full.yaml": "full",
@@ -133,11 +133,11 @@ def build_fallback_groups(policy: dict) -> dict:
         proxies = grp.get("proxies") or []
         if not proxies or proxies[0] != "Proxies":
             continue
-        rest = [p for p in proxies if p not in ("Proxies", "Auto", "DIRECT")]
+        rest = [p for p in proxies if p not in ("Proxies", "DIRECT")]
         if not rest:
             continue
         grp["type"] = "fallback"
-        grp["proxies"] = rest + ["Auto"] + (["DIRECT"] if "DIRECT" in proxies else [])
+        grp["proxies"] = rest + (["DIRECT"] if "DIRECT" in proxies else [])
     return groups
 
 

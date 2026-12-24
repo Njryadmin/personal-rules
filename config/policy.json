@@ -302,22 +302,15 @@
         "Other",
         "HomeBroadband",
         "LowRate",
-        "Auto",
         "DIRECT"
       ],
-      "desc": "所有区域节点的聚合出口（默认香港，也可选 Auto 自动测速）"
-    },
-    "Auto": {
-      "type": "url-test",
-      "includeAll": true,
-      "desc": "全部节点自动测速（延迟最低者优先）"
+      "desc": "所有区域节点的聚合出口（默认香港）"
     },
     "Proxy": {
       "type": "select",
       "includeAll": true,
       "proxies": [
         "Proxies",
-        "Auto",
         "HongKong",
         "Taiwan",
         "Japan",
@@ -333,7 +326,6 @@
       "includeAll": true,
       "proxies": [
         "Proxies",
-        "Auto",
         "United States",
         "Japan",
         "Singapore",
@@ -346,7 +338,6 @@
       "includeAll": true,
       "proxies": [
         "Proxies",
-        "Auto",
         "HongKong",
         "Japan",
         "Singapore"
@@ -358,7 +349,6 @@
       "includeAll": true,
       "proxies": [
         "Proxies",
-        "Auto",
         "HongKong",
         "Taiwan",
         "Japan",
@@ -372,7 +362,6 @@
       "includeAll": true,
       "proxies": [
         "Proxies",
-        "Auto",
         "HongKong",
         "Japan",
         "Singapore",
@@ -386,7 +375,6 @@
       "proxies": [
         "DIRECT",
         "Proxies",
-        "Auto",
         "HongKong",
         "Japan",
         "Singapore",
@@ -399,7 +387,6 @@
       "includeAll": true,
       "proxies": [
         "Proxies",
-        "Auto",
         "United States",
         "HongKong",
         "Japan"
@@ -411,7 +398,6 @@
       "includeAll": true,
       "proxies": [
         "Proxies",
-        "Auto",
         "HongKong",
         "Taiwan",
         "Japan",
@@ -425,7 +411,6 @@
       "includeAll": true,
       "proxies": [
         "Proxies",
-        "Auto",
         "HongKong",
         "Japan",
         "Singapore",
@@ -438,7 +423,6 @@
       "includeAll": true,
       "proxies": [
         "Proxies",
-        "Auto",
         "HongKong",
         "Japan",
         "Singapore"

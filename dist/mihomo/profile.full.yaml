@@ -80,75 +80,67 @@ proxy-groups:
     include-all: true
     use:
       - "Subscribe"
-    proxies: ["HongKong", "Taiwan", "Japan", "Singapore", "United States", "Korea", "Canada", "United Kingdom", "France", "Germany", "Netherlands", "Turkey", "Russia", "Other", "HomeBroadband", "LowRate", "Auto", "DIRECT"]
-  - name: "Auto"
-    type: url-test
-    include-all: true
-    use:
-      - "Subscribe"
-    url: "http://1.1.1.1/generate_204"
-    interval: 300
-    tolerance: 50
+    proxies: ["HongKong", "Taiwan", "Japan", "Singapore", "United States", "Korea", "Canada", "United Kingdom", "France", "Germany", "Netherlands", "Turkey", "Russia", "Other", "HomeBroadband", "LowRate", "DIRECT"]
   - name: "Proxy"
     type: select
     include-all: true
     use:
       - "Subscribe"
-    proxies: ["Proxies", "Auto", "HongKong", "Taiwan", "Japan", "Singapore", "United States", "Korea", "DIRECT"]
+    proxies: ["Proxies", "HongKong", "Taiwan", "Japan", "Singapore", "United States", "Korea", "DIRECT"]
   - name: "AI"
     type: select
     include-all: true
     use:
       - "Subscribe"
-    proxies: ["Proxies", "Auto", "United States", "Japan", "Singapore", "HongKong"]
+    proxies: ["Proxies", "United States", "Japan", "Singapore", "HongKong"]
   - name: "Telegram"
     type: select
     include-all: true
     use:
       - "Subscribe"
-    proxies: ["Proxies", "Auto", "HongKong", "Japan", "Singapore"]
+    proxies: ["Proxies", "HongKong", "Japan", "Singapore"]
   - name: "Streaming"
     type: select
     include-all: true
     use:
       - "Subscribe"
-    proxies: ["Proxies", "Auto", "HongKong", "Taiwan", "Japan", "Singapore", "United States"]
+    proxies: ["Proxies", "HongKong", "Taiwan", "Japan", "Singapore", "United States"]
   - name: "Social"
     type: select
     include-all: true
     use:
       - "Subscribe"
-    proxies: ["Proxies", "Auto", "HongKong", "Japan", "Singapore", "United States"]
+    proxies: ["Proxies", "HongKong", "Japan", "Singapore", "United States"]
   - name: "Game"
     type: select
     include-all: true
     use:
       - "Subscribe"
-    proxies: ["DIRECT", "Proxies", "Auto", "HongKong", "Japan", "Singapore", "United States"]
+    proxies: ["DIRECT", "Proxies", "HongKong", "Japan", "Singapore", "United States"]
   - name: "Payment"
     type: select
     include-all: true
     use:
       - "Subscribe"
-    proxies: ["Proxies", "Auto", "United States", "HongKong", "Japan"]
+    proxies: ["Proxies", "United States", "HongKong", "Japan"]
   - name: "Google"
     type: select
     include-all: true
     use:
       - "Subscribe"
-    proxies: ["Proxies", "Auto", "HongKong", "Taiwan", "Japan", "Singapore", "United States"]
+    proxies: ["Proxies", "HongKong", "Taiwan", "Japan", "Singapore", "United States"]
   - name: "Microsoft"
     type: select
     include-all: true
     use:
       - "Subscribe"
-    proxies: ["Proxies", "Auto", "HongKong", "Japan", "Singapore", "United States"]
+    proxies: ["Proxies", "HongKong", "Japan", "Singapore", "United States"]
   - name: "Apple"
     type: select
     include-all: true
     use:
       - "Subscribe"
-    proxies: ["Proxies", "Auto", "HongKong", "Japan", "Singapore"]
+    proxies: ["Proxies", "HongKong", "Japan", "Singapore"]
   - name: "HongKong"
     type: url-test
     use:

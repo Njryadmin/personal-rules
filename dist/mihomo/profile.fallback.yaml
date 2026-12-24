@@ -80,21 +80,13 @@ proxy-groups:
     include-all: true
     use:
       - "Subscribe"
-    proxies: ["HongKong", "Taiwan", "Japan", "Singapore", "United States", "Korea", "Other", "HomeBroadband", "LowRate", "Auto", "DIRECT"]
-  - name: "Auto"
-    type: url-test
-    include-all: true
-    use:
-      - "Subscribe"
-    url: "http://1.1.1.1/generate_204"
-    interval: 300
-    tolerance: 50
+    proxies: ["HongKong", "Taiwan", "Japan", "Singapore", "United States", "Korea", "Other", "HomeBroadband", "LowRate", "DIRECT"]
   - name: "Proxy"
     type: fallback
     include-all: true
     use:
       - "Subscribe"
-    proxies: ["HongKong", "Taiwan", "Japan", "Singapore", "United States", "Korea", "Auto", "DIRECT"]
+    proxies: ["HongKong", "Taiwan", "Japan", "Singapore", "United States", "Korea", "DIRECT"]
     url: "http://1.1.1.1/generate_204"
     interval: 300
     tolerance: 50
@@ -103,7 +95,7 @@ proxy-groups:
     include-all: true
     use:
       - "Subscribe"
-    proxies: ["United States", "Japan", "Singapore", "HongKong", "Auto"]
+    proxies: ["United States", "Japan", "Singapore", "HongKong"]
     url: "http://1.1.1.1/generate_204"
     interval: 300
     tolerance: 50
@@ -112,7 +104,7 @@ proxy-groups:
     include-all: true
     use:
       - "Subscribe"
-    proxies: ["HongKong", "Japan", "Singapore", "Auto"]
+    proxies: ["HongKong", "Japan", "Singapore"]
     url: "http://1.1.1.1/generate_204"
     interval: 300
     tolerance: 50
@@ -121,7 +113,7 @@ proxy-groups:
     include-all: true
     use:
       - "Subscribe"
-    proxies: ["HongKong", "Taiwan", "Japan", "Singapore", "United States", "Auto"]
+    proxies: ["HongKong", "Taiwan", "Japan", "Singapore", "United States"]
     url: "http://1.1.1.1/generate_204"
     interval: 300
     tolerance: 50
@@ -130,7 +122,7 @@ proxy-groups:
     include-all: true
     use:
       - "Subscribe"
-    proxies: ["HongKong", "Japan", "Singapore", "United States", "Auto"]
+    proxies: ["HongKong", "Japan", "Singapore", "United States"]
     url: "http://1.1.1.1/generate_204"
     interval: 300
     tolerance: 50
@@ -139,13 +131,13 @@ proxy-groups:
     include-all: true
     use:
       - "Subscribe"
-    proxies: ["DIRECT", "Proxies", "Auto", "HongKong", "Japan", "Singapore", "United States"]
+    proxies: ["DIRECT", "Proxies", "HongKong", "Japan", "Singapore", "United States"]
   - name: "Payment"
     type: fallback
     include-all: true
     use:
       - "Subscribe"
-    proxies: ["United States", "HongKong", "Japan", "Auto"]
+    proxies: ["United States", "HongKong", "Japan"]
     url: "http://1.1.1.1/generate_204"
     interval: 300
     tolerance: 50
@@ -154,7 +146,7 @@ proxy-groups:
     include-all: true
     use:
       - "Subscribe"
-    proxies: ["HongKong", "Taiwan", "Japan", "Singapore", "United States", "Auto"]
+    proxies: ["HongKong", "Taiwan", "Japan", "Singapore", "United States"]
     url: "http://1.1.1.1/generate_204"
     interval: 300
     tolerance: 50
@@ -163,7 +155,7 @@ proxy-groups:
     include-all: true
     use:
       - "Subscribe"
-    proxies: ["HongKong", "Japan", "Singapore", "United States", "Auto"]
+    proxies: ["HongKong", "Japan", "Singapore", "United States"]
     url: "http://1.1.1.1/generate_204"
     interval: 300
     tolerance: 50
@@ -172,7 +164,7 @@ proxy-groups:
     include-all: true
     use:
       - "Subscribe"
-    proxies: ["HongKong", "Japan", "Singapore", "Auto"]
+    proxies: ["HongKong", "Japan", "Singapore"]
     url: "http://1.1.1.1/generate_204"
     interval: 300
     tolerance: 50
