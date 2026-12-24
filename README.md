@@ -3,7 +3,7 @@
 面向**中国大陆用户**的个人规则集：把 GitHub 上 6 个主流上游规则仓库（162 个文件）**归一化、跨源冲突消解**后，产出可直接订阅的 Mihomo 配置、Shadowrocket 模块，以及面向 OpenWrt **PassWall / PassWall2** 的分流规则（Geo 数据源为 MetaCubeX）。
 
 > 上游调研与选型依据见 **[docs/research.md](docs/research.md)**（含实测踩坑记录）。
-> 产物已用 **mihomo v1.19.35 内核 `mihomo -t` 校验通过**；PassWall 分流规则已用 **Xray 26.12.22 `xray run -test`** 针对 MetaCubeX geo 数据校验通过。
+> 产物已用 **mihomo v1.19.35 内核 `mihomo -t` 校验通过**；PassWall 分流规则已用 **Xray 26.12.22 `xray run -test`** 针对 MetaCubeX geo 数据校验通过，并在 **iStoreOS 24.10.8（luci-app-passwall 26.12.13 / sing-box 1.14.9）实机安装跑通**。
 
 当前状态：**21 个规则集 · 463,850 条规则 · 162 个上游源 0 失败**；另有 **PassWall 分流规则 18 条（规则组 `PWS`）**
 

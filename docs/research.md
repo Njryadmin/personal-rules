@@ -200,6 +200,7 @@ PassWall 的 `rule_update.lua` 默认 Geo 地址是 Loyalsoldier 的 geoip/geosi
 ### 2. 从 PassWall 源码确认的实现细节
 
 - 规则是 uci `config shunt_rules '<id>'`，字段：`remarks` / `group` / `domain_list` / `ip_list` / `network`(`tcp,udp`|`tcp`|`udp`) / `port` / `protocol`（MultiValue：`http` `tls` `quic` `bittorrent`）。`remarks` 不能重复。
+- **UCI section 名只允许 `[A-Za-z0-9_]`**：带连字符的 `config nodes 'pws-shunt'` 会让真实 `uci` 直接报 `Parse error (invalid character in name field)`。所以节点 id 用 `pws_shunt`，生成器 `make_passwall.py` 也加了同名校验（开发机 mock 起初没校验这一点，才让这个错误漏到了实机）。
 - 分流节点是 `config nodes`，`option protocol '_shunt'`、`option type 'Xray'` 或 `'sing-box'`、`option shunt_group` 必须与规则的 `option group` **严格相等**（`util_xray.lua`：`if node["shunt_group"] ~= e.group then return end`）；每条规则的目标存在分流节点上的同名 option：`_direct` / `_blackhole` / `_default` / 具体节点 section 名，兜底是 `default_node`。
 - **裸域名语义不同**：`util_sing-box.lua` 把没有前缀的域名当 `domain_keyword`（子串匹配），Xray 当后缀匹配。所以生成的规则一律显式写 `domain:` / `full:` / `geosite:`。
 - **只有 `protocol` 的规则**：`util_xray.lua` 里没有域名/IP 的规则，只有 `protocol` 非空时才会生成（QUIC 拦截规则靠这个，必须带 `option protocol 'quic'`）。
@@ -239,4 +240,17 @@ PassWall 的 `rule_update.lua` 默认 Geo 地址是 Loyalsoldier 的 geoip/geosi
 - 行尾：仓库根加了 `.gitattributes`，把 `dist/passwall/*` 与 `scripts/install-passwall.sh` 固定为 `eol=lf`——Windows 上 `core.autocrlf=true` 时不会把它们 checkout / 提交成 CRLF（路由器上 `sh` 与 `uci` 对 `\r` 零容忍）。
 - 真实内核：按 PassWall `util_xray.lua` 的语义把规则拼成 Xray routing 配置，用 **Xray 26.12.22 `xray run -test`** 针对 MetaCubeX dat 跑出 `Configuration OK.`（exit 0）；把某个 `geosite:` 换成不存在的标签、或 `geoip:` 换成不存在的名字，立刻 exit=23 失败（证明测试有牙齿）。
 - 安装脚本：`sh -n` / `bash -n` 语法检查通过；开发机上用 mock `uci` 把 `install.sh` 跑了 **60 项流程校验**（dry-run、完整安装、重跑幂等、缺 `--node`、非法节点名、`--core sing-box`、`--rules-only`、损坏规则文件回滚、jsdelivr 源、主节点 / ACL 引用保护下的卸载拒绝、正常卸载），全部通过——这一步抓出一个真 bug：`--rules-only` 原本会把已有的分流节点也删掉。
-- **尚未在真实 OpenWrt 路由器上实机跑过**：sniffing 是否按预期识别 QUIC、geoview 转 `.srs` 是否正常、`rule_update.lua` 首次拉取 MetaCubeX 大文件（geoip 16 MB）在路由器上的耗时与空间占用，都需要实机确认。
+
+### 5. 实机验证（2026-12-24，iStoreOS 24.10.8 / x86_64）
+
+环境：`luci-app-passwall 26.12.13-r1`（PassWall v1，没装 PassWall2）、`sing-box 1.14.9`、`xray-core 26.11.9`、`geoview 0.2.9`；路由器已有 200+ 个节点全是 `type=sing-box`（anytls / hysteria2 / urltest），所以分流节点用 `--core sing-box`、`--node` 指向当时的默认 urltest 节点。
+
+1. 第一次实机安装就踩坑：规则段追加后 `uci commit` 报 `uci: Parse error (invalid character in name field) at line 5199`，原因是节点 section 名带了连字符（`pws-shunt`）。脚本按设计把备份 `/etc/config/passwall` 恢复回去（`PWS_*` 为 0、主节点未变），没有留下半截配置。
+2. 改成 `pws_shunt`（并在 mock `uci` 里补上 section 名合法性校验，复现同样的 Parse error）后安装成功：18 条 `PWS_*` 规则 + `pws_shunt`（`type=sing-box`、`protocol=_shunt`、`shunt_group=PWS`、`default_node=<urltest 节点>`、`domainStrategy=IPOnDemand`）写进 `/etc/config/passwall`，脚本里 `uci commit` / 数量校验 / 节点字段冒烟校验全部通过。
+3. 主节点切到 `pws_shunt` 并 `restart` 后（restart 用时约 4 秒）：
+   - 生成的 `/tmp/etc/passwall/acl/default/global.json` 里，17 条启用规则按预期顺序出现在 `route.rules`，出口分别映射到 `direct` / `reject` / `urltest-<出口>`；可选规则 `PWS_ProxyExtra` 未启用所以没出现；sing-box 内建 QUIC 拒绝规则排在我们那条 `reject udp/443 quic` 后面。
+   - 74 个 geosite 标签经 geoview 转成 75 个 `.srs` 文件放在 `/tmp/etc/passwall_tmp/singbox_srss/`（合计 848 KB，首次约 4 秒生成完），`sing-box check -c global.json` 返回 0，进程稳定。
+4. 局域网客户端（本机）实测：百度 / B站 / 淘宝直连 200；Google / YouTube / ChatGPT / GitHub / X 全部 200；Cloudflare trace 出口 `158.247.248.32`（`loc=KR`、`colo=ICN`，跟随 `default_node` 的韩国 urltest）；`doubleclick.net` / `googlesyndication.com` / `googleadservices.com` 直接连接失败（拦截规则在 DNS 阶段就 reject 掉）。
+5. 一个容易误会的点：`ifconfig.me` / `ipinfo.io` / `api.ip.sb` 这些查 IP 站点落在 `geosite:category-ip-geo-detect`，被 `PWS_NetworkTest` 规则直连，所以它们显示的是宽带出口 IP 而不是代理出口 IP；要看代理出口得用 Cloudflare trace 之类不在该标签里的地址。
+
+**仍未实机验证**：`--core xray` 路径（这台路由器节点全是 sing-box 类型）、PassWall2、真正 QUIC 流量的拦截效果（本机 curl 不带 HTTP/3，只在生成的 sing-box 规则里确认了那两条 reject 规则）、`--update-geo` 触发 `rule_update.lua` 重新下载 MetaCubeX 大文件（路由器上此前已有 MetaCubeX 的 geo 文件，安装脚本只是把地址与开关对齐）。
