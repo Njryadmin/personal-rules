@@ -4,7 +4,7 @@
 # 出口节点故意不预设：default_node 保持 '_direct'（PassWall 对「未指定」的默认值，LuCI 的 Default 行也显示「直连」）。
 # 装完到 LuCI「节点列表 → 编辑 pws_shunt → Default 行」选你自己的出口节点（代理类规则都用它，单条规则也能单独选）；
 # 安装脚本 --node <section> 只作可选预设，重跑脚本会沿用你在 LuCI 里已经选好的节点。
-# 生成: scripts/make_passwall.py ← config/passwall.json    2026-12-24 15:16 UTC
+# 生成: scripts/make_passwall.py ← config/passwall.json    2026-12-24 15:18 UTC
 # 规则组 shunt_group = PWS：只应用 group 相同的 PWS_* 规则
 # ============================================================
 
