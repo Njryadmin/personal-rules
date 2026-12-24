@@ -272,22 +272,12 @@
       "why": "屏蔽 QUIC(UDP/443)，国内 UDP 443 常被 RST，强制回落 TCP 更稳"
     },
     {
-      "raw": "MATCH,Final",
+      "raw": "MATCH,Proxies",
       "why": "未命中流量的最终出口"
     }
   ],
   "groups": {
-    "Manual": {
-      "type": "select",
-      "includeAll": true,
-      "proxies": [
-        "Final",
-        "Proxy",
-        "DIRECT"
-      ],
-      "desc": "手动指定全部出口"
-    },
-    "Final": {
+    "Proxies": {
       "type": "select",
       "includeAll": true,
       "proxies": [
@@ -297,15 +287,21 @@
         "Singapore",
         "United States",
         "Korea",
+        "Auto",
         "DIRECT"
       ],
-      "desc": "未命中流量的默认出口"
+      "desc": "所有区域节点的聚合出口（默认香港，也可选 Auto 自动测速）"
+    },
+    "Auto": {
+      "type": "url-test",
+      "includeAll": true,
+      "desc": "全部节点自动测速（延迟最低者优先）"
     },
     "Proxy": {
       "type": "select",
       "includeAll": true,
       "proxies": [
-        "Final",
+        "Proxies",
         "HongKong",
         "Taiwan",
         "Japan",
@@ -320,7 +316,7 @@
       "type": "select",
       "includeAll": true,
       "proxies": [
-        "Final",
+        "Proxies",
         "United States",
         "Japan",
         "Singapore",
@@ -332,7 +328,7 @@
       "type": "select",
       "includeAll": true,
       "proxies": [
-        "Final",
+        "Proxies",
         "HongKong",
         "Japan",
         "Singapore"
@@ -343,7 +339,7 @@
       "type": "select",
       "includeAll": true,
       "proxies": [
-        "Final",
+        "Proxies",
         "HongKong",
         "Taiwan",
         "Japan",
@@ -356,7 +352,7 @@
       "type": "select",
       "includeAll": true,
       "proxies": [
-        "Final",
+        "Proxies",
         "HongKong",
         "Japan",
         "Singapore",
@@ -368,19 +364,20 @@
       "type": "select",
       "includeAll": true,
       "proxies": [
-        "Final",
+        "DIRECT",
+        "Proxies",
         "HongKong",
         "Japan",
         "Singapore",
         "United States"
       ],
-      "desc": "游戏平台出口"
+      "desc": "游戏平台出口（默认 DIRECT 直连，可切代理）"
     },
     "Payment": {
       "type": "select",
       "includeAll": true,
       "proxies": [
-        "Final",
+        "Proxies",
         "United States",
         "HongKong",
         "Japan"
@@ -391,7 +388,7 @@
       "type": "select",
       "includeAll": true,
       "proxies": [
-        "Final",
+        "Proxies",
         "HongKong",
         "Taiwan",
         "Japan",
@@ -404,7 +401,7 @@
       "type": "select",
       "includeAll": true,
       "proxies": [
-        "Final",
+        "Proxies",
         "HongKong",
         "Japan",
         "Singapore",
@@ -416,7 +413,7 @@
       "type": "select",
       "includeAll": true,
       "proxies": [
-        "Final",
+        "Proxies",
         "HongKong",
         "Japan",
         "Singapore"

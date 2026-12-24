@@ -8,5 +8,5 @@ RULE-SET,https://raw.githubusercontent.com/Njryadmin/personal-rules/main/dist/ru
 RULE-SET,https://raw.githubusercontent.com/Njryadmin/personal-rules/main/dist/rules/proxy.list,Proxy
 RULE-SET,https://raw.githubusercontent.com/Njryadmin/personal-rules/main/dist/rules/cnip.list,DIRECT
 GEOIP,CN,DIRECT
-FINAL,Final
+FINAL,Proxies
 

@@ -3,7 +3,7 @@
 #!author=Njryadmin
 #!homepage=https://github.com/Njryadmin/personal-rules
 #!version=2026.12.24
-#!notice=需要自行创建同名策略组：AI / Telegram / Streaming / Social / Game / Payment / Google / Microsoft / Apple / Proxy / Final
+#!notice=需要自行创建同名策略组：AI / Telegram / Streaming / Social / Game / Payment / Google / Microsoft / Apple / Proxy / Proxies
 [General]
 skip-proxy = 127.0.0.1, 192.168.0.0/16, 10.0.0.0/8, 172.16.0.0/12, 100.64.0.0/10, 17.0.0.0/8, localhost, *.local
 bypass-system = true
@@ -25,5 +25,5 @@ RULE-SET,https://raw.githubusercontent.com/Njryadmin/personal-rules/main/dist/ru
 RULE-SET,https://raw.githubusercontent.com/Njryadmin/personal-rules/main/dist/rules/proxy.list,Proxy
 RULE-SET,https://raw.githubusercontent.com/Njryadmin/personal-rules/main/dist/rules/cnip.list,DIRECT
 GEOIP,CN,DIRECT
-FINAL,Final
+FINAL,Proxies
 

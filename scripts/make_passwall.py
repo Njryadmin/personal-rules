@@ -301,7 +301,7 @@ def render_readme(cfg: dict, repo: dict, rules: list, stamp: str) -> str:
         note = rule["remarks"] + ("（可选）" if rule.get("optional") else "")
         a(f"| {index} | `{rule['id']}` | {note} | {'<br>'.join(parts)} | `{rule['target']}` | `{mirror}` |")
     a("")
-    a("分流节点的 `default_node`（LuCI 里的 **Default** 行，兜底）= 你在 LuCI 里选的出口节点（或 `--node` 预设的那个），等价于 Mihomo 版 `MATCH → Final`。脚本不替用户选：没选之前它是 `_direct`，代理类规则（`_default`）会直连——所以装完第一件事是到 LuCI 的 Default 行选节点。")
+    a("分流节点的 `default_node`（LuCI 里的 **Default** 行，兜底）= 你在 LuCI 里选的出口节点（或 `--node` 预设的那个），等价于 Mihomo 版 `MATCH → Proxies`。脚本不替用户选：没选之前它是 `_direct`，代理类规则（`_default`）会直连——所以装完第一件事是到 LuCI 的 Default 行选节点。")
     a("想让 AI / 流媒体 / 社交走不同地区的节点：LuCI「节点列表 → 编辑 `" + node["id"] + "`」，在分流规则表里把对应规则从「使用默认节点」改成具体节点即可，不用改文件。")
     a("")
     a("## 与 Mihomo / Shadowrocket 版的差异")

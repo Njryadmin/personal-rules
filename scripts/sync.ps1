@@ -533,7 +533,18 @@ $sr.Add('#!desc=中国大陆用户优化 · 规则整合自 6 个上游 · 每�
 $sr.Add('#!author=' + $owner)
 $sr.Add('#!homepage=https://github.com/' + $owner + '/' + $repo)
 $sr.Add('#!version=' + (Get-Date).ToString('yyyy.MM.dd'))
-$sr.Add('#!notice=需要自行创建同名策略组：AI / Telegram / Streaming / Social / Game / Payment / Google / Microsoft / Apple / Proxy / Final')
+# 兜底策略组名取自 policy.json 的 MATCH 规则（例如 MATCH,Proxies），避免在脚本里硬编码组名
+$finalPolicy = 'DIRECT'
+foreach ($r in $polCfg.rules) {
+    if ($r.raw -like 'MATCH,*') { $finalPolicy = ($r.raw -replace '^MATCH,', '').Trim(); break }
+}
+# Shadowrocket 需要用户自建同名策略组：列出规则里引用到的分组（按规则顺序去重）
+$srPolicies = New-Object 'System.Collections.Generic.List[string]'
+foreach ($r in $polCfg.rules) {
+    $p = if ($r.raw -like 'MATCH,*') { $finalPolicy } else { $r.policy }
+    if ($p -and $p -notin @('DIRECT','REJECT','N/A') -and -not $srPolicies.Contains($p)) { $srPolicies.Add($p) }
+}
+$sr.Add('#!notice=需要自行创建同名策略组：' + ($srPolicies -join ' / '))
 $sr.Add('[General]')
 $sr.Add('skip-proxy = 127.0.0.1, 192.168.0.0/16, 10.0.0.0/8, 172.16.0.0/12, 100.64.0.0/10, 17.0.0.0/8, localhost, *.local')
 $sr.Add('bypass-system = true')
@@ -542,7 +553,7 @@ foreach ($r in $polCfg.rules) {
     if ($r.raw) {
         # Shadowrocket 的收尾规则关键字是 FINAL（不是 Clash 的 MATCH）；
         # QUIC 拦截用的逻辑规则在 Shadowrocket 侧不通用，直接省掉。
-        if ($r.raw -like 'MATCH*') { $sr.Add('FINAL,Final') }
+        if ($r.raw -like 'MATCH*') { $sr.Add('FINAL,' + $finalPolicy) }
         continue
     }
     if ($r.geoip) {
@@ -571,7 +582,7 @@ $sr2.Add('RULE-SET,' + (Get-ProviderUrl -Name 'cn' -Cdn 'raw') + ',DIRECT')
 $sr2.Add('RULE-SET,' + (Get-ProviderUrl -Name 'proxy' -Cdn 'raw') + ',Proxy')
 $sr2.Add('RULE-SET,' + (Get-ProviderUrl -Name 'cnip' -Cdn 'raw') + ',DIRECT')
 $sr2.Add('GEOIP,CN,DIRECT')
-$sr2.Add('FINAL,Final')
+$sr2.Add('FINAL,' + $finalPolicy)
 $sr2.Add('')
 [System.IO.File]::WriteAllText((Join-Path $SrDir 'mozzie-Rules-mini.sgmodule'), (($sr2 -join $NL) + $NL), [System.Text.UTF8Encoding]::new($false))
 

@@ -1,7 +1,7 @@
 # PassWall / PassWall2 分流规则（MetaCubeX Geo 数据源）
 
 > 由 `scripts/make_passwall.py` 从 `config/passwall.json` 生成，勿手改。
-> 生成时间（UTC）：2026-12-24 04:33 UTC
+> 生成时间（UTC）：2026-12-24 15:16 UTC
 
 面向 OpenWrt **PassWall / PassWall2** 的 Sing-Box / Xray 分流规则：19 条 `config shunt_rules`（启用 18 条，可选 1 条），全部挂在规则组 `PWS` 下；匹配内容引用 **MetaCubeX/meta-rules-dat** 维护的 `geosite:` / `geoip:` 分类。
 
@@ -90,7 +90,7 @@ sh /tmp/pws-install.sh                        # 默认 --core xray；节点全�
 | 18 | `PWS_CNIP` | PWS·国内 IP 直连 | `geoip:cn` | `_direct` | `cnip` |
 | 19 | `PWS_BlockQUIC` | PWS·屏蔽 QUIC | `protocol=quic, udp/443` | `_blackhole` | `-` |
 
-分流节点的 `default_node`（LuCI 里的 **Default** 行，兜底）= 你在 LuCI 里选的出口节点（或 `--node` 预设的那个），等价于 Mihomo 版 `MATCH → Final`。脚本不替用户选：没选之前它是 `_direct`，代理类规则（`_default`）会直连——所以装完第一件事是到 LuCI 的 Default 行选节点。
+分流节点的 `default_node`（LuCI 里的 **Default** 行，兜底）= 你在 LuCI 里选的出口节点（或 `--node` 预设的那个），等价于 Mihomo 版 `MATCH → Proxies`。脚本不替用户选：没选之前它是 `_direct`，代理类规则（`_default`）会直连——所以装完第一件事是到 LuCI 的 Default 行选节点。
 想让 AI / 流媒体 / 社交走不同地区的节点：LuCI「节点列表 → 编辑 `pws_shunt`」，在分流规则表里把对应规则从「使用默认节点」改成具体节点即可，不用改文件。
 
 ## 与 Mihomo / Shadowrocket 版的差异
