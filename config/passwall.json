@@ -20,12 +20,12 @@
   "group": "PWS",
   "groupNote": "所有 PWS_* 规则带 option group 'PWS'；分流节点的 shunt_group 必须同为 'PWS'，与 PassWall 自带规则组（default / CN 等）互不干扰。",
   "node": {
-    "id": "pws-shunt",
+    "id": "pws_shunt",
     "remarks": "PWS 分流总节点",
     "protocol": "_shunt",
     "shunt_group": "PWS",
     "domainStrategy": "IPOnDemand",
-    "note": "分流节点的 type 取 Xray 或 sing-box，出口节点由安装脚本 --node 参数指定（写入 default_node）。"
+    "note": "分流节点的 type 取 Xray 或 sing-box，出口节点由安装脚本 --node 参数指定（写入 default_node）。id 即 UCI section 名，只能含字母/数字/下划线（不能带连字符，否则 uci 解析报 invalid character in name field）。"
   },
   "rules": [
     {

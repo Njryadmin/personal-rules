@@ -1,7 +1,7 @@
 # PassWall / PassWall2 分流规则（MetaCubeX Geo 数据源）
 
 > 由 `scripts/make_passwall.py` 从 `config/passwall.json` 生成，勿手改。
-> 生成时间（UTC）：2026-12-24 02:37 UTC
+> 生成时间（UTC）：2026-12-24 03:44 UTC
 
 面向 OpenWrt **PassWall / PassWall2** 的 Sing-Box / Xray 分流规则：18 条 `config shunt_rules`（启用 17 条，可选 1 条），全部挂在规则组 `PWS` 下；匹配内容引用 **MetaCubeX/meta-rules-dat** 维护的 `geosite:` / `geoip:` 分类。
 
@@ -27,9 +27,9 @@ sh /tmp/pws-install.sh --node <你的出口节点section>
 
 脚本会做这些事：
 
-1. 备份 `/etc/config/<app>` 到 `/tmp/`；删除旧的 `PWS_*` 规则段与 `pws-shunt` 节点（可重复执行）
+1. 备份 `/etc/config/<app>` 到 `/tmp/`；删除旧的 `PWS_*` 规则段与 `pws_shunt` 节点（可重复执行）
 2. 追加 `shunt-rules.uci` 的 18 条规则（`option group 'PWS'`）
-3. 按 `--node` / `--core` 写入分流节点 `pws-shunt`：直连类 → `_direct`，拦截类 → `_blackhole`，代理类 → `_default`（跟随默认出口 = `--node`）
+3. 按 `--node` / `--core` 写入分流节点 `pws_shunt`：直连类 → `_direct`，拦截类 → `_blackhole`，代理类 → `_default`（跟随默认出口 = `--node`）
 4. 把 GeoIP/GeoSite 更新地址写成 MetaCubeX，并打开 `geoip_update` / `geosite_update`
 5. `uci commit` 并重启服务
 
@@ -45,7 +45,7 @@ sh /tmp/pws-install.sh --node <你的出口节点section>
 | `--update-geo` | 安装后立刻调用 PassWall 的 `rule_update.lua` 拉取 geo 文件 |
 | `--dry-run` | 只打印将要写入的内容 |
 | `--no-restart` | 不重启 PassWall |
-| `--uninstall` | 删除 `PWS_*` 规则与 `pws-shunt` 节点 |
+| `--uninstall` | 删除 `PWS_*` 规则与 `pws_shunt` 节点 |
 
 安装/更新后首次需要让 PassWall 下载 Geo 文件：LuCI「规则管理 → 规则版本」点更新（或安装时加 `--update-geo`）。
 
@@ -90,7 +90,7 @@ sh /tmp/pws-install.sh --node <你的出口节点section>
 | 18 | `PWS_BlockQUIC` | PWS·屏蔽 QUIC | `protocol=quic, udp/443` | `_blackhole` | `-` |
 
 分流节点的 `default_node`（兜底）= `--node` 指定的出口节点，等价于 Mihomo 版 `MATCH → Final`。
-想让 AI / 流媒体 / 社交走不同地区的节点：LuCI「节点列表 → 编辑 `pws-shunt`」，在分流规则表里把对应规则从「使用默认节点」改成具体节点即可，不用改文件。
+想让 AI / 流媒体 / 社交走不同地区的节点：LuCI「节点列表 → 编辑 `pws_shunt`」，在分流规则表里把对应规则从「使用默认节点」改成具体节点即可，不用改文件。
 
 ## 与 Mihomo / Shadowrocket 版的差异
 

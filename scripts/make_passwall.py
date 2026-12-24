@@ -53,6 +53,8 @@ def validate_config(cfg: dict, repo: dict):
     node = cfg.get("node") or {}
     for key in ("id", "remarks", "protocol", "shunt_group", "domainStrategy"):
         assert_uci_safe(str(node.get(key, "")), f"node.{key}")
+    if not ID_RE.match(node.get("id", "")):
+        raise SystemExit(f"[passwall] node.id 必须是合法的 UCI section 名（只能 [A-Za-z0-9_]，不能带连字符）: {node.get('id')!r}")
     if node["shunt_group"] != group:
         raise SystemExit("[passwall] node.shunt_group 必须等于 group（否则分流节点选不到规则）")
 
@@ -235,9 +237,9 @@ def render_readme(cfg: dict, repo: dict, rules: list, stamp: str) -> str:
     a("")
     a("脚本会做这些事：")
     a("")
-    a("1. 备份 `/etc/config/<app>` 到 `/tmp/`；删除旧的 `PWS_*` 规则段与 `pws-shunt` 节点（可重复执行）")
+    a("1. 备份 `/etc/config/<app>` 到 `/tmp/`；删除旧的 `PWS_*` 规则段与 `" + node["id"] + "` 节点（可重复执行）")
     a("2. 追加 `shunt-rules.uci` 的 " + str(len(rules)) + " 条规则（`option group '" + group + "'`）")
-    a("3. 按 `--node` / `--core` 写入分流节点 `pws-shunt`：直连类 → `_direct`，拦截类 → `_blackhole`，代理类 → `_default`（跟随默认出口 = `--node`）")
+    a("3. 按 `--node` / `--core` 写入分流节点 `" + node["id"] + "`：直连类 → `_direct`，拦截类 → `_blackhole`，代理类 → `_default`（跟随默认出口 = `--node`）")
     a("4. 把 GeoIP/GeoSite 更新地址写成 MetaCubeX，并打开 `geoip_update` / `geosite_update`")
     a("5. `uci commit` 并重启服务")
     a("")
@@ -253,7 +255,7 @@ def render_readme(cfg: dict, repo: dict, rules: list, stamp: str) -> str:
     a("| `--update-geo` | 安装后立刻调用 PassWall 的 `rule_update.lua` 拉取 geo 文件 |")
     a("| `--dry-run` | 只打印将要写入的内容 |")
     a("| `--no-restart` | 不重启 PassWall |")
-    a("| `--uninstall` | 删除 `PWS_*` 规则与 `pws-shunt` 节点 |")
+    a("| `--uninstall` | 删除 `PWS_*` 规则与 `" + node["id"] + "` 节点 |")
     a("")
     a("安装/更新后首次需要让 PassWall 下载 Geo 文件：LuCI「规则管理 → 规则版本」点更新（或安装时加 `--update-geo`）。")
     a("")
@@ -297,7 +299,7 @@ def render_readme(cfg: dict, repo: dict, rules: list, stamp: str) -> str:
         a(f"| {index} | `{rule['id']}` | {note} | {'<br>'.join(parts)} | `{rule['target']}` | `{mirror}` |")
     a("")
     a("分流节点的 `default_node`（兜底）= `--node` 指定的出口节点，等价于 Mihomo 版 `MATCH → Final`。")
-    a("想让 AI / 流媒体 / 社交走不同地区的节点：LuCI「节点列表 → 编辑 `pws-shunt`」，在分流规则表里把对应规则从「使用默认节点」改成具体节点即可，不用改文件。")
+    a("想让 AI / 流媒体 / 社交走不同地区的节点：LuCI「节点列表 → 编辑 `" + node["id"] + "`」，在分流规则表里把对应规则从「使用默认节点」改成具体节点即可，不用改文件。")
     a("")
     a("## 与 Mihomo / Shadowrocket 版的差异")
     a("")
