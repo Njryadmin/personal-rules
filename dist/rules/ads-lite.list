@@ -1,9 +1,9 @@
 # 广告拦截（精简版，低配设备/移动端）
 # ruleset: ads-lite
 # upstream: ACL4SSR/ACL4SSR, Repcz/Tool
-# entries: 15126
+# entries: 15132
 # format: classical (DOMAIN-SUFFIX / DOMAIN / DOMAIN-KEYWORD / IP-CIDR / IP-CIDR6 / IP-ASN ...)
-# generated: 2026-12-23 09:11:15 UTC
+# generated: 2026-12-24 02:03:52 UTC
 # note: Repcz / ACL4SSR
 DOMAIN,118.89.204.198
 DOMAIN,25e87c0802f91cf8cgg.6uzxtlv.cn
@@ -8533,6 +8533,7 @@ DOMAIN-SUFFIX,lishuanghao.com
 DOMAIN-SUFFIX,listenother.com
 DOMAIN-SUFFIX,listlog.baofeng.net
 DOMAIN-SUFFIX,litchiads.com
+DOMAIN-SUFFIX,literate35.com
 DOMAIN-SUFFIX,liuliguo.com
 DOMAIN-SUFFIX,live-api.hktvmall.com
 DOMAIN-SUFFIX,live.tvpot.daum.net
@@ -10042,6 +10043,7 @@ DOMAIN-SUFFIX,o2omobi.com
 DOMAIN-SUFFIX,o2x4h2txrc.com
 DOMAIN-SUFFIX,o35jufwu6.com
 DOMAIN-SUFFIX,o40d17vln.com
+DOMAIN-SUFFIX,o4sfphas9l.com
 DOMAIN-SUFFIX,o522zsxbgf.com
 DOMAIN-SUFFIX,o5y2zd1lq8.com
 DOMAIN-SUFFIX,o7xs6runw.bkt.clouddn.com
@@ -10442,6 +10444,7 @@ DOMAIN-SUFFIX,pdjxoscm7.com
 DOMAIN-SUFFIX,pdl.gionee.com
 DOMAIN-SUFFIX,pdsjycm.com
 DOMAIN-SUFFIX,pdtffl.icu
+DOMAIN-SUFFIX,pdzbn1oe3.com
 DOMAIN-SUFFIX,pdzzjz.icu
 DOMAIN-SUFFIX,pealefe.com
 DOMAIN-SUFFIX,pebfvv.icu
@@ -12371,6 +12374,7 @@ DOMAIN-SUFFIX,t2q0gv7zjg.com
 DOMAIN-SUFFIX,t2yaew3kt1.com
 DOMAIN-SUFFIX,t3.58cdn.com.cn
 DOMAIN-SUFFIX,t3.a.market.xiaomi.com
+DOMAIN-SUFFIX,t3ibsq49vk.com
 DOMAIN-SUFFIX,t4s8t6p39.com
 DOMAIN-SUFFIX,t57u6anx2.com
 DOMAIN-SUFFIX,t5a64j1v4.com
@@ -13589,6 +13593,7 @@ DOMAIN-SUFFIX,w88.go.com
 DOMAIN-SUFFIX,w8n97pkzn6.com
 DOMAIN-SUFFIX,w97nv5ibv4.com
 DOMAIN-SUFFIX,w9cvyte89.com
+DOMAIN-SUFFIX,w9ogmsbey.com
 DOMAIN-SUFFIX,w9p70nort.com
 DOMAIN-SUFFIX,wa.gtimg.com
 DOMAIN-SUFFIX,wa.kuwo.cn
@@ -14311,6 +14316,7 @@ DOMAIN-SUFFIX,xv62yli8iz.com
 DOMAIN-SUFFIX,xvbwjd.icu
 DOMAIN-SUFFIX,xvhttu3c9.com
 DOMAIN-SUFFIX,xvndpbjwhhvnfu.com
+DOMAIN-SUFFIX,xvu7964gzo.com
 DOMAIN-SUFFIX,xwafoccqlr.icu
 DOMAIN-SUFFIX,xwafyzovqu.icu
 DOMAIN-SUFFIX,xwddvfoasvtxjo.com

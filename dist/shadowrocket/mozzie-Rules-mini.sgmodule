@@ -1,7 +1,7 @@
 #!name=Njryadmin 个人分流规则集（精简版）
 #!desc=只保留 广告 / 国内直连 / GFW 兜底 三层，规则体积极小
 #!author=Njryadmin
-#!version=2026.12.23
+#!version=2026.12.24
 [Rule]
 RULE-SET,https://raw.githubusercontent.com/Njryadmin/personal-rules/main/dist/rules/ads-lite.list,REJECT
 RULE-SET,https://raw.githubusercontent.com/Njryadmin/personal-rules/main/dist/rules/cn.list,DIRECT

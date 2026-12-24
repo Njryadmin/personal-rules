@@ -1,9 +1,9 @@
 # 游戏平台（Steam/Epic/暴雪/任天堂）
 # ruleset: games
 # upstream: blackmatrix7/ios_rule_script, DustinWin/ruleset_geodata, Repcz/Tool
-# entries: 1011
+# entries: 1026
 # format: classical (DOMAIN-SUFFIX / DOMAIN / DOMAIN-KEYWORD / IP-CIDR / IP-CIDR6 / IP-ASN ...)
-# generated: 2026-12-23 09:11:15 UTC
+# generated: 2026-12-24 02:03:52 UTC
 # note: DustinWin / Repcz / blackmatrix7
 DOMAIN,cloudsync-prod.s3.amazonaws.com
 DOMAIN,eaasserts-a.akamaihd.net
@@ -72,10 +72,13 @@ DOMAIN-SUFFIX,battleye.com
 DOMAIN-SUFFIX,bejeweledstars.com
 DOMAIN-SUFFIX,bejewled-stars.com
 DOMAIN-SUFFIX,benefitsforeveryworld.com
+DOMAIN-SUFFIX,benghuai.com
 DOMAIN-SUFFIX,beth.games
 DOMAIN-SUFFIX,bethesda.net
 DOMAIN-SUFFIX,bethesdagamestudios.com
 DOMAIN-SUFFIX,bethsoft.com
+DOMAIN-SUFFIX,bh3.com
+DOMAIN-SUFFIX,bhsr.com
 DOMAIN-SUFFIX,bioware.com
 DOMAIN-SUFFIX,biowarestore.com
 DOMAIN-SUFFIX,bistudio.com
@@ -329,6 +332,7 @@ DOMAIN-SUFFIX,hoyoverse.com
 DOMAIN-SUFFIX,humancoexperience.com
 DOMAIN-SUFFIX,humblebundle.com
 DOMAIN-SUFFIX,hutpromos.com
+DOMAIN-SUFFIX,hygxbgd.com
 DOMAIN-SUFFIX,hyprsense.com
 DOMAIN-SUFFIX,industrialtoys.com
 DOMAIN-SUFFIX,infinityward.com
@@ -421,6 +425,15 @@ DOMAIN-SUFFIX,masteroforion.com
 DOMAIN-SUFFIX,maxis.com
 DOMAIN-SUFFIX,media-rockstargames-com.akamaized.net
 DOMAIN-SUFFIX,menu-static.gog-statics.com
+DOMAIN-SUFFIX,mhystatic.com
+DOMAIN-SUFFIX,mhyurl.cn
+DOMAIN-SUFFIX,mihayo.com
+DOMAIN-SUFFIX,mihayou.com
+DOMAIN-SUFFIX,mihoyo.com
+DOMAIN-SUFFIX,mihoyocg.com
+DOMAIN-SUFFIX,mihoyocloud.com
+DOMAIN-SUFFIX,mihoyogift.com
+DOMAIN-SUFFIX,mihoyomall.com
 DOMAIN-SUFFIX,miitomo.com
 DOMAIN-SUFFIX,miitomo.com.cn
 DOMAIN-SUFFIX,miiverse.com
@@ -435,6 +448,7 @@ DOMAIN-SUFFIX,mirrorsedge.jp
 DOMAIN-SUFFIX,mirrorsedge.net
 DOMAIN-SUFFIX,mirrorsedge2.com
 DOMAIN-SUFFIX,mirrorsedge2d.com
+DOMAIN-SUFFIX,miyoushe.com
 DOMAIN-SUFFIX,mo.co
 DOMAIN-SUFFIX,mobimon.com.tw
 DOMAIN-SUFFIX,modernwarships.com
@@ -972,6 +986,7 @@ DOMAIN-SUFFIX,yostar.cn
 DOMAIN-SUFFIX,yostar.co.jp
 DOMAIN-SUFFIX,yostar.net
 DOMAIN-SUFFIX,yostarplat.com
+DOMAIN-SUFFIX,yuanshen.com
 DOMAIN-SUFFIX,yugioh-card.com
 DOMAIN-SUFFIX,zenlesszonezero.com
 DOMAIN-SUFFIX,zyngapoker.com

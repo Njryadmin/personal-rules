@@ -1,9 +1,9 @@
 # 国内域名（直连）
 # ruleset: cn
 # upstream: ACL4SSR/ACL4SSR, Aethersailor/Custom_OpenClash_Rules, DustinWin/ruleset_geodata, Loyalsoldier/clash-rules, Repcz/Tool
-# entries: 115494
+# entries: 115501
 # format: classical (DOMAIN-SUFFIX / DOMAIN / DOMAIN-KEYWORD / IP-CIDR / IP-CIDR6 / IP-ASN ...)
-# generated: 2026-12-23 09:11:15 UTC
+# generated: 2026-12-24 02:03:52 UTC
 # note: DustinWin / Repcz / Loyalsoldier / ACL4SSR / Aethersailor
 DOMAIN,0gr4uqmtt8y41hcjsgrzdrc31.ourdvsss.com
 DOMAIN,0gr4uqmtt8y41hcjsgrzdrc3s.ourdvsss.com
@@ -10722,6 +10722,7 @@ DOMAIN-SUFFIX,aimeilid.com
 DOMAIN-SUFFIX,aimeizhi.net
 DOMAIN-SUFFIX,aimengang.com
 DOMAIN-SUFFIX,aimergroup.com
+DOMAIN-SUFFIX,aimes-soft.com
 DOMAIN-SUFFIX,aimeter.com
 DOMAIN-SUFFIX,aimgroupcn.com
 DOMAIN-SUFFIX,aimicron.com
@@ -13663,6 +13664,7 @@ DOMAIN-SUFFIX,b-chem.com
 DOMAIN-SUFFIX,b-cro.com
 DOMAIN-SUFFIX,b-eurochina.com
 DOMAIN-SUFFIX,b-fairy.com
+DOMAIN-SUFFIX,b-gold-cdn.xitu.io
 DOMAIN-SUFFIX,b-k-automation.com
 DOMAIN-SUFFIX,b-raymedia.com
 DOMAIN-SUFFIX,b.biz
@@ -20880,6 +20882,7 @@ DOMAIN-SUFFIX,chelifang.com
 DOMAIN-SUFFIX,chelink.com
 DOMAIN-SUFFIX,chellex.com
 DOMAIN-SUFFIX,chelun.com
+DOMAIN-SUFFIX,chem-99.com
 DOMAIN-SUFFIX,chem-stone.com
 DOMAIN-SUFFIX,chem17.com
 DOMAIN-SUFFIX,chem234.com
@@ -45120,6 +45123,7 @@ DOMAIN-SUFFIX,hdd-group.com
 DOMAIN-SUFFIX,hddata.net
 DOMAIN-SUFFIX,hddgood.com
 DOMAIN-SUFFIX,hddlion.com
+DOMAIN-SUFFIX,hddtool.com
 DOMAIN-SUFFIX,hddznet.com
 DOMAIN-SUFFIX,hdedu.com
 DOMAIN-SUFFIX,hdeexpo.com
@@ -65457,6 +65461,7 @@ DOMAIN-SUFFIX,maoyigu.com
 DOMAIN-SUFFIX,maoyingaipu.com
 DOMAIN-SUFFIX,maoyouxi.com
 DOMAIN-SUFFIX,maoyt.com
+DOMAIN-SUFFIX,maoyumeng.club
 DOMAIN-SUFFIX,maoyun.com
 DOMAIN-SUFFIX,maoyun.tv
 DOMAIN-SUFFIX,maoyuncloud.cn
@@ -67294,6 +67299,7 @@ DOMAIN-SUFFIX,miren.cn
 DOMAIN-SUFFIX,miri.site
 DOMAIN-SUFFIX,mirmzhy.com
 DOMAIN-SUFFIX,mirreal.net
+DOMAIN-SUFFIX,mirror-gold-cdn.xitu.io
 DOMAIN-SUFFIX,mirrorcast.cn
 DOMAIN-SUFFIX,mirrorcast.com.cn
 DOMAIN-SUFFIX,mirrorcast.tv
@@ -67584,6 +67590,7 @@ DOMAIN-SUFFIX,mmim8.com
 DOMAIN-SUFFIX,mmjynet.com
 DOMAIN-SUFFIX,mmjzxh.com
 DOMAIN-SUFFIX,mmlessin.com
+DOMAIN-SUFFIX,mmlinux.com
 DOMAIN-SUFFIX,mmllllasjd.com
 DOMAIN-SUFFIX,mmmglobalgroup.com
 DOMAIN-SUFFIX,mmmmmmm.com
