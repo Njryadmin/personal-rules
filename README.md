@@ -2,7 +2,7 @@
 
 面向**中国大陆用户**的个人规则集：把 GitHub 上 6 个主流上游规则仓库（162 个文件）**归一化、跨源冲突消解**后，产出可直接订阅的 Mihomo 配置、Shadowrocket 模块，以及面向 OpenWrt **PassWall / PassWall2** 的分流规则（Geo 数据源为 MetaCubeX）。
 
-- 📊 **21 个规则集 · 464,171 条规则 · 162 个上游源 0 失败**；另有 **PassWall 分流规则 19 条（规则组 `PWS`）**
+- 📊 **21 个规则集 · 464,180 条规则 · 162 个上游源 0 失败**；另有 **PassWall 分流规则 19 条（规则组 `PWS`）**
 - ✅ **mihomo v1.19.35** `mihomo -t` 校验通过；PassWall 规则用 **Xray 26.12.22** 对 MetaCubeX geo 数据校验通过，并在 **iStoreOS 24.10.8（luci-app-passwall 26.12.13 / sing-box 1.14.9）** 实机跑通
 - 📄 上游调研与选型依据：[docs/research.md](docs/research.md)
 
@@ -69,7 +69,7 @@ git add -A && git commit -m "init" && git push
 | `ai` | 310 | 10 KB | AI | 🤖 ChatGPT / Claude / Gemini / Grok |
 | `apple` | 178 | 6 KB | Apple | 🍎 Apple TV+ / 部分需代理接口 |
 | `google` | 89 | 3 KB | Google | 🔍 Google 全站服务 |
-| `private` | 167 | 6 KB | DIRECT | 🏠 局域网与私有网络 |
+| `private` | 176 | 6 KB | DIRECT | 🏠 局域网与私有网络 |
 | `trackers` | 118 | 4 KB | DNS | 📡 跟踪器（走 realip） |
 | `telegram` | 59 | 2 KB | Telegram | ✈️ Telegram 域名 + 机房 IP 段 |
 | `adult` | 24 | 1 KB | REJECT | 🔞 成人内容 |

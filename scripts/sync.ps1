@@ -216,6 +216,8 @@ Write-Host '[3/5] IP 归一化与跨源冲突消解 ...' -ForegroundColor Cyan
 # 同一网段在 classical 里可能出现 "IP-CIDR,x" 与 "IP-CIDR,x,no-resolve" 两种写法，
 # 语义不同（前者会触发域名解析比对，后者只匹配字面 IP）。
 # 同一规则集内只保留一种：需要"域名解析后比对"的规则集保留前者，其余保留后者。
+# 同一网段还可能同时存在多个不带 no-resolve 的变体（上游把 IPv6 写成 IP-CIDR,fc00::/7），
+# 所以按网段聚合后再整组移除，不能每个网段只记一条。
 $resolveIpTargets = @{}
 foreach ($p in $polCfg.providers) {
     if ($p.resolveIps -eq $true) { $resolveIpTargets[$p.name] = $true }
@@ -226,18 +228,26 @@ foreach ($name in @($targets.Keys)) {
     $plain = @{}
     $noRes = @{}
     foreach ($c in $set) {
-        if ($c -match '^(IP-CIDR|IP-CIDR6),([^,]+)$') { $plain[$Matches[2]] = $c }
-        elseif ($c -match '^(IP-CIDR|IP-CIDR6),([^,]+),no-resolve$') { $noRes[$Matches[2]] = $c }
+        if ($c -match '^(IP-CIDR|IP-CIDR6),([^,]+)$') {
+            $k = $Matches[2]
+            if (-not $plain.ContainsKey($k)) { $plain[$k] = New-Object 'System.Collections.Generic.List[string]' }
+            [void]$plain[$k].Add($c)
+        }
+        elseif ($c -match '^(IP-CIDR|IP-CIDR6),([^,]+),no-resolve$') {
+            $k = $Matches[2]
+            if (-not $noRes.ContainsKey($k)) { $noRes[$k] = New-Object 'System.Collections.Generic.List[string]' }
+            [void]$noRes[$k].Add($c)
+        }
     }
     if ($plain.Count -eq 0 -and $noRes.Count -eq 0) { continue }
     $preferResolve = $resolveIpTargets.ContainsKey($name)
-    foreach ($k in $plain.Keys) {
-        if ($noRes.ContainsKey($k)) {
-            if ($preferResolve) { [void]$set.Remove($noRes[$k]) } else { [void]$set.Remove($plain[$k]); $ipNormalized++ }
+    foreach ($k in @($plain.Keys)) {
+        if (-not $noRes.ContainsKey($k)) { continue }
+        if ($preferResolve) {
+            foreach ($v in @($noRes[$k])) { [void]$set.Remove($v) }
+        } else {
+            foreach ($v in @($plain[$k])) { [void]$set.Remove($v); $ipNormalized++ }
         }
-    }
-    foreach ($k in $noRes.Keys) {
-        if ($plain.ContainsKey($k) -and -not $preferResolve) { [void]$set.Remove($noRes[$k]) }
     }
 }
 Write-Host ("      合并重复 IP 写法 {0} 处" -f $ipNormalized)

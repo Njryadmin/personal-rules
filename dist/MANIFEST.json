@@ -1469,7 +1469,7 @@
   "rulesets": [
     {
       "name": "private",
-      "entries": 167,
+      "entries": 176,
       "desc": "局域网与私有网络"
     },
     {
@@ -1576,6 +1576,6 @@
   "totals": {
     "sources": 162,
     "failed": 0,
-    "entries": 464171.0
+    "entries": 464180.0
   }
 }

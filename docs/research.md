@@ -16,7 +16,7 @@ GitHub 上做 Clash/Mihomo/Shadowrocket 分流规则的仓库，**没有一个�
 3. 按**明确的优先级**做跨源冲突消解（这一步是上游都没有的）；
 4. 产出 21 个规则集 + Mihomo 配置 + Shadowrocket 模块。
 
-当前合并产物：**21 个规则集 / 464,171 条规则 / 162 个上游源 0 失败**。
+当前合并产物：**21 个规则集 / 464,180 条规则 / 162 个上游源 0 失败**。
 
 ---
 
@@ -64,7 +64,7 @@ GitHub 上做 Clash/Mihomo/Shadowrocket 分流规则的仓库，**没有一个�
 - `IP-CIDR,x,no-resolve` → 只匹配**字面 IP** 目标
 
 上游两个源同时给出同一网段的两种写法，合并后产生 **6,800 处语义打架的重复**。
-处理规则：**cnip 保留可解析写法**（需要"域名 → 国内 IP → 直连"生效），**其余规则集保留 no-resolve**（避免每次请求都触发一次 DNS 解析）。归一后 cnip 从 27,834 条降到 21,035 条。
+处理规则：**cnip 保留可解析写法**（需要"域名 → 国内 IP → 直连"生效），**其余规则集保留 no-resolve**（避免每次请求都触发一次 DNS 解析）。归一后 cnip 从 27,834 条降到 21,035 条。实现上必须**按网段聚合后再整组移除**不带 `no-resolve` 的变体：同一网段可能同时出现 `IP-CIDR6,x` 与 `IP-CIDR,x`（上游把 IPv6 写成 `IP-CIDR`），早期脚本每个网段只记一条，紧接着又把带 `no-resolve` 的那条删掉，导致 `private` 的 RFC1918 私网段（9 条 IPv4 + 3 条 IPv6 的 `no-resolve` 写法）整段丢失；2026-12-24 已修复并补齐。
 
 ### 3. 广告规则体积会爆炸
 
@@ -143,7 +143,7 @@ v1.19.35 直接报 `proxy group[0]: Korea: `use` or `proxies` missing`。策略�
 | `ai` | 310 | 10 KB | AI | AI 服务 |
 | `apple` | 178 | 6 KB | Apple | 苹果需代理部分 |
 | `google` | 89 | 3 KB | Google | Google 全站服务 |
-| `private` | 167 | 6 KB | DIRECT | 局域网/私有网络 |
+| `private` | 176 | 6 KB | DIRECT | 局域网/私有网络 |
 | `fakeip-filter` | 545 | 17 KB | DNS | fake-ip 排除 |
 | `trackers` | 118 | 4 KB | DNS | 跟踪器 |
 | `telegram` | 59 | 2 KB | Telegram | Telegram（域名+机房 IP） |
