@@ -16,7 +16,7 @@ GitHub 上做 Clash/Mihomo/Shadowrocket 分流规则的仓库，**没有一个�
 3. 按**明确的优先级**做跨源冲突消解（这一步是上游都没有的）；
 4. 产出 21 个规则集 + Mihomo 配置 + Shadowrocket 模块。
 
-当前合并产物：**21 个规则集 / 463,850 条规则 / 162 个上游源 0 失败**。
+当前合并产物：**21 个规则集 / 464,171 条规则 / 162 个上游源 0 失败**。
 
 ---
 
@@ -64,16 +64,16 @@ GitHub 上做 Clash/Mihomo/Shadowrocket 分流规则的仓库，**没有一个�
 - `IP-CIDR,x,no-resolve` → 只匹配**字面 IP** 目标
 
 上游两个源同时给出同一网段的两种写法，合并后产生 **6,800 处语义打架的重复**。
-处理规则：**cnip 保留可解析写法**（需要"域名 → 国内 IP → 直连"生效），**其余规则集保留 no-resolve**（避免每次请求都触发一次 DNS 解析）。归一后 cnip 从 27,834 条降到 21,034 条。
+处理规则：**cnip 保留可解析写法**（需要"域名 → 国内 IP → 直连"生效），**其余规则集保留 no-resolve**（避免每次请求都触发一次 DNS 解析）。归一后 cnip 从 27,834 条降到 21,035 条。
 
 ### 3. 广告规则体积会爆炸
 
-合并后广告集达到 **256,827 条 / 8.7 MB**。贡献最大的两个源：
+合并后广告集达到 **257,241 条 / 8.7 MB**。贡献最大的两个源：
 
 - `Loyalsoldier/reject.txt` → 217,932 条
 - `SukkaW` 广告集（经 Repcz）→ 152,493 条
 
-对 iOS 端（Shadowrocket）这是很大的下载与内存负担。因此拆出 **`ads-lite`（15,126 条 / ~500 KB）**：只保留 Repcz 小而精的广告源 + ACL4SSR 的 BanAD / BanProgramAD。Mihomo 默认用全量，Shadowrocket 默认用 lite。
+对 iOS 端（Shadowrocket）这是很大的下载与内存负担。因此拆出 **`ads-lite`（15,132 条 / ~448 KB）**：只保留 Repcz 小而精的广告源 + ACL4SSR 的 BanAD / BanProgramAD。Mihomo 默认用全量，Shadowrocket 默认用 lite。
 
 ### 4. mihomo 的 fake-ip-filter 里 rule-set: 不能带策略后缀
 
@@ -127,25 +127,26 @@ v1.19.35 直接报 `proxy group[0]: Korea: `use` or `proxies` missing`。策略�
 
 | 规则集 | 条目 | 体积 | 策略 | 说明 |
 |---|---:|---:|---|---|
-| `ads` | 256,827 | 8.7 MB | REJECT | 广告全量（多源合并） |
-| `ads-lite` | 15,126 | 0.5 MB | REJECT | 广告精简版（移动端默认） |
-| `cn` | 115,494 | 3.0 MB | DIRECT | 国内域名 |
-| `cn-lite` | 6,687 | 0.2 MB | DIRECT | 国内域名精简版（可选替换 cn） |
-| `cnip` | 21,034 | 0.5 MB | DIRECT | 国内 IP 段 |
-| `proxy-extra` | 32,061 | 0.9 MB | Proxy | 境外全量域名（可选，默认不启用） |
-| `proxy` | 8,090 | 0.2 MB | Proxy | GFW 封锁清单 |
-| `media` | 2,244 | 70 KB | Streaming | 流媒体 |
-| `networktest` | 1,928 | 52 KB | DIRECT | 测速/连通性检测 |
-| `games` | 1,011 | 31 KB | Game | 游戏平台 |
-| `social` | 703 | 22 KB | Social | 社交平台 |
-| `microsoft` | 661 | 20 KB | Microsoft | 微软服务 |
-| `payment` | 494 | 14 KB | Payment | 支付/加密 |
-| `ai` | 309 | 10 KB | AI | AI 服务 |
+| `ads` | 257,241 | 8.7 MB | REJECT | 广告全量（多源合并） |
+| `ads-lite` | 15,132 | 448 KB | REJECT | 广告精简版（移动端默认） |
+| `cn` | 115,501 | 3.1 MB | DIRECT | 国内域名 |
+| `cn-lite` | 6,687 | 189 KB | DIRECT | 国内域名精简版（可选替换 cn） |
+| `cnip` | 21,035 | 497 KB | DIRECT | 国内 IP 段 |
+| `proxy-extra` | 31,939 | 922 KB | Proxy | 境外全量域名（可选，默认不启用） |
+| `proxy` | 8,090 | 225 KB | Proxy | GFW 封锁清单 |
+| `media` | 2,244 | 71 KB | Streaming | 流媒体 |
+| `networktest` | 1,928 | 54 KB | DIRECT | 测速/连通性检测 |
+| `games` | 1,026 | 32 KB | Game | 游戏平台 |
+| `social` | 703 | 21 KB | Social | 社交平台 |
+| `microsoft` | 661 | 21 KB | Microsoft | 微软服务 |
+| `payment` | 494 | 15 KB | Payment | 支付/加密 |
+| `ai` | 310 | 10 KB | AI | AI 服务 |
 | `apple` | 178 | 6 KB | Apple | 苹果需代理部分 |
+| `google` | 89 | 3 KB | Google | Google 全站服务 |
 | `private` | 167 | 6 KB | DIRECT | 局域网/私有网络 |
 | `fakeip-filter` | 545 | 17 KB | DNS | fake-ip 排除 |
-| `trackers` | 119 | 4 KB | DNS | 跟踪器 |
-| `telegram` | 59 | 3 KB | Telegram | Telegram（域名+机房 IP） |
+| `trackers` | 118 | 4 KB | DNS | 跟踪器 |
+| `telegram` | 59 | 2 KB | Telegram | Telegram（域名+机房 IP） |
 | `adult` | 24 | 1 KB | REJECT | 成人内容 |
 
 ---
@@ -155,8 +156,9 @@ v1.19.35 直接报 `proxy group[0]: Korea: `use` or `proxies` missing`。策略�
 产物不是"看起来对"，而是**用 mihomo 内核实测过**：
 
 - `mihomo -t -f config.yaml` → `test is successful`（EXIT=0）
-- 校验覆盖：YAML 语法、21 个 rule-provider 文件的 classical 规则语法、规则顺序、策略组引用、`fake-ip-filter` 的 `rule-set:` 引用、`GEOIP,CN` 加载（8,630 条记录）
+- 校验覆盖：YAML 语法、`profile.yaml` 里 36 个 rule-provider（18 个启用规则集 × raw/cdn 双源）对应的 classical 规则文件语法、规则顺序、策略组引用、`fake-ip-filter` 的 `rule-set:` 引用、`GEOIP,CN` 加载（8,630 条记录）
 - 校验脚本已内置到 `.github/workflows/validate.yml`，每次 PR 自动跑
+- 离线一致性校验：`python scripts/validate_mihomo.py`（纯标准库、只读）核对已提交的 `dist/mihomo/profile.yaml` 与 `dist/shadowrocket/*.sgmodule` 是否与 `config/policy.json` + `config/repo.json` 的渲染一致，防止改了配置忘重新生成产物；validate.yml 在 `sync.ps1 -Refresh` 之前跑它，sync.yml 在渲染之后、提交之前跑它
 
 内容抽查：`ai.list` 命中 `chatgpt.com` / `anthropic.com` / `claude.ai` / `grok.com` / `gemini.google.com`；`cn.list` 命中 `baidu.com` / `taobao.com` / `qq.com` / `aliyun.com`；`proxy.list` 命中 `google.com` / `twitter.com` / `github.com`。
 

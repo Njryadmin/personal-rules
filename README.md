@@ -2,7 +2,7 @@
 
 面向**中国大陆用户**的个人规则集：把 GitHub 上 6 个主流上游规则仓库（162 个文件）**归一化、跨源冲突消解**后，产出可直接订阅的 Mihomo 配置、Shadowrocket 模块，以及面向 OpenWrt **PassWall / PassWall2** 的分流规则（Geo 数据源为 MetaCubeX）。
 
-- 📊 **21 个规则集 · 463,850 条规则 · 162 个上游源 0 失败**；另有 **PassWall 分流规则 19 条（规则组 `PWS`）**
+- 📊 **21 个规则集 · 464,171 条规则 · 162 个上游源 0 失败**；另有 **PassWall 分流规则 19 条（规则组 `PWS`）**
 - ✅ **mihomo v1.19.35** `mihomo -t` 校验通过；PassWall 规则用 **Xray 26.12.22** 对 MetaCubeX geo 数据校验通过，并在 **iStoreOS 24.10.8（luci-app-passwall 26.12.13 / sing-box 1.14.9）** 实机跑通
 - 📄 上游调研与选型依据：[docs/research.md](docs/research.md)
 
@@ -39,31 +39,39 @@ git add -A && git commit -m "init" && git push
 - **Mihomo**：把 `dist/mihomo/profile.yaml` 作为配置模板，填入自己的机场订阅地址。
 - **Shadowrocket**：模块地址填 `https://raw.githubusercontent.com/Njryadmin/personal-rules/main/dist/shadowrocket/mozzie-Rules.sgmodule`
 
+### 4️⃣ Shadowrocket 模块说明
+
+- **需要自建同名策略组**：模块只定义规则、不定义策略组。请先在 Shadowrocket 里创建同名组：**AI / Telegram / Streaming / Social / Game / Payment / Google / Microsoft / Apple / Proxy / Proxies**（`Proxy` 用于 GFW 清单，`Proxies` 用于 `FINAL` 兜底，两者不要混用）；模块头部的 `#!notice` 也会列出这份清单。
+- **`Final → Proxies` 改名**：Mihomo 的兜底组已从 `Final` 改名为 `Proxies`，Shadowrocket 模块的收尾规则相应变为 `FINAL,Proxies`。如果你之前在 Shadowrocket 里建的是 `Final` 组，请改名或新建为 `Proxies`。
+- **与 Mihomo 同源但不完全等价**：广告默认用 `ads-lite`（不是全量 `ads`）；规则地址只有 `raw.githubusercontent.com` 一个来源（无 `-cdn` 兜底）；不包含 QUIC（UDP/443）拦截规则；`GEOIP,CN` 使用 Shadowrocket 自己的 GeoIP 数据库（可在设置里填第三方 mmdb）。
+- **精简版 `mozzie-Rules-mini.sgmodule`**：只含 `ads-lite` / `cn` / `proxy` / `cnip` + `GEOIP,CN` + `FINAL`，同样需要自建 `Proxy` 与 `Proxies` 两个策略组。
+
 ---
 
 ## 📦 2. 规则集总览
 
 | 规则集 | 条目 | 体积 | 走哪 | 说明 |
 |---|---:|---:|---|---|
-| `ads` | 256,827 | 8.7 MB | REJECT | 🚫 广告全量（Mihomo 默认） |
-| `ads-lite` | 15,126 | 0.5 MB | REJECT | 🚫 广告精简版（Shadowrocket 默认） |
-| `cn` | 115,494 | 3.0 MB | DIRECT | 🇨🇳 国内域名 |
-| `cn-lite` | 6,687 | 0.2 MB | DIRECT | 🇨🇳 国内域名精简版（低配设备替换 cn） |
-| `cnip` | 21,034 | 0.5 MB | DIRECT | 🇨🇳 国内 IP 段 |
-| `proxy` | 8,090 | 0.2 MB | Proxy | 🌐 GFW 封锁清单 |
-| `proxy-extra` | 32,061 | 0.9 MB | Proxy | 🌐 境外全量域名（默认不启用） |
-| `media` | 2,244 | 70 KB | Streaming | 🎬 Netflix / Disney+ / HBO / YouTube / Spotify |
-| `networktest` | 1,928 | 52 KB | DIRECT | ⚡ 测速与连通性检测 |
-| `games` | 1,011 | 31 KB | Game | 🎮 Steam / Epic / 暴雪 / 任天堂 |
-| `social` | 703 | 22 KB | Social | 💬 X / FB / IG / Reddit / TikTok |
-| `microsoft` | 661 | 20 KB | Microsoft | 🪟 微软服务 |
-| `payment` | 494 | 14 KB | Payment | 💳 PayPal / Binance |
+| `ads` | 257,241 | 8.7 MB | REJECT | 🚫 广告全量（Mihomo 默认） |
+| `ads-lite` | 15,132 | 448 KB | REJECT | 🚫 广告精简版（Shadowrocket 默认） |
+| `cn` | 115,501 | 3.1 MB | DIRECT | 🇨🇳 国内域名 |
+| `cn-lite` | 6,687 | 189 KB | DIRECT | 🇨🇳 国内域名精简版（低配设备替换 cn） |
+| `cnip` | 21,035 | 497 KB | DIRECT | 🇨🇳 国内 IP 段 |
+| `proxy` | 8,090 | 225 KB | Proxy | 🌐 GFW 封锁清单 |
+| `proxy-extra` | 31,939 | 922 KB | Proxy | 🌐 境外全量域名（默认不启用） |
+| `media` | 2,244 | 71 KB | Streaming | 🎬 Netflix / Disney+ / HBO / YouTube / Spotify |
+| `networktest` | 1,928 | 54 KB | DIRECT | ⚡ 测速与连通性检测 |
+| `games` | 1,026 | 32 KB | Game | 🎮 Steam / Epic / 暴雪 / 任天堂 |
+| `social` | 703 | 21 KB | Social | 💬 X / FB / IG / Reddit / TikTok |
+| `microsoft` | 661 | 21 KB | Microsoft | 🪟 微软服务 |
+| `payment` | 494 | 15 KB | Payment | 💳 PayPal / Binance |
 | `fakeip-filter` | 545 | 17 KB | DNS | 🏷️ fake-ip 排除 |
-| `ai` | 309 | 10 KB | AI | 🤖 ChatGPT / Claude / Gemini / Grok |
+| `ai` | 310 | 10 KB | AI | 🤖 ChatGPT / Claude / Gemini / Grok |
 | `apple` | 178 | 6 KB | Apple | 🍎 Apple TV+ / 部分需代理接口 |
+| `google` | 89 | 3 KB | Google | 🔍 Google 全站服务 |
 | `private` | 167 | 6 KB | DIRECT | 🏠 局域网与私有网络 |
-| `trackers` | 119 | 4 KB | DNS | 📡 跟踪器（走 realip） |
-| `telegram` | 59 | 3 KB | Telegram | ✈️ Telegram 域名 + 机房 IP 段 |
+| `trackers` | 118 | 4 KB | DNS | 📡 跟踪器（走 realip） |
+| `telegram` | 59 | 2 KB | Telegram | ✈️ Telegram 域名 + 机房 IP 段 |
 | `adult` | 24 | 1 KB | REJECT | 🔞 成人内容 |
 
 ---
@@ -84,6 +92,14 @@ private(局域网) → ads(广告) → adult → networktest(测速)
 - **AI 组排在国内直连之前**：AI 服务的 CDN 域名有一部分落在国内段，先命中国内直连就会掉线。
 - **cnip 排在 proxy 之后**：反过来会把「被墙但恰好解析到国内 IP」的域名劫持成直连。
 - **屏蔽 QUIC（UDP/443）**：国内 UDP 443 常被 RST，强制回落 TCP 后 YouTube / Google 更稳。不想要就删掉那条 `AND,((NETWORK,udp),(DST-PORT,443)),REJECT`。
+
+**策略组（`config/policy.json` → `groups`）**：
+
+- `Proxies`（select，兜底聚合出口，首项 `HongKong`，可选地区组 / `Auto` / `DIRECT`）、`Auto`（url-test，全部节点）。
+- `Proxy`（select，GFW 兜底出口）、`AI` / `Telegram` / `Streaming` / `Social` / `Payment` / `Google` / `Microsoft` / `Apple`（select）。
+- `Game`（select，**默认首项 `DIRECT`**，全部游戏默认直连，可在客户端切到代理）。
+- 地区组 `HongKong` / `Taiwan` / `Japan` / `Singapore` / `United States` / `Korea`（url-test，按节点名正则过滤，正则里带国旗 emoji / 中英文地区名）。
+- Shadowrocket 侧不生成策略组定义，需要按上面「Shadowrocket 模块说明」自建同名组。
 
 ---
 
@@ -114,6 +130,7 @@ sh /tmp/pws-install.sh                        # 出口节点不用传；默认 -
 - **广告拦截弱一些**：MetaCubeX 的 `category-ads-all` + `category-ads-and-telemetry` 约 1 千条，远小于 `ads-lite` 的 1.5 万条；要更强拦截就用 PassWall 自带广告拦截。
 - **`geosite:google` / `geosite:apple` 含国内可直连域名**（`google.cn`、`apple.com.cn` 等）：二者排在 `cn` 之前，与 Mihomo 版一致。
 - **`proxy-extra`（`PWS_ProxyExtra`，`geosite:geolocation-!cn`）默认不启用**：节点模板不给它设目标，需要时在分流节点里给它选节点即可生效。
+- **游戏落点与 Mihomo 默认不同**：Mihomo 的 `games → Game` 组默认首项是 `DIRECT`（全部游戏直连，可手动切代理）；PassWall 侧 `PWS_GamesCN → _direct`（国内直连）、`PWS_Games → _default`（跟随分流节点 Default 行，默认走代理）。两套的默认行为不同，按需在客户端切换。
 
 ---
 
@@ -124,8 +141,8 @@ sh /tmp/pws-install.sh                        # 出口节点不用传；默认 -
 - fake-ip 排除清单引用 `fakeip-filter` 与 `trackers`，覆盖 NTP / STUN / 本地 / 连通性探测域名，避免拿到假 IP 后连不通。
 
 **🌐 CDN 兜底**
-- 每个 rule-provider 同时挂 `raw.githubusercontent.com` 与 `cdn.jsdelivr.net` 两个地址（后者规则名带 `-cdn` 后缀），任一可达即可命中。
-- 若 jsDelivr 更快，把 `config/repo.json` 的 `"primaryCdn": "raw"` 改成 `"jsdelivr"`，或改成 `ghfast.top` 前缀。
+- Mihomo 的每个 rule-provider 固定同时挂 `raw.githubusercontent.com` 与 `cdn.jsdelivr.net` 两个地址（后者规则名带 `-cdn` 后缀，规则里也各有一条 `RULE-SET,<name>-cdn,...`），任一可达即可命中；该行为由 `config/repo.json` 的 `cdnFallback` 控制。
+- `primaryCdn` 目前只写入 `dist/MANIFEST.json` 作记录，**不影响**生成的下载地址（`ghfast.top` 前缀在脚本里没有入口）；Shadowrocket 模块只用 `raw.githubusercontent.com`。
 
 **📡 IPv6**
 - 默认关闭（`ipv6: false`）。很多机场不支持 IPv6，开着会有一半连接走不出去；家宽有原生 IPv6 且节点支持时再开。
@@ -148,6 +165,7 @@ sh /tmp/pws-install.sh                        # 出口节点不用传；默认 -
 │   ├── sync.ps1           # 同步 + 归一化 + 冲突消解 + 渲染（PowerShell 7+）
 │   ├── summary.py         # 生成 Actions 摘要
 │   ├── make_test_config.py# 生成离线校验用的测试配置
+│   ├── validate_mihomo.py # 离线校验已提交的 Mihomo / Shadowrocket 产物与 config 一致
 │   ├── make_passwall.py   # 生成 dist/passwall/*（纯标准库，不联网）
 │   ├── install-passwall.sh# 路由器上执行的安装脚本模板（由 make_passwall.py 渲染）
 │   └── validate_passwall.py # 解析 MetaCubeX geosite/geoip dat，校验标签与产物同步
@@ -183,7 +201,7 @@ sh /tmp/pws-install.sh                        # 出口节点不用传；默认 -
 
 `parse` 可选：`auto`（自动嗅探）、`domain`（裸域名）、`yaml`（带 payload 的 YAML）、`classical`（已是 TYPE,value）、`ipcidr`（纯 IP）。
 
-**⚖️ 改分流优先级**：`config/policy.json` → `merge`：
+**⚖️ 改分流优先级**：`config/policy.json` → `merge`（目前只有 `cnWinOverProxy` 真正生效）：
 
 ```json
 {
@@ -193,8 +211,9 @@ sh /tmp/pws-install.sh                        # 出口节点不用传；默认 -
 }
 ```
 
-- `cnWinOverProxy: false` → GFW 清单优先于国内清单（想让某些国内域名强制走代理时用）
-- `dedicatedWinOverCn: false` → 专用分组也让位于国内直连
+- `cnWinOverProxy`（**生效**）：`true` 时 `proxy`（GFW 清单）与 `cn`（国内清单）重叠的域名按国内直连处理；设为 `false` 则 GFW 清单优先。
+- 广告始终优先于其他规则集（`sync.ps1` 里硬编码，不受 `merge` 影响）。
+- `adsWinOverEverything`、`dedicatedWinOverCn` 两个键目前**未实现 / 不生效**，保留仅为兼容旧配置，改了不会有任何变化。
 
 **🔀 改规则顺序 / 加规则**：`config/policy.json` → `rules` 数组，顺序即优先级。
 
@@ -210,14 +229,16 @@ python scripts/validate_passwall.py --coverage --offline   # 顺带看每个规�
 
 **💻 本地跑一次**：`pwsh -File scripts/sync.ps1`（用缓存，秒级）；加 `-Refresh` 强制重拉上游。
 
+**✅ 校验已提交产物**：`python scripts/validate_mihomo.py`（离线、只读，核对 `dist/mihomo/profile.yaml` 与 `dist/shadowrocket/*.sgmodule` 是否与 `config/policy.json` + `config/repo.json` 的渲染一致）。
+
 ---
 
 ## ⚙️ 8. 自动化
 
 | 工作流 | 触发 | 作用 |
 |---|---|---|
-| `sync.yml` | 每天 03:17 UTC+8 / 手动 | 拉取 162 个上游 → 归一化 → 消解 → 生成 dist → 重新生成 `dist/passwall` → 自动提交 |
-| `validate.yml` | 每次 PR / 手动 | 下载 mihomo 内核跑 `mihomo -t`；另有 job 用 MetaCubeX 最新 dat 校验 PassWall 规则引用的 `geosite:` / `geoip:` 标签全部存在、产物与配置同步 |
+| `sync.yml` | 每天 03:17 UTC+8 / 手动 | 拉取 162 个上游 → 归一化 → 消解 → 生成 dist → 校验 Mihomo/Shadowrocket 产物与 config 一致 → 仅当 PassWall 配置/脚本有变化或手动触发时才重新生成 `dist/passwall` → 自动提交 |
+| `validate.yml` | 每次 PR / 手动 | 先离线校验已提交的 Mihomo/Shadowrocket 产物与 config 一致，再下载 mihomo 内核跑 `mihomo -t`；另有 job 用 MetaCubeX 最新 dat 校验 PassWall 规则引用的 `geosite:` / `geoip:` 标签全部存在、产物与配置同步 |
 
 同步失败不会覆盖上一份可用产物：脚本按 URL 缓存到 `.cache/`，单个源拉取失败时回退到缓存，只要还有内容就继续。
 
