@@ -260,7 +260,6 @@ function New-DomainIndex {
 $adsIndex   = New-DomainIndex -Set $targets['ads']
 $cnIndex    = New-DomainIndex -Set $targets['cn']
 $merge      = $polCfg.merge
-$dedicated  = @('ai','telegram','media','social','games','payment','google','microsoft','apple')
 
 $removedByAds = 0
 $removedByCn  = 0

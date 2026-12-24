@@ -2,8 +2,9 @@ name: Sync upstream rules
 
 on:
   schedule:
-    # 每天 03:17 UTC+8（DustinWin 的 geodata 凌晨 3 点构建，错开避免抢构建）
-    - cron: "17 3 * * *"
+    # GitHub Actions 的 cron 按 UTC 解析：17 19 * * * = 次日 03:17 UTC+8
+    # （即每天 03:17 UTC+8，与 README 的说明一致；不要直接写 17 3，那会是 11:17 UTC+8）
+    - cron: "17 19 * * *"
   workflow_dispatch:
 
 permissions:
@@ -25,7 +26,61 @@ jobs:
         shell: pwsh
         run: ./scripts/sync.ps1 -Refresh
 
+      - name: Validate rendered Mihomo/Shadowrocket artifacts
+        shell: bash
+        run: python3 scripts/validate_mihomo.py
+
+      # PassWall 产物与配置同步（忽略生成时间戳）时跳过重生成，避免每天只改时间戳的纯 churn；
+      # 用内容比对而不是 HEAD~1 diff，不依赖 checkout 的 fetch-depth（默认浅克隆）。
+      # 有人改了 config/passwall.json、config/repo.json、make_passwall.py 或 install-passwall.sh
+      # 而没有重新生成 dist/passwall/* 时，这里必为 needed=true，下一次 sync 就会重生成。
+      - name: Check if PassWall artifacts need regeneration
+        id: passwall
+        shell: bash
+        run: |
+          set -e
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "workflow_dispatch：强制重新生成 PassWall 产物"
+            echo "needed=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          python3 - <<'PY'
+          import importlib.util
+          import os
+          from pathlib import Path
+
+          root = Path(".").resolve()
+
+
+          def load(name, rel):
+              spec = importlib.util.spec_from_file_location(name, root / rel)
+              mod = importlib.util.module_from_spec(spec)
+              spec.loader.exec_module(mod)
+              return mod
+
+
+          mp = load("make_passwall", "scripts/make_passwall.py")
+          vp = load("validate_passwall", "scripts/validate_passwall.py")
+          _, _, files = mp.build_all()
+          stale = []
+          for name, content in files.items():
+              path = root / "dist" / "passwall" / name
+              if not path.exists():
+                  stale.append(name + "（缺失）")
+                  continue
+              existing = path.read_text(encoding="utf-8")
+              if vp.normalize_generated(name, existing) != vp.normalize_generated(name, content):
+                  stale.append(name)
+          if stale:
+              print("PassWall 产物与配置不同步: " + ", ".join(stale))
+          else:
+              print("PassWall 产物与配置一致，跳过重生成")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
+              fh.write("needed=" + ("true" if stale else "false") + "\n")
+          PY
+
       - name: Regenerate PassWall rules
+        if: steps.passwall.outputs.needed == 'true'
         shell: bash
         run: python3 scripts/make_passwall.py
 

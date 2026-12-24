@@ -15,6 +15,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Validate committed Mihomo/Shadowrocket artifacts
+        shell: bash
+        run: python3 scripts/validate_mihomo.py
+
       - name: Sync upstream rule sets
         shell: pwsh
         run: ./scripts/sync.ps1 -Refresh
@@ -25,10 +29,13 @@ jobs:
           set -e
           VER=$(curl -fsSL https://api.github.com/repos/MetaCubeX/mihomo/releases/latest | grep -o '"tag_name": *"[^"]*"' | cut -d'"' -f4)
           echo "mihomo version: $VER"
-          curl -fsSL -o mihomo.zip "https://github.com/MetaCubeX/mihomo/releases/download/$VER/mihomo-linux-amd64-compatible-$VER.zip"
-          unzip -q mihomo.zip
-          chmod +x mihomo-linux-amd64-compatible
-          sudo mv mihomo-linux-amd64-compatible /usr/local/bin/mihomo
+          # linux-amd64-compatible 资产是 .gz（不是 .zip）
+          ASSET="mihomo-linux-amd64-compatible-$VER"
+          curl -fsSL -o mihomo.gz "https://github.com/MetaCubeX/mihomo/releases/download/$VER/${ASSET}.gz"
+          gunzip -c mihomo.gz > "$ASSET"
+          chmod +x "$ASSET"
+          sudo mv "$ASSET" /usr/local/bin/mihomo
+          mihomo -v
 
       - name: Prepare offline test config
         shell: bash
