@@ -3,7 +3,7 @@
 # upstream: Aethersailor/Custom_OpenClash_Rules, blackmatrix7/ios_rule_script, DustinWin/ruleset_geodata, Loyalsoldier/clash-rules, Repcz/Tool
 # entries: 31939
 # format: classical (DOMAIN-SUFFIX / DOMAIN / DOMAIN-KEYWORD / IP-CIDR / IP-CIDR6 / IP-ASN ...)
-# generated: 2026-12-24 02:03:52 UTC
+# generated: 2026-12-24 10:35:57 UTC
 # note: DustinWin / Repcz / Loyalsoldier / Aethersailor
 DOMAIN,api.avax.network
 DOMAIN,avail.googleflights.net
@@ -505,8 +505,8 @@ DOMAIN-SUFFIX,4epenaxa.com
 DOMAIN-SUFFIX,4ertik.live
 DOMAIN-SUFFIX,4ertik.one
 DOMAIN-SUFFIX,4everland.io
-DOMAIN-SUFFIX,4everProxy.com
 DOMAIN-SUFFIX,4everproxy.com
+DOMAIN-SUFFIX,4everProxy.com
 DOMAIN-SUFFIX,4gamer.net
 DOMAIN-SUFFIX,4gamers.com.tw
 DOMAIN-SUFFIX,4greedy.com
@@ -11506,8 +11506,8 @@ DOMAIN-SUFFIX,getfappy.com
 DOMAIN-SUFFIX,getfedora.org
 DOMAIN-SUFFIX,getfiddler.com
 DOMAIN-SUFFIX,getfirebug.com
-DOMAIN-SUFFIX,getfoxyproxy.org
 DOMAIN-SUFFIX,getfoxyProxy.org
+DOMAIN-SUFFIX,getfoxyproxy.org
 DOMAIN-SUFFIX,getfreedur.com
 DOMAIN-SUFFIX,getgom.com
 DOMAIN-SUFFIX,geti2p.net
@@ -31899,8 +31899,8 @@ PROCESS-NAME,Surge%203
 PROCESS-NAME,Surge%204
 PROCESS-NAME,Tailscale
 PROCESS-NAME,tailscale
-PROCESS-NAME,tailscale.exe
 PROCESS-NAME,Tailscale.exe
+PROCESS-NAME,tailscale.exe
 PROCESS-NAME,tailscaled
 PROCESS-NAME,tailscaled.exe
 PROCESS-NAME,telegram-desktop
