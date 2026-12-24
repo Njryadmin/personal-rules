@@ -1,9 +1,9 @@
 # 广告拦截（精简版，低配设备/移动端）
 # ruleset: ads-lite
 # upstream: ACL4SSR/ACL4SSR, Repcz/Tool
-# entries: 15132
+# entries: 15138
 # format: classical (DOMAIN-SUFFIX / DOMAIN / DOMAIN-KEYWORD / IP-CIDR / IP-CIDR6 / IP-ASN ...)
-# generated: 2026-12-24 10:35:57 UTC
+# generated: 2026-12-24 23:28:00 UTC
 # note: Repcz / ACL4SSR
 DOMAIN,118.89.204.198
 DOMAIN,25e87c0802f91cf8cgg.6uzxtlv.cn
@@ -544,6 +544,7 @@ DOMAIN-SUFFIX,1933000.com
 DOMAIN-SUFFIX,194.59.220.161
 DOMAIN-SUFFIX,1990tu.com
 DOMAIN-SUFFIX,1999019.com
+DOMAIN-SUFFIX,199taiirg.com
 DOMAIN-SUFFIX,19dkfu1wg.com
 DOMAIN-SUFFIX,1a7pxa2r7.com
 DOMAIN-SUFFIX,1aa0yygqst.com
@@ -559,7 +560,6 @@ DOMAIN-SUFFIX,1e2hyl3b.wq42211.com
 DOMAIN-SUFFIX,1ehioxpqe.com
 DOMAIN-SUFFIX,1f0l.top
 DOMAIN-SUFFIX,1fp9k4zrm.com
-DOMAIN-SUFFIX,1fxs.com
 DOMAIN-SUFFIX,1gj8lhfa1.com
 DOMAIN-SUFFIX,1gqd0o687z.com
 DOMAIN-SUFFIX,1gvzhr49e.com
@@ -696,7 +696,6 @@ DOMAIN-SUFFIX,24nf8sxd9p.com
 DOMAIN-SUFFIX,2529.com
 DOMAIN-SUFFIX,25662zubo23739.com
 DOMAIN-SUFFIX,256ppp.com
-DOMAIN-SUFFIX,258zw.com
 DOMAIN-SUFFIX,25rpllbbg.com
 DOMAIN-SUFFIX,25t9uxgnx.com
 DOMAIN-SUFFIX,268mob.cn
@@ -3961,6 +3960,7 @@ DOMAIN-SUFFIX,c1.czcol.cn
 DOMAIN-SUFFIX,c1.ifengimg.com
 DOMAIN-SUFFIX,c1.lianwangtech.com
 DOMAIN-SUFFIX,c1.wkanx.com
+DOMAIN-SUFFIX,c13yw0ft3l.com
 DOMAIN-SUFFIX,c166fuy29o.com
 DOMAIN-SUFFIX,c16cp358.com
 DOMAIN-SUFFIX,c1qm3mg41.com
@@ -4610,6 +4610,7 @@ DOMAIN-SUFFIX,crzzbyrea5.com
 DOMAIN-SUFFIX,cs.37see.com
 DOMAIN-SUFFIX,cs.dqwjzm.com
 DOMAIN-SUFFIX,csad.cc
+DOMAIN-SUFFIX,csagy26co.com
 DOMAIN-SUFFIX,csaimall.com
 DOMAIN-SUFFIX,csbew.com
 DOMAIN-SUFFIX,cscbd31jv.com
@@ -5009,7 +5010,6 @@ DOMAIN-SUFFIX,diagnosis.ad.xiaomi.com
 DOMAIN-SUFFIX,dialer.cdn.cootekservice.com
 DOMAIN-SUFFIX,dialogue32.com
 DOMAIN-SUFFIX,diameter94.com
-DOMAIN-SUFFIX,dian500.com
 DOMAIN-SUFFIX,dianjoy.com
 DOMAIN-SUFFIX,dianru.com
 DOMAIN-SUFFIX,diaojiaoji168.com
@@ -7591,6 +7591,7 @@ DOMAIN-SUFFIX,inter1ads.com
 DOMAIN-SUFFIX,interactive.huanqiu.com
 DOMAIN-SUFFIX,intercede77.com
 DOMAIN-SUFFIX,interest.mix.sina.com.cn
+DOMAIN-SUFFIX,interesting29.com
 DOMAIN-SUFFIX,interesting44.com
 DOMAIN-SUFFIX,invalidation93.com
 DOMAIN-SUFFIX,invocation22.com
@@ -7726,6 +7727,7 @@ DOMAIN-SUFFIX,j4s12kfavg.com
 DOMAIN-SUFFIX,j520s.gzcl999.cn
 DOMAIN-SUFFIX,j59g6ff5k.com
 DOMAIN-SUFFIX,j5gv7t9sv.com
+DOMAIN-SUFFIX,j5pqggnjc.com
 DOMAIN-SUFFIX,j5sgdum5n4.com
 DOMAIN-SUFFIX,j694fx3bp.com
 DOMAIN-SUFFIX,j6gi9jgjpb.com
@@ -8520,6 +8522,7 @@ DOMAIN-SUFFIX,life.imagepix.org
 DOMAIN-SUFFIX,ligature73.top
 DOMAIN-SUFFIX,lightson.vpsboard.com
 DOMAIN-SUFFIX,likelihood55.com
+DOMAIN-SUFFIX,likfyuha1h.com
 DOMAIN-SUFFIX,linezing.com
 DOMAIN-SUFFIX,lingdian98.com
 DOMAIN-SUFFIX,linkbide.com
@@ -9951,6 +9954,7 @@ DOMAIN-SUFFIX,notify.sec.miui.com
 DOMAIN-SUFFIX,notify.wps.cn
 DOMAIN-SUFFIX,notlwkjg8.com
 DOMAIN-SUFFIX,novelsns.html5.qq.com
+DOMAIN-SUFFIX,nowcuebnkd.icu
 DOMAIN-SUFFIX,nowskip.com
 DOMAIN-SUFFIX,noxtzixkdg.com
 DOMAIN-SUFFIX,npdaqy6x1j.me
@@ -12382,6 +12386,7 @@ DOMAIN-SUFFIX,t5gp7rzz4.com
 DOMAIN-SUFFIX,t6ec3seyq.com
 DOMAIN-SUFFIX,t70123.com
 DOMAIN-SUFFIX,t75.qyqc4s.com
+DOMAIN-SUFFIX,t763tnrfrj.com
 DOMAIN-SUFFIX,t77uhajw5f.com
 DOMAIN-SUFFIX,t7fv5mjt8i.com
 DOMAIN-SUFFIX,t7h2otlhd.com
@@ -13080,7 +13085,6 @@ DOMAIN-SUFFIX,undm.qibulo.com
 DOMAIN-SUFFIX,unenviable89.com
 DOMAIN-SUFFIX,unicast.ign.com
 DOMAIN-SUFFIX,unicast.msn.com
-DOMAIN-SUFFIX,uniicreative.com
 DOMAIN-SUFFIX,unilog.wostore.cn
 DOMAIN-SUFFIX,unimhk.com
 DOMAIN-SUFFIX,union-mlog.bigda.com
@@ -13441,6 +13445,7 @@ DOMAIN-SUFFIX,vnlozunyvl.com
 DOMAIN-SUFFIX,vns800600.net
 DOMAIN-SUFFIX,vntsm.com
 DOMAIN-SUFFIX,vodlog.m1905.cn
+DOMAIN-SUFFIX,vohhkihneg.icu
 DOMAIN-SUFFIX,voiceads.cn
 DOMAIN-SUFFIX,voiceads.com
 DOMAIN-SUFFIX,voicefive.com
@@ -13511,6 +13516,7 @@ DOMAIN-SUFFIX,vx5l3i9l18.com
 DOMAIN-SUFFIX,vxhpzrqgczxbzi.com
 DOMAIN-SUFFIX,vxydbok.com
 DOMAIN-SUFFIX,vyczp.cn
+DOMAIN-SUFFIX,vyjpuhny.com
 DOMAIN-SUFFIX,vyq5segjv.com
 DOMAIN-SUFFIX,vysr4o0eg.com
 DOMAIN-SUFFIX,vytf0mqa0.com

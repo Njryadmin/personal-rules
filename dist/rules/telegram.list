@@ -1,9 +1,9 @@
 # Telegram（含机房 IP 段）
 # ruleset: telegram
 # upstream: blackmatrix7/ios_rule_script, DustinWin/ruleset_geodata, Loyalsoldier/clash-rules, Repcz/Tool
-# entries: 59
+# entries: 73
 # format: classical (DOMAIN-SUFFIX / DOMAIN / DOMAIN-KEYWORD / IP-CIDR / IP-CIDR6 / IP-ASN ...)
-# generated: 2026-12-24 10:35:57 UTC
+# generated: 2026-12-24 23:28:00 UTC
 # note: DustinWin / Repcz / Loyalsoldier / blackmatrix7
 DOMAIN,api.imem.app
 DOMAIN,api.mixpanel.com
@@ -39,15 +39,29 @@ DOMAIN-KEYWORD,nicegram
 DOMAIN-KEYWORD,telegram
 IP-CIDR,109.239.140.0/24
 IP-CIDR,139.59.210.98/32
+IP-CIDR,149.154.160.0/20,no-resolve
+IP-CIDR,185.76.151.0/24,no-resolve
 IP-CIDR,194.221.250.50/32,no-resolve
 IP-CIDR,196.55.216.167/32
+IP-CIDR,5.28.192.0/18,no-resolve
+IP-CIDR,91.105.192.0/23,no-resolve
 IP-CIDR,91.108.0.0/16
+IP-CIDR,91.108.12.0/22,no-resolve
 IP-CIDR,91.108.16.0/21
+IP-CIDR,91.108.16.0/22,no-resolve
 IP-CIDR,91.108.20.0/22,no-resolve
+IP-CIDR,91.108.4.0/22,no-resolve
+IP-CIDR,91.108.56.0/22,no-resolve
 IP-CIDR,91.108.8.0/21
+IP-CIDR,91.108.8.0/22,no-resolve
 IP-CIDR,95.161.64.0/20
+IP-CIDR6,2001:67c:4e8::/48,no-resolve
 IP-CIDR6,2001:b28:f23c::/47
+IP-CIDR6,2001:b28:f23c::/48,no-resolve
+IP-CIDR6,2001:b28:f23d::/48,no-resolve
+IP-CIDR6,2001:b28:f23f::/48,no-resolve
 IP-CIDR6,2a0a:f280::/29
+IP-CIDR6,2a0a:f280::/32,no-resolve
 IP-ASN,211157
 IP-ASN,211157,no-resolve
 IP-ASN,44907
