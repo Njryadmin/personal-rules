@@ -36,3 +36,18 @@ jobs:
 
       - name: mihomo -t
         run: mihomo -t -f test/config.yaml -d test
+
+  passwall:
+    name: PassWall shunt rules test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Regenerate dist/passwall
+        shell: bash
+        run: python3 scripts/make_passwall.py
+
+      - name: Validate MetaCubeX geosite/geoip tags and dist sync
+        shell: bash
+        run: python3 scripts/validate_passwall.py --refresh

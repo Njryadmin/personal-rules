@@ -1,0 +1,476 @@
+{
+  "generated": "2026-12-24T02:37:35Z",
+  "generated_label": "2026-12-24 02:37 UTC",
+  "repository": "Njryadmin/personal-rules@main",
+  "target": "OpenWrt PassWall / PassWall2 (Sing-Box / Xray shunt_rules)",
+  "group": "PWS",
+  "node": {
+    "id": "pws-shunt",
+    "remarks": "PWS 分流总节点",
+    "protocol": "_shunt",
+    "shunt_group": "PWS",
+    "domainStrategy": "IPOnDemand",
+    "note": "分流节点的 type 取 Xray 或 sing-box，出口节点由安装脚本 --node 参数指定（写入 default_node）。"
+  },
+  "geo": {
+    "provider": "MetaCubeX/meta-rules-dat",
+    "homepage": "https://github.com/MetaCubeX/meta-rules-dat",
+    "defaultSource": "github",
+    "geoip_url": "https://github.com/MetaCubeX/meta-rules-dat/releases/latest/download/geoip.dat",
+    "geosite_url": "https://github.com/MetaCubeX/meta-rules-dat/releases/latest/download/geosite.dat",
+    "sources": {
+      "github": {
+        "geoip_url": "https://github.com/MetaCubeX/meta-rules-dat/releases/latest/download/geoip.dat",
+        "geosite_url": "https://github.com/MetaCubeX/meta-rules-dat/releases/latest/download/geosite.dat"
+      },
+      "jsdelivr": {
+        "geoip_url": "https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@release/geoip.dat",
+        "geosite_url": "https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@release/geosite.dat"
+      }
+    }
+  },
+  "rules": [
+    {
+      "order": 1,
+      "id": "PWS_Private",
+      "remarks": "PWS·局域网直连",
+      "target": "_direct",
+      "optional": false,
+      "mirror": "private",
+      "domain_list": [
+        "geosite:private"
+      ],
+      "ip_list": [
+        "geoip:private"
+      ],
+      "protocol": [],
+      "network": "tcp,udp",
+      "port": null,
+      "why": "局域网/私有域名与私有地址优先直连，避免内网访问被代理或与 TUN 冲突"
+    },
+    {
+      "order": 2,
+      "id": "PWS_Ads",
+      "remarks": "PWS·广告拦截",
+      "target": "_blackhole",
+      "optional": false,
+      "mirror": "ads-lite",
+      "domain_list": [
+        "geosite:category-ads-all",
+        "geosite:category-ads-and-telemetry"
+      ],
+      "ip_list": [],
+      "protocol": [],
+      "network": "tcp,udp",
+      "port": null,
+      "why": "广告与遥测域名拦截；MetaCubeX 的广告类目只有约 1 千条，覆盖远小于 Mihomo 版 ads-lite（1.5 万条），见 README 说明"
+    },
+    {
+      "order": 3,
+      "id": "PWS_Adult",
+      "remarks": "PWS·成人内容",
+      "target": "_blackhole",
+      "optional": false,
+      "mirror": "adult",
+      "domain_list": [
+        "geosite:category-porn"
+      ],
+      "ip_list": [],
+      "protocol": [],
+      "network": "tcp,udp",
+      "port": null,
+      "why": "成人内容默认拒绝"
+    },
+    {
+      "order": 4,
+      "id": "PWS_NetworkTest",
+      "remarks": "PWS·测速直连",
+      "target": "_direct",
+      "optional": false,
+      "mirror": "networktest",
+      "domain_list": [
+        "geosite:category-speedtest",
+        "geosite:ookla-speedtest",
+        "geosite:speedtest",
+        "geosite:openspeedtest",
+        "geosite:test-ipv6",
+        "geosite:connectivity-check",
+        "geosite:category-ip-geo-detect"
+      ],
+      "ip_list": [],
+      "protocol": [],
+      "network": "tcp,udp",
+      "port": null,
+      "why": "测速与 IP 归属地检测站点直连，避免消耗代理流量、也避免测出代理出口的延迟"
+    },
+    {
+      "order": 5,
+      "id": "PWS_AI",
+      "remarks": "PWS·AI 服务",
+      "target": "_default",
+      "optional": false,
+      "mirror": "ai",
+      "domain_list": [
+        "geosite:category-ai-!cn",
+        "geosite:openai",
+        "geosite:anthropic",
+        "geosite:google-gemini",
+        "geosite:google-deepmind",
+        "geosite:xai"
+      ],
+      "ip_list": [],
+      "protocol": [],
+      "network": "tcp,udp",
+      "port": null,
+      "why": "AI 服务必须走代理（大陆直连会被风控/封号）；category-ai-!cn 覆盖长尾，四个厂商标签兜底"
+    },
+    {
+      "order": 6,
+      "id": "PWS_Telegram",
+      "remarks": "PWS·Telegram",
+      "target": "_default",
+      "optional": false,
+      "mirror": "telegram",
+      "domain_list": [
+        "geosite:telegram"
+      ],
+      "ip_list": [
+        "geoip:telegram"
+      ],
+      "protocol": [],
+      "network": "tcp,udp",
+      "port": null,
+      "why": "Telegram 域名 + 机房 IP 段"
+    },
+    {
+      "order": 7,
+      "id": "PWS_Media",
+      "remarks": "PWS·流媒体",
+      "target": "_default",
+      "optional": false,
+      "mirror": "media",
+      "domain_list": [
+        "geosite:netflix",
+        "geosite:disney",
+        "geosite:hbo",
+        "geosite:hulu",
+        "geosite:primevideo",
+        "geosite:youtube",
+        "geosite:spotify",
+        "geosite:twitch",
+        "geosite:apple-tvplus",
+        "geosite:apple-music",
+        "geosite:biliintl",
+        "geosite:abema",
+        "geosite:dailymotion",
+        "geosite:viu",
+        "geosite:tidal",
+        "geosite:soundcloud",
+        "geosite:deezer",
+        "geosite:bbc",
+        "geosite:iqiyi",
+        "geosite:hotstar",
+        "geosite:bahamut",
+        "geosite:tvb",
+        "geosite:kktv"
+      ],
+      "ip_list": [],
+      "protocol": [],
+      "network": "tcp,udp",
+      "port": null,
+      "why": "流媒体独立规则，方便在分流节点里单独指定解锁地区节点；排在 Google/Apple 之前，YouTube / Apple TV+ 先归到这里"
+    },
+    {
+      "order": 8,
+      "id": "PWS_Social",
+      "remarks": "PWS·社交平台",
+      "target": "_default",
+      "optional": false,
+      "mirror": "social",
+      "domain_list": [
+        "geosite:meta",
+        "geosite:twitter",
+        "geosite:reddit",
+        "geosite:tiktok"
+      ],
+      "ip_list": [],
+      "protocol": [],
+      "network": "tcp,udp",
+      "port": null,
+      "why": "X / Facebook / Instagram / Reddit / TikTok（meta 含 FB/IG/WhatsApp/Threads；用 twitter 而不是 x，避免把 x.ai 从 AI 规则里抢走）"
+    },
+    {
+      "order": 9,
+      "id": "PWS_Games",
+      "remarks": "PWS·游戏平台",
+      "target": "_default",
+      "optional": false,
+      "mirror": "games",
+      "domain_list": [
+        "geosite:steam",
+        "geosite:epicgames",
+        "geosite:blizzard",
+        "geosite:nintendo",
+        "geosite:playstation",
+        "geosite:xbox",
+        "geosite:riot",
+        "geosite:ea",
+        "geosite:ubisoft",
+        "geosite:gog",
+        "geosite:rockstar",
+        "geosite:activision-blizzard"
+      ],
+      "ip_list": [],
+      "protocol": [],
+      "network": "tcp,udp",
+      "port": null,
+      "why": "Steam / Epic / 暴雪 / 任天堂等游戏平台"
+    },
+    {
+      "order": 10,
+      "id": "PWS_Payment",
+      "remarks": "PWS·支付/加密",
+      "target": "_default",
+      "optional": false,
+      "mirror": "payment",
+      "domain_list": [
+        "geosite:paypal",
+        "geosite:binance",
+        "geosite:category-cryptocurrency"
+      ],
+      "ip_list": [],
+      "protocol": [],
+      "network": "tcp,udp",
+      "port": null,
+      "why": "PayPal / Binance 及加密交易所，需要固定地区出口"
+    },
+    {
+      "order": 11,
+      "id": "PWS_Google",
+      "remarks": "PWS·Google",
+      "target": "_default",
+      "optional": false,
+      "mirror": "google",
+      "domain_list": [
+        "geosite:google"
+      ],
+      "ip_list": [],
+      "protocol": [],
+      "network": "tcp,udp",
+      "port": null,
+      "why": "Google 全站服务；注意 MetaCubeX 的 geosite:google 含 google.cn / googleapis.cn / gstatic.cn / google.com.hk，与 Mihomo 版一样排在 cn 之前（google 走 Google 组）"
+    },
+    {
+      "order": 12,
+      "id": "PWS_Microsoft",
+      "remarks": "PWS·Microsoft",
+      "target": "_default",
+      "optional": false,
+      "mirror": "microsoft",
+      "domain_list": [
+        "geosite:microsoft",
+        "geosite:microsoft-dev",
+        "geosite:bing",
+        "geosite:azure",
+        "geosite:onedrive"
+      ],
+      "ip_list": [],
+      "protocol": [],
+      "network": "tcp,udp",
+      "port": null,
+      "why": "Microsoft 全站服务（含 Bing / Azure / OneDrive）"
+    },
+    {
+      "order": 13,
+      "id": "PWS_Apple",
+      "remarks": "PWS·Apple",
+      "target": "_default",
+      "optional": false,
+      "mirror": "apple",
+      "domain_list": [
+        "geosite:apple",
+        "geosite:apple-tvplus",
+        "geosite:apple-music",
+        "geosite:apple-intelligence",
+        "geosite:icloudprivaterelay"
+      ],
+      "ip_list": [],
+      "protocol": [],
+      "network": "tcp,udp",
+      "port": null,
+      "why": "Apple 需代理服务（Apple TV+ / Apple Music / Apple Intelligence / iCloud 专用代理）；与 Mihomo 版一致排在 cn 之前"
+    },
+    {
+      "order": 14,
+      "id": "PWS_CN",
+      "remarks": "PWS·国内直连",
+      "target": "_direct",
+      "optional": false,
+      "mirror": "cn",
+      "domain_list": [
+        "geosite:cn",
+        "geosite:google-cn",
+        "geosite:apple-cn"
+      ],
+      "ip_list": [],
+      "protocol": [],
+      "network": "tcp,udp",
+      "port": null,
+      "why": "国内域名直连（MetaCubeX 的 geosite:cn 来自 ChinaMax_Domain，约 11 万条）"
+    },
+    {
+      "order": 15,
+      "id": "PWS_Proxy",
+      "remarks": "PWS·GFW 代理",
+      "target": "_default",
+      "optional": false,
+      "mirror": "proxy",
+      "domain_list": [
+        "geosite:gfw"
+      ],
+      "ip_list": [],
+      "protocol": [],
+      "network": "tcp,udp",
+      "port": null,
+      "why": "GFW 封锁清单兜底代理；放在 cn 之后，命中即走代理"
+    },
+    {
+      "order": 16,
+      "id": "PWS_ProxyExtra",
+      "remarks": "PWS·境外全量（可选）",
+      "target": "_default",
+      "optional": true,
+      "mirror": "proxy-extra",
+      "domain_list": [
+        "geosite:geolocation-!cn"
+      ],
+      "ip_list": [],
+      "protocol": [],
+      "network": "tcp,udp",
+      "port": null,
+      "why": "相当于 Mihomo 版 proxy-extra。默认不启用：生成的节点模板不给它设目标；需要时在分流节点里给它选节点即可"
+    },
+    {
+      "order": 17,
+      "id": "PWS_CNIP",
+      "remarks": "PWS·国内 IP 直连",
+      "target": "_direct",
+      "optional": false,
+      "mirror": "cnip",
+      "domain_list": [],
+      "ip_list": [
+        "geoip:cn"
+      ],
+      "protocol": [],
+      "network": "tcp,udp",
+      "port": null,
+      "why": "国内 IP 段直连；放在 GFW 规则之后，避免被墙域名解析到国内 IP 时被劫持成直连"
+    },
+    {
+      "order": 18,
+      "id": "PWS_BlockQUIC",
+      "remarks": "PWS·屏蔽 QUIC",
+      "target": "_blackhole",
+      "optional": false,
+      "mirror": null,
+      "domain_list": [],
+      "ip_list": [],
+      "protocol": [
+        "quic"
+      ],
+      "network": "udp",
+      "port": "443",
+      "why": "屏蔽 UDP/443（QUIC），强制回落 TCP；和 Mihomo 版一样放在国内 IP 之后，只影响会落到兜底节点的流量。Xray 依赖分流节点的 sniffing（PassWall 的 _shunt 节点默认开启），Sing-Box 核心另有内建 QUIC 拒绝"
+    }
+  ],
+  "totals": {
+    "rules": 18,
+    "active_rules": 17,
+    "optional_rules": 1,
+    "geosite_tags": 74,
+    "geoip_tags": 3
+  },
+  "tags": {
+    "geosite": [
+      "private",
+      "category-ads-all",
+      "category-ads-and-telemetry",
+      "category-porn",
+      "category-speedtest",
+      "ookla-speedtest",
+      "speedtest",
+      "openspeedtest",
+      "test-ipv6",
+      "connectivity-check",
+      "category-ip-geo-detect",
+      "category-ai-!cn",
+      "openai",
+      "anthropic",
+      "google-gemini",
+      "google-deepmind",
+      "xai",
+      "telegram",
+      "netflix",
+      "disney",
+      "hbo",
+      "hulu",
+      "primevideo",
+      "youtube",
+      "spotify",
+      "twitch",
+      "apple-tvplus",
+      "apple-music",
+      "biliintl",
+      "abema",
+      "dailymotion",
+      "viu",
+      "tidal",
+      "soundcloud",
+      "deezer",
+      "bbc",
+      "iqiyi",
+      "hotstar",
+      "bahamut",
+      "tvb",
+      "kktv",
+      "meta",
+      "twitter",
+      "reddit",
+      "tiktok",
+      "steam",
+      "epicgames",
+      "blizzard",
+      "nintendo",
+      "playstation",
+      "xbox",
+      "riot",
+      "ea",
+      "ubisoft",
+      "gog",
+      "rockstar",
+      "activision-blizzard",
+      "paypal",
+      "binance",
+      "category-cryptocurrency",
+      "google",
+      "microsoft",
+      "microsoft-dev",
+      "bing",
+      "azure",
+      "onedrive",
+      "apple",
+      "apple-intelligence",
+      "icloudprivaterelay",
+      "cn",
+      "google-cn",
+      "apple-cn",
+      "gfw",
+      "geolocation-!cn"
+    ],
+    "geoip": [
+      "private",
+      "telegram",
+      "cn"
+    ]
+  }
+}

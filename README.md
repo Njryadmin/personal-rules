@@ -1,11 +1,11 @@
-# 个人分流规则集 · Clash / Mihomo / Shadowrocket
+# 个人分流规则集 · Clash / Mihomo / Shadowrocket / PassWall
 
-面向**中国大陆用户**的个人规则集：把 GitHub 上 6 个主流上游规则仓库（162 个文件）**归一化、跨源冲突消解**后，产出可直接订阅的 Mihomo 配置与 Shadowrocket 模块。
+面向**中国大陆用户**的个人规则集：把 GitHub 上 6 个主流上游规则仓库（162 个文件）**归一化、跨源冲突消解**后，产出可直接订阅的 Mihomo 配置、Shadowrocket 模块，以及面向 OpenWrt **PassWall / PassWall2** 的分流规则（Geo 数据源为 MetaCubeX）。
 
 > 上游调研与选型依据见 **[docs/research.md](docs/research.md)**（含实测踩坑记录）。
-> 产物已用 **mihomo v1.19.35 内核 `mihomo -t` 校验通过**。
+> 产物已用 **mihomo v1.19.35 内核 `mihomo -t` 校验通过**；PassWall 分流规则已用 **Xray 26.12.22 `xray run -test`** 针对 MetaCubeX geo 数据校验通过。
 
-当前状态：**21 个规则集 · 463,850 条规则 · 162 个上游源 0 失败**
+当前状态：**21 个规则集 · 463,850 条规则 · 162 个上游源 0 失败**；另有 **PassWall 分流规则 18 条（规则组 `PWS`）**
 
 ---
 
@@ -88,7 +88,37 @@ private(局域网) → ads(广告) → adult → networktest(测速)
 
 ---
 
-## 4. 中国大陆要点
+## 4. PassWall / PassWall2 分流规则（MetaCubeX Geo 数据源）
+
+面向 OpenWrt **PassWall / PassWall2**（Sing-Box / Xray 核心）的 `config shunt_rules`，共 **18 条**（启用 17 条 + 可选 1 条），挂在独立规则组 `PWS` 下，不与自带规则组冲突。匹配内容不是逐条搬运上面的 list，而是引用 **[MetaCubeX/meta-rules-dat](https://github.com/MetaCubeX/meta-rules-dat)** 维护的 `geosite:` / `geoip:` 分类；Geo 数据下载地址也指向 MetaCubeX（release 最新版，带 `.sha256sum` 校验）。
+
+- 配置源 `config/passwall.json` → 生成器 `scripts/make_passwall.py` → 产物 `dist/passwall/`（`install.sh` / `shunt-rules.uci` / `shunt-node.template.uci` / `README.md` / `MANIFEST.json`）→ 校验 `scripts/validate_passwall.py`
+- 顺序与 Mihomo 版一一对应：`Private → Ads → Adult → NetworkTest → AI → Telegram → Media → Social → Games → Payment → Google → Microsoft → Apple → CN → Proxy →（ProxyExtra 可选）→ CNIP → BlockQUIC`
+- 落点：直连类（Private / NetworkTest / CN / CNIP）→ `_direct`；拦截类（Ads / Adult / BlockQUIC）→ `_blackhole`；代理类 → `_default`（跟随分流节点 `default_node`，等价 Mihomo 的 `MATCH → Final`）
+
+**一键安装**（路由器 SSH，root）：
+
+```sh
+wget -qO /tmp/pws-install.sh https://raw.githubusercontent.com/Njryadmin/personal-rules/main/dist/passwall/install.sh
+sh /tmp/pws-install.sh --node <你的出口节点section>
+```
+
+- 找 section 名：`uci show passwall | grep "=nodes" | cut -d. -f2 | cut -d= -f1`（PassWall2 换成 `passwall2`）
+- 脚本幂等（重跑即更新）；改配置前把 `/etc/config/<app>` 备份到 `/tmp/<app>.pws.bak.<时间>`，写入后做冒烟校验，失败自动回滚
+- 常用参数：`--dry-run` 只预览 · `--uninstall` 卸载 · `--core sing-box` 换内核 · `--geo-source jsdelivr` 换 Geo 源 · `--rules-only` 只装规则 · `--update-geo` 立刻更新 geo 文件
+- 装完在 LuCI「基本设置 → 主节点」选 **PWS 分流总节点**，并在「规则管理」点一次 GeoSite/GeoIP 更新（或安装时加 `--update-geo`）
+
+> 细节（分流节点字段、手动安装、与 Mihomo 版的差异、校验命令）见 [`dist/passwall/README.md`](dist/passwall/README.md)。
+
+几个需要知道的差异：
+
+- **广告拦截弱一些**：MetaCubeX 的 `category-ads-all` + `category-ads-and-telemetry` 约 1 千条，远小于 `ads-lite` 的 1.5 万条；要更强拦截就用 PassWall 自带广告拦截。
+- **`geosite:google` / `geosite:apple` 含国内可直连域名**（`google.cn`、`apple.com.cn` 等）：与 Mihomo 版一致，Google / Apple 排在 `cn` 之前。
+- **`proxy-extra`（`PWS_ProxyExtra`，`geosite:geolocation-!cn`）默认不启用**：节点模板不给它设目标，需要时在分流节点里给它选节点即可生效。
+
+---
+
+## 5. 中国大陆要点
 
 **DNS**
 - 默认走阿里/腾讯 DoH（`https://dns.alidns.com/dns-query` / `https://doh.pub/dns-query`），默认 DNS 服务器用 223.5.5.5 / 119.29.29.29 明文解析（不被污染）。
@@ -106,32 +136,37 @@ private(局域网) → ads(广告) → adult → networktest(测速)
 
 ---
 
-## 5. 目录结构
+## 6. 目录结构
 
 ```text
 .
 ├── config/
 │   ├── repo.json          # 你的 GitHub 仓库信息、CDN 策略、代理提供器名
 │   ├── sources.json       # 上游源登记表（162 个文件：URL / 解析方式 / 归属规则集）
-│   └── policy.json        # 分流策略：规则集定义、规则顺序、策略组、冲突消解优先级
+│   ├── policy.json        # 分流策略：规则集定义、规则顺序、策略组、冲突消解优先级
+│   └── passwall.json      # PassWall 分流规则定义：MetaCubeX Geo 地址、规则顺序与落点
 ├── scripts/
 │   ├── sync.ps1           # 同步 + 归一化 + 冲突消解 + 渲染（PowerShell 7+）
 │   ├── summary.py         # 生成 Actions 摘要
-│   └── make_test_config.py# 生成离线校验用的测试配置
+│   ├── make_test_config.py# 生成离线校验用的测试配置
+│   ├── make_passwall.py   # 生成 dist/passwall/*（纯标准库，不联网）
+│   ├── install-passwall.sh# 路由器上执行的安装脚本模板（由 make_passwall.py 渲染）
+│   └── validate_passwall.py # 解析 MetaCubeX geosite/geoip dat，校验标签与产物同步
 ├── dist/                  # 产物（由脚本生成，勿手改）
 │   ├── rules/*.list       # 21 个规则集（classical 格式，通用）
 │   ├── mihomo/profile.yaml
 │   ├── shadowrocket/mozzie-Rules.sgmodule
+│   ├── passwall/          # PassWall / PassWall2 分流规则（install.sh 等 5 个文件）
 │   └── MANIFEST.json      # 每个上游的状态、每个规则集的条目数
 ├── docs/research.md       # 上游调研报告
 └── .github/workflows/
     ├── sync.yml           # 每天自动同步上游并提交
-    └── validate.yml       # PR 自动跑 mihomo -t 校验
+    └── validate.yml       # PR 自动跑 mihomo -t 与 PassWall 规则校验
 ```
 
 ---
 
-## 6. 自定义
+## 7. 自定义
 
 **加一个新上游源**：编辑 `config/sources.json`，追加一条：
 
@@ -166,22 +201,30 @@ private(局域网) → ads(广告) → adult → networktest(测速)
 
 **加策略组**：`config/policy.json` → `groups`，或直接改 `dist/mihomo/profile.yaml`（但会被下次同步覆盖，建议改配置源）。
 
+**改 PassWall 分流规则**：编辑 `config/passwall.json`（`rules` 顺序即优先级，`target` 取 `_direct` / `_blackhole` / `_default` 或节点 section 名），然后重新生成并校验：
+
+```bash
+python scripts/make_passwall.py                  # 重新生成 dist/passwall/*
+python scripts/validate_passwall.py              # 核对 MetaCubeX 标签 + 行格式 + 产物同步（首次会下载 dat 到 .cache/metacubex）
+python scripts/validate_passwall.py --coverage --offline   # 顺带看每个规则集被标签覆盖的比例
+```
+
 **本地跑一次**：`pwsh -File scripts/sync.ps1`（用缓存，秒级）；加 `-Refresh` 强制重拉上游。
 
 ---
 
-## 7. 自动化
+## 8. 自动化
 
 | 工作流 | 触发 | 作用 |
 |---|---|---|
-| `sync.yml` | 每天 03:17 UTC+8 / 手动 | 拉取 162 个上游 → 归一化 → 消解 → 生成 dist → 自动提交 |
-| `validate.yml` | 每次 PR / 手动 | 下载 mihomo 内核，跑 `mihomo -t` 校验配置与规则集 |
+| `sync.yml` | 每天 03:17 UTC+8 / 手动 | 拉取 162 个上游 → 归一化 → 消解 → 生成 dist → 重新生成 `dist/passwall` → 自动提交 |
+| `validate.yml` | 每次 PR / 手动 | 下载 mihomo 内核跑 `mihomo -t`；另有 job 用 MetaCubeX 最新 dat 校验 PassWall 规则引用的 `geosite:` / `geoip:` 标签全部存在、产物与配置同步 |
 
 同步失败不会覆盖上一份可用产物：脚本按 URL 缓存到 `.cache/`，单个源拉取失败时回退到缓存，只要还有内容就继续。
 
 ---
 
-## 8. 常见问题
+## 9. 常见问题
 
 **Q：规则里某个网站没走代理？**
 A：先看它落在哪个规则集。改 `config/policy.json` 的 `rules` 顺序，或往对应 `out` 里加源，再重跑脚本。
@@ -200,8 +243,8 @@ A：上游每日构建，仓库每天 03:17 UTC+8 自动同步；客户端侧 `i
 
 ---
 
-## 9. 上游与许可
+## 10. 上游与许可
 
-上游：DustinWin/ruleset_geodata、Loyalsoldier/clash-rules、Repcz/Tool、ACL4SSR/ACL4SSR、Aethersailor/Custom_OpenClash_Rules、blackmatrix7/ios_rule_script（经 SukkaW/Surge）。
+上游：DustinWin/ruleset_geodata、Loyalsoldier/clash-rules、Repcz/Tool、ACL4SSR/ACL4SSR、Aethersailor/Custom_OpenClash_Rules、blackmatrix7/ios_rule_script（经 SukkaW/Surge）；PassWall 规则的 GeoIP/GeoSite 分类来自 **MetaCubeX/meta-rules-dat**（GPL-3.0）。
 
-本仓库脚本与配置为 MIT；`dist/` 产物由上游派生，**受各自许可约束**（GPL-2.0 / GPL-3.0 / MIT / CC-BY-SA-4.0 / AGPL-3.0）。详见 [docs/research.md](docs/research.md) 第八节。
+本仓库脚本与配置为 MIT；`dist/` 产物由上游派生，**受各自许可约束**（GPL-2.0 / GPL-3.0 / MIT / CC-BY-SA-4.0 / AGPL-3.0）。详见 [docs/research.md](docs/research.md) 第八、九节。

@@ -1,0 +1,124 @@
+# PassWall / PassWall2 分流规则（MetaCubeX Geo 数据源）
+
+> 由 `scripts/make_passwall.py` 从 `config/passwall.json` 生成，勿手改。
+> 生成时间（UTC）：2026-12-24 02:37 UTC
+
+面向 OpenWrt **PassWall / PassWall2** 的 Sing-Box / Xray 分流规则：18 条 `config shunt_rules`（启用 17 条，可选 1 条），全部挂在规则组 `PWS` 下；匹配内容引用 **MetaCubeX/meta-rules-dat** 维护的 `geosite:` / `geoip:` 分类。
+
+## 文件
+
+| 文件 | 作用 |
+|---|---|
+| `install.sh` | 路由器上运行的安装脚本（幂等，重跑即更新；支持卸载 / dry-run） |
+| `shunt-rules.uci` | 纯规则段：`config shunt_rules` × 18，可直接追加到 `/etc/config/passwall(2)` |
+| `shunt-node.template.uci` | 分流节点（`protocol '_shunt'`）模板，含每条规则的默认落点；安装脚本会替换占位符后写入 |
+| `MANIFEST.json` | 规则、引用标签、geo 地址的机器可读清单 |
+
+## 一键安装（推荐）
+
+在路由器 SSH 里执行（把 `--node` 换成你的出口节点 section 名）：
+
+```sh
+wget -qO /tmp/pws-install.sh https://raw.githubusercontent.com/Njryadmin/personal-rules/main/dist/passwall/install.sh
+sh /tmp/pws-install.sh --node <你的出口节点section>
+```
+
+找 section 名：`uci show passwall | grep "=nodes" | cut -d. -f2 | cut -d= -f1`（PassWall2 把 `passwall` 换成 `passwall2`）。
+
+脚本会做这些事：
+
+1. 备份 `/etc/config/<app>` 到 `/tmp/`；删除旧的 `PWS_*` 规则段与 `pws-shunt` 节点（可重复执行）
+2. 追加 `shunt-rules.uci` 的 18 条规则（`option group 'PWS'`）
+3. 按 `--node` / `--core` 写入分流节点 `pws-shunt`：直连类 → `_direct`，拦截类 → `_blackhole`，代理类 → `_default`（跟随默认出口 = `--node`）
+4. 把 GeoIP/GeoSite 更新地址写成 MetaCubeX，并打开 `geoip_update` / `geosite_update`
+5. `uci commit` 并重启服务
+
+常用参数：
+
+| 参数 | 说明 |
+|---|---|
+| `--node <section>` | 出口节点 section 名（写入分流节点 `default_node`；代理类规则走 `_default` 即指向它） |
+| `--core xray\|sing-box` | 分流节点核心类型，默认 `xray` |
+| `--app passwall\|passwall2` | 同时装了二者时指定，默认自动探测 |
+| `--geo-source github\|jsdelivr` | Geo 数据下载源，默认 `github`（release 最新版） |
+| `--rules-only` | 只装/更新规则，不建分流节点（你在 LuCI 里自己建） |
+| `--update-geo` | 安装后立刻调用 PassWall 的 `rule_update.lua` 拉取 geo 文件 |
+| `--dry-run` | 只打印将要写入的内容 |
+| `--no-restart` | 不重启 PassWall |
+| `--uninstall` | 删除 `PWS_*` 规则与 `pws-shunt` 节点 |
+
+安装/更新后首次需要让 PassWall 下载 Geo 文件：LuCI「规则管理 → 规则版本」点更新（或安装时加 `--update-geo`）。
+
+### Geo 数据源（MetaCubeX）
+
+| 源 | 地址 |
+|---|---|
+| GeoIP（github，默认） | `https://github.com/MetaCubeX/meta-rules-dat/releases/latest/download/geoip.dat` |
+| GeoSite（github，默认） | `https://github.com/MetaCubeX/meta-rules-dat/releases/latest/download/geosite.dat` |
+| GeoIP（jsdelivr 备用） | `https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@release/geoip.dat` |
+| GeoSite（jsdelivr 备用） | `https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@release/geosite.dat` |
+
+两个源都提供同名 `.sha256sum`，PassWall 的规则更新会做 sha256 校验；geo 文件落在 `v2ray_location_asset`（默认 `/usr/share/v2ray/`）。
+
+## 手动安装（不用脚本）
+
+1. 把 `shunt-rules.uci` 里的内容追加到 `/etc/config/passwall`（或 `/etc/config/passwall2`），执行 `uci commit passwall` 并重启 PassWall。
+2. LuCI「节点列表 → 添加 → 分流（Sing-Box/Xray）」：分流规则组选 `PWS`，默认行选你的出口节点，代理类规则选「使用默认节点」，直连类选「直连」，拦截类选「黑洞」。
+3. LuCI「规则管理」：GeoIP/GeoSite 更新地址改成 MetaCubeX（或直接先跑一遍 `install.sh --rules-only` 让它写 uci），然后点更新。
+
+## 规则顺序与默认落点（越靠前优先级越高）
+
+| # | 规则 ID | 说明 | 匹配（MetaCubeX 标签） | 默认落点 | 对应 Mihomo 规则集 |
+|---:|---|---|---|---|---|
+| 1 | `PWS_Private` | PWS·局域网直连 | `geosite:private`<br>`geoip:private` | `_direct` | `private` |
+| 2 | `PWS_Ads` | PWS·广告拦截 | `geosite:category-ads-all`<br>`geosite:category-ads-and-telemetry` | `_blackhole` | `ads-lite` |
+| 3 | `PWS_Adult` | PWS·成人内容 | `geosite:category-porn` | `_blackhole` | `adult` |
+| 4 | `PWS_NetworkTest` | PWS·测速直连 | `geosite:category-speedtest`<br>`geosite:ookla-speedtest`<br>`geosite:speedtest`<br>`geosite:openspeedtest`<br>`geosite:test-ipv6`<br>`geosite:connectivity-check`<br>`geosite:category-ip-geo-detect` | `_direct` | `networktest` |
+| 5 | `PWS_AI` | PWS·AI 服务 | `geosite:category-ai-!cn`<br>`geosite:openai`<br>`geosite:anthropic`<br>`geosite:google-gemini`<br>`geosite:google-deepmind`<br>`geosite:xai` | `_default` | `ai` |
+| 6 | `PWS_Telegram` | PWS·Telegram | `geosite:telegram`<br>`geoip:telegram` | `_default` | `telegram` |
+| 7 | `PWS_Media` | PWS·流媒体 | `geosite:netflix`<br>`geosite:disney`<br>`geosite:hbo`<br>`geosite:hulu`<br>`geosite:primevideo`<br>`geosite:youtube`<br>`geosite:spotify`<br>`geosite:twitch`<br>`geosite:apple-tvplus`<br>`geosite:apple-music`<br>`geosite:biliintl`<br>`geosite:abema`<br>`geosite:dailymotion`<br>`geosite:viu`<br>`geosite:tidal`<br>`geosite:soundcloud`<br>`geosite:deezer`<br>`geosite:bbc`<br>`geosite:iqiyi`<br>`geosite:hotstar`<br>`geosite:bahamut`<br>`geosite:tvb`<br>`geosite:kktv` | `_default` | `media` |
+| 8 | `PWS_Social` | PWS·社交平台 | `geosite:meta`<br>`geosite:twitter`<br>`geosite:reddit`<br>`geosite:tiktok` | `_default` | `social` |
+| 9 | `PWS_Games` | PWS·游戏平台 | `geosite:steam`<br>`geosite:epicgames`<br>`geosite:blizzard`<br>`geosite:nintendo`<br>`geosite:playstation`<br>`geosite:xbox`<br>`geosite:riot`<br>`geosite:ea`<br>`geosite:ubisoft`<br>`geosite:gog`<br>`geosite:rockstar`<br>`geosite:activision-blizzard` | `_default` | `games` |
+| 10 | `PWS_Payment` | PWS·支付/加密 | `geosite:paypal`<br>`geosite:binance`<br>`geosite:category-cryptocurrency` | `_default` | `payment` |
+| 11 | `PWS_Google` | PWS·Google | `geosite:google` | `_default` | `google` |
+| 12 | `PWS_Microsoft` | PWS·Microsoft | `geosite:microsoft`<br>`geosite:microsoft-dev`<br>`geosite:bing`<br>`geosite:azure`<br>`geosite:onedrive` | `_default` | `microsoft` |
+| 13 | `PWS_Apple` | PWS·Apple | `geosite:apple`<br>`geosite:apple-tvplus`<br>`geosite:apple-music`<br>`geosite:apple-intelligence`<br>`geosite:icloudprivaterelay` | `_default` | `apple` |
+| 14 | `PWS_CN` | PWS·国内直连 | `geosite:cn`<br>`geosite:google-cn`<br>`geosite:apple-cn` | `_direct` | `cn` |
+| 15 | `PWS_Proxy` | PWS·GFW 代理 | `geosite:gfw` | `_default` | `proxy` |
+| 16 | `PWS_ProxyExtra` | PWS·境外全量（可选）（可选） | `geosite:geolocation-!cn` | `_default` | `proxy-extra` |
+| 17 | `PWS_CNIP` | PWS·国内 IP 直连 | `geoip:cn` | `_direct` | `cnip` |
+| 18 | `PWS_BlockQUIC` | PWS·屏蔽 QUIC | `protocol=quic, udp/443` | `_blackhole` | `-` |
+
+分流节点的 `default_node`（兜底）= `--node` 指定的出口节点，等价于 Mihomo 版 `MATCH → Final`。
+想让 AI / 流媒体 / 社交走不同地区的节点：LuCI「节点列表 → 编辑 `pws-shunt`」，在分流规则表里把对应规则从「使用默认节点」改成具体节点即可，不用改文件。
+
+## 与 Mihomo / Shadowrocket 版的差异
+
+- **匹配内容换成 geosite/geoip 分类**：不是把 21 个 list 逐条搬进 PassWall，而是引用 MetaCubeX 维护的分类标签；分类本身每天随 MetaCubeX 更新。
+- **广告拦截弱一些**：MetaCubeX 的 `category-ads-all` + `category-ads-and-telemetry` 约 1 千余条，远小于 `ads-lite`（1.5 万条）。需要更狠的广告拦截：用 PassWall 自带广告拦截，或把 `ads-lite.list` 转成 `block_host` 放进 `/etc/passwall/rules/`。
+- **没有 PROCESS-NAME / IP-ASN 规则**：PassWall 分流规则没有对应字段（Telegram 的机房段改用 `geoip:telegram`）。
+- **Google / Apple 分类含中国可直连域名**：MetaCubeX 的 `geosite:google` 含 `google.cn` / `googleapis.cn` / `gstatic.cn`，`geosite:apple` 含 `apple.com.cn`；本规则与 Mihomo 版一样把 Google / Apple 排在 `cn` 之前，所以它们跟 Mihomo 版去向一致（走 Google / Apple 组）。
+- **`@属性` 标签未使用**：像 `geosite:category-games@cn` 这种带 `@` 的写法只有部分内核/geoview 支持，本规则只用普通标签。
+- **屏蔽 QUIC**：`PWS_BlockQUIC` 放在 `PWS_CNIP` 之后、兜底之前，与 Mihomo 版位置一致（只拦会落到兜底的 UDP/443）。Xray 依赖分流节点的 sniffing（`_shunt` 节点默认开）；Sing-Box 内核本身还会在用户规则后追加一条 QUIC 拒绝。
+- **Xray / sing-box 前缀语义差异已避开**：域名行一律显式写 `domain:` / `full:` / `geosite:`——PassWall 的 sing-box 实现会把裸域名当日志关键词（`domain_keyword`）而非后缀匹配，Xray 则当后缀匹配。
+
+## 更新与卸载
+
+```sh
+# 更新（重跑即更新规则 + 刷新分流节点选项，出口节点不变就传同一个 --node）
+sh /tmp/pws-install.sh --node <你的出口节点section>
+
+# 卸载
+sh /tmp/pws-install.sh --uninstall
+```
+
+## 校验
+
+仓库侧（开发机 / CI）：
+
+```bash
+python3 scripts/make_passwall.py            # 重新生成 dist/passwall/*
+python3 scripts/validate_passwall.py --coverage   # 下载/复用 MetaCubeX dat，校验所有标签存在 + 行格式 + 与 list 的覆盖率
+```
+
+`validate_passwall.py` 会解析 `geosite.dat` / `geoip.dat` 的真实标签表，逐个核对本配置引用的每个 `geosite:` / `geoip:` 名称（含 `@属性`）；标签不存在会直接报错退出。

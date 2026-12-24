@@ -1,6 +1,6 @@
 # 上游规则集调研报告
 
-> 调研时间：2026-12-23　|　数据来源：GitHub REST API + 仓库快照实测 + mihomo v1.19.35 内核校验
+> 调研时间：2026-12-23（第九节为 2026-12-24 追加）　|　数据来源：GitHub REST API + 仓库快照实测 + mihomo v1.19.35 / Xray 26.12.22 内核校验
 > 所有 star 数 / 更新时间 / 归档状态均为当日实测值，非记忆推断。
 
 ---
@@ -174,5 +174,69 @@ v1.19.35 直接报 `proxy group[0]: Korea: `use` or `proxies` missing`。策略�
 | Aethersailor/Custom_OpenClash_Rules | CC-BY-SA-4.0 |
 | SukkaW/Surge | AGPL-3.0 |
 | v2fly/domain-list-community | MIT |
+| MetaCubeX/meta-rules-dat（PassWall 的 GeoIP/GeoSite 数据） | GPL-3.0 |
 
 `dist/` 下的产物由上游派生，**仍受各自许可约束**；本仓库自身的脚本与配置为 MIT。发布前请确认各许可的署名与"相同方式共享"要求。
+
+---
+
+## 九、PassWall / PassWall2 适配（MetaCubeX Geo 数据源）
+
+PassWall 没有"规则集文件"这个概念：分流靠 uci 的 `config shunt_rules` 段加一个分流节点（`protocol '_shunt'`），域名匹配走 Xray/Sing-Box 的 `geosite:`、IP 走 `geoip:`。所以最省事的做法是直接引用 MetaCubeX 维护好的分类，而不是把前面 21 个 list 再逐条搬一遍。
+
+### 1. 上游数据实测（2026-12-24）
+
+| 项目 | 实测值 |
+|---|---|
+| 仓库 | [MetaCubeX/meta-rules-dat](https://github.com/MetaCubeX/meta-rules-dat)（GPL-3.0，默认分支 master） |
+| geoip.dat | 16,694,876 bytes，**261 个标签**（`CN` / `PRIVATE` / `TELEGRAM` / `GOOGLE` / `CLOUDFLARE` …） |
+| geosite.dat | 4,378,050 bytes，**1,573 个标签**（文件内全大写存储） |
+| GitHub 地址 | `https://github.com/MetaCubeX/meta-rules-dat/releases/latest/download/{geoip.dat,geosite.dat}`，同名 `.sha256sum` 存在（实测 HTTP 200） |
+| jsDelivr 镜像 | `https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@release/{geoip.dat,geosite.dat}`（含 `.sha256sum`） |
+| geosite 属性 | 10,628 条带属性域名，属性键 `ads`(4513) / `cn`(3279) / `telemetry`(1747) / `!cn`(1089) |
+
+PassWall 的 `rule_update.lua` 默认 Geo 地址是 Loyalsoldier 的 geoip/geosite；本仓库安装脚本把 `@global_rules[0].geoip_url` / `geosite_url` 改成 MetaCubeX 地址，并把 `geoip_update` / `geosite_update` 置 1（PassWall 出厂默认是 `0`，不打开就永远不更新）。geo 文件落在 `v2ray_location_asset`（默认 `/usr/share/v2ray/`），下载时会取同名 `.sha256sum` 校验。
+
+### 2. 从 PassWall 源码确认的实现细节
+
+- 规则是 uci `config shunt_rules '<id>'`，字段：`remarks` / `group` / `domain_list` / `ip_list` / `network`(`tcp,udp`|`tcp`|`udp`) / `port` / `protocol`（MultiValue：`http` `tls` `quic` `bittorrent`）。`remarks` 不能重复。
+- 分流节点是 `config nodes`，`option protocol '_shunt'`、`option type 'Xray'` 或 `'sing-box'`、`option shunt_group` 必须与规则的 `option group` **严格相等**（`util_xray.lua`：`if node["shunt_group"] ~= e.group then return end`）；每条规则的目标存在分流节点上的同名 option：`_direct` / `_blackhole` / `_default` / 具体节点 section 名，兜底是 `default_node`。
+- **裸域名语义不同**：`util_sing-box.lua` 把没有前缀的域名当 `domain_keyword`（子串匹配），Xray 当后缀匹配。所以生成的规则一律显式写 `domain:` / `full:` / `geosite:`。
+- **只有 `protocol` 的规则**：`util_xray.lua` 里没有域名/IP 的规则，只有 `protocol` 非空时才会生成（QUIC 拦截规则靠这个，必须带 `option protocol 'quic'`）。
+- `_shunt` 节点默认开 sniffing（`destOverride = {"http","tls","quic"}`），QUIC 协议识别依赖它；Sing-Box 内核会在用户规则后自己追加 QUIC/UDP443 拒绝规则。
+- Sing-Box 核心的 `geosite:` 靠 geoview（`check_geoview()` 要求 ≥ 0.1.10）把 geosite 转成 `.srs`；Xray 直接读 dat。缺失 geoview 时 Sing-Box 分流不可用。
+- 标签大小写：geoview 用 `strings.ToUpper` 匹配，Xray 实测大写 `geosite:GOOGLE` 也能通过；`@属性` 过滤（如 `geosite:category-games@cn`）只有 geoview/Sing-Box 侧支持，Xray 兼容性不确定，本仓库**不使用 `@` 标签**。
+- PassWall v1 与 PassWall2 的上述字段名与语义一致（两份源码分别核对过）。
+
+### 3. 引用标签（74 个 geosite + 3 个 geoip）与个人 list 的覆盖率
+
+`scripts/validate_passwall.py --coverage` 实测（域名口径，按 MetaCubeX 标签内容比对 `dist/rules/*.list`）：
+
+| 规则 | 个人 list 域名条目 | 被引用 geosite 标签覆盖 |
+|---|---:|---:|
+| `PWS_Private` | 143 | 94.4% |
+| `PWS_Ads` | 15,009 | **3.8%** |
+| `PWS_Adult` | 23 | 87.0% |
+| `PWS_NetworkTest` | 1,928 | 100.0% |
+| `PWS_AI` | 300 | 89.3% |
+| `PWS_Telegram` | 30 | 60.0% |
+| `PWS_Media` | 1,636 | 42.3% |
+| `PWS_Social` | 668 | 88.9% |
+| `PWS_Games` | 987 | 61.7% |
+| `PWS_Payment` | 482 | 67.0% |
+| `PWS_Google` | 85 | 98.8% |
+| `PWS_Microsoft` | 661 | 82.3% |
+| `PWS_Apple` | 147 | 92.5% |
+| `PWS_CN` | 114,787 | 96.6% |
+| `PWS_Proxy` | 7,975 | 55.2% |
+| `PWS_ProxyExtra`（可选） | 31,315 | 85.7% |
+
+结论：除了广告（MetaCubeX 广告类目只有约 1 千条，远小于 `ads-lite` 的 1.5 万条）与流媒体（个人 list 收录了大量播放/CDN 域名，geosite 的媒体标签更窄），其余分类覆盖率在 60%~100%。广告要更狠只能另走 PassWall 自带广告拦截或 `block_host`。
+
+### 4. 校验手段（都实际跑过）
+
+- `scripts/validate_passwall.py`：纯标准库解析 v2ray 二进制格式的 `geosite.dat` / `geoip.dat`，逐条核对引用的 74 + 3 个标签存在、`domain:` / `full:` / `regexp:` 行与 IP/CIDR 行格式、每条规则都有匹配条件，并比对 `dist/passwall/*` 与 `config/passwall.json` 的渲染结果（忽略生成时间戳），防止"改了配置忘了重新生成"。CI 用 `--refresh` 重新下载 dat。
+- 行尾：仓库根加了 `.gitattributes`，把 `dist/passwall/*` 与 `scripts/install-passwall.sh` 固定为 `eol=lf`——Windows 上 `core.autocrlf=true` 时不会把它们 checkout / 提交成 CRLF（路由器上 `sh` 与 `uci` 对 `\r` 零容忍）。
+- 真实内核：按 PassWall `util_xray.lua` 的语义把规则拼成 Xray routing 配置，用 **Xray 26.12.22 `xray run -test`** 针对 MetaCubeX dat 跑出 `Configuration OK.`（exit 0）；把某个 `geosite:` 换成不存在的标签、或 `geoip:` 换成不存在的名字，立刻 exit=23 失败（证明测试有牙齿）。
+- 安装脚本：`sh -n` / `bash -n` 语法检查通过；开发机上用 mock `uci` 把 `install.sh` 跑了 **60 项流程校验**（dry-run、完整安装、重跑幂等、缺 `--node`、非法节点名、`--core sing-box`、`--rules-only`、损坏规则文件回滚、jsdelivr 源、主节点 / ACL 引用保护下的卸载拒绝、正常卸载），全部通过——这一步抓出一个真 bug：`--rules-only` 原本会把已有的分流节点也删掉。
+- **尚未在真实 OpenWrt 路由器上实机跑过**：sniffing 是否按预期识别 QUIC、geoview 转 `.srs` 是否正常、`rule_update.lua` 首次拉取 MetaCubeX 大文件（geoip 16 MB）在路由器上的耗时与空间占用，都需要实机确认。

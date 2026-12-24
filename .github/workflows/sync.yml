@@ -25,6 +25,10 @@ jobs:
         shell: pwsh
         run: ./scripts/sync.ps1 -Refresh
 
+      - name: Regenerate PassWall rules
+        shell: bash
+        run: python3 scripts/make_passwall.py
+
       - name: Summary
         shell: bash
         run: |
