@@ -121,6 +121,7 @@ sh /tmp/pws-install.sh                        # 出口节点不用传；默认 -
 
 **🧭 DNS**
 - 默认走阿里/腾讯 DoH（`https://dns.alidns.com/dns-query` / `https://doh.pub/dns-query`），默认 DNS 用 223.5.5.5 / 119.29.29.29 明文解析（不被污染）。
+- `proxy-server-nameserver` 单独用 Cloudflare / Google DoH（`https://1.1.1.1/dns-query` / `https://8.8.8.8/dns-query`）解析节点服务器域名：节点域名一旦解析错，代理直接连不上；用 IP 形式的 DoH 还能避开「解析 DoH 域名」的引导问题。
 - fake-ip 排除清单引用 `fakeip-filter` 与 `trackers`，覆盖 NTP / STUN / 本地 / 连通性探测域名，避免拿到假 IP 后连不通。
 
 **🌐 CDN 兜底**
