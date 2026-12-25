@@ -44,13 +44,37 @@ jobs:
           sudo mv "$ASSET" /usr/local/bin/mihomo
           mihomo -v
 
-      - name: Regenerate multi-format rule sets (.yaml / .mrs / SHA256SUMS)
+      - name: Download sing-box core
         shell: bash
-        run: python3 scripts/make_formats.py --mihomo mihomo
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          # 用带 token 的 gh api 取版本号；release tag 带 v（v1.14.11），资产名不带 v
+          VER=$(gh api repos/SagerNet/sing-box/releases/latest --jq .tag_name)
+          echo "sing-box version: $VER"
+          NUM="${VER#v}"
+          ASSET="sing-box-${NUM}-linux-amd64.tar.gz"
+          curl -fsSL -o sing-box.tar.gz "https://github.com/SagerNet/sing-box/releases/download/${VER}/${ASSET}"
+          mkdir -p /tmp/sing-box-dl
+          tar -xzf sing-box.tar.gz -C /tmp/sing-box-dl
+          BIN=$(find /tmp/sing-box-dl -type f -name sing-box | head -n 1)
+          chmod +x "$BIN"
+          sudo mv "$BIN" /usr/local/bin/sing-box
+          sing-box version
 
-      - name: Validate regenerated Mihomo artifacts
+      - name: Regenerate multi-format rule sets (.yaml / .mrs / .json / .srs / SHA256SUMS)
         shell: bash
-        run: python3 scripts/validate_mihomo.py
+        run: python3 scripts/make_formats.py --mihomo mihomo --sing-box sing-box
+
+      - name: Validate regenerated Mihomo/sing-box artifacts
+        shell: bash
+        env:
+          FORMATS_CHECK_SUMS: "1"
+        run: |
+          set -e
+          python3 scripts/make_formats.py --mihomo mihomo --sing-box sing-box --check
+          python3 scripts/validate_mihomo.py
 
       - name: Prepare offline test config
         shell: bash

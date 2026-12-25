@@ -1,30 +1,38 @@
 #!/usr/bin/env python3
-"""把 dist/rules/*.list 转换成多格式产物（.yaml / .mrs / SHA256SUMS）。
+"""把 dist/rules/*.list 转换成多格式产物（.yaml / .mrs / .json / .srs / SHA256SUMS）。
 
 读:
   dist/rules/*.list      classical 文本规则集（唯一事实来源，由 scripts/sync.ps1 生成）
 
 写:
-  dist/rules/<name>.yaml    classical 行为 YAML 规则集（payload 列表），全部规则集
+  dist/rules/<name>.yaml    classical 行为的 YAML 规则集（payload 列表），全部规则集
   dist/rules/<name>.mrs     纯域名规则集的 domain 行为 MRS 二进制（由 mihomo 生成）
-  dist/rules/SHA256SUMS     以上 prod 文件的 SHA256 清单（sha256sum -c 兼容；.list/.yaml 按 LF 归一后哈希）
+  dist/rules/<name>.json    sing-box rule-set 源格式（version 2，sing-box >= 1.10），全部规则集
+  dist/rules/<name>.srs     sing-box rule-set 二进制（由 sing-box rule-set compile 生成同名 .json）
+  dist/rules/SHA256SUMS     以上全部文件的 SHA256 清单（sha256sum -c 兼容；.list/.yaml/.json 按 LF 归一后哈希）
 
 MRS 只支持 domain / ipcidr 两种行为（mihomo convert-ruleset 对 classical 会 panic），
 所以只有「全部条目为 DOMAIN / DOMAIN-SUFFIX」的规则集才生成 .mrs，混合规则集只有 .yaml。
 domain 文本语法：DOMAIN-SUFFIX,x -> +.x；DOMAIN,x -> x（mihomo 把裸域当精确匹配）。
 
-用法:
-  python3 scripts/make_formats.py --mihomo /usr/local/bin/mihomo
-  python3 scripts/make_formats.py --mihomo /usr/local/bin/mihomo --check
+sing-box 的 headless rule 字段与 classical 类型的对应关系见 SINGBOX_FIELDS：
+  DOMAIN -> domain，DOMAIN-SUFFIX -> domain_suffix，DOMAIN-KEYWORD -> domain_keyword，
+  IP-CIDR / IP-CIDR6 -> ip_cidr，PROCESS-NAME -> process_name。
+sing-box rule-set 没有 IP-ASN / GEOIP 字段，这两类条目会被跳过并在构建时打印每集跳过数。
 
---check 不写任何文件：逐条比对已提交的 .yaml 是否等于由 .list 派生的文本，
-并用 mihomo 把 .mrs 导出回文本后做集合比对（不依赖压缩字节，mihomo 版本升级也不会误报）。
-未提供 mihomo 时 --check 只检查 .mrs 是否存在且非空。
+用法:
+  python3 scripts/make_formats.py --mihomo /usr/local/bin/mihomo --sing-box /usr/local/bin/sing-box
+  python3 scripts/make_formats.py --mihomo /usr/local/bin/mihomo --sing-box /usr/local/bin/sing-box --check
+
+--check 不写任何文件：逐条比对已提交的 .yaml / .json 是否等于由 .list 派生的文本，
+用 mihomo 把 .mrs 导出回文本做集合比对、用 sing-box 把 .srs 反编译后与 .json 的规则集合比对
+（都不依赖压缩字节，内核版本升级也不会误报）。未提供内核时只检查对应二进制产物存在且文件头正确。
 """
 from __future__ import annotations
 
 import argparse
 import hashlib
+import ipaddress
 import json
 import os
 import shutil
@@ -36,7 +44,21 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 RULES_DIR = ROOT / "dist" / "rules"
 SUM_FILE = "SHA256SUMS"
-RULE_EXTS = (".list", ".yaml", ".mrs")
+RULE_EXTS = (".list", ".yaml", ".mrs", ".json", ".srs")
+
+# sing-box 源格式版本：2 = sing-box 1.10 引入（本仓库只用具版本 1 起就有的字段，取 2 兼容 1.10+）
+SINGBOX_VERSION = 2
+# classical 类型 -> sing-box headless rule 字段（值为 None 表示 sing-box 无法表达，跳过）
+SINGBOX_FIELDS = {
+    "DOMAIN": "domain",
+    "DOMAIN-SUFFIX": "domain_suffix",
+    "DOMAIN-KEYWORD": "domain_keyword",
+    "IP-CIDR": "ip_cidr",
+    "IP-CIDR6": "ip_cidr",
+    "PROCESS-NAME": "process_name",
+}
+# 输出时每个字段一条 rule，顺序固定，保证本地与 CI 产出完全一致
+SINGBOX_FIELD_ORDER = ("domain", "domain_suffix", "domain_keyword", "ip_cidr", "process_name")
 
 
 def read_entries(path: Path) -> list[str]:
@@ -47,6 +69,14 @@ def read_entries(path: Path) -> list[str]:
         if s and not s.startswith("#"):
             out.append(s)
     return out
+
+
+def split_entry(entry: str) -> tuple[str, str]:
+    """拆分 classical 规则行：'TYPE,VALUE[,no-resolve]' -> ('TYPE', 'VALUE')。"""
+    parts = entry.split(",")
+    tp = parts[0].strip()
+    val = parts[1].strip() if len(parts) > 1 else ""
+    return tp, val
 
 
 def yaml_text(entries: list[str]) -> str:
@@ -74,18 +104,90 @@ def domain_mrs_source(entries: list[str]) -> list[str] | None:
     return out or None
 
 
+def singbox_groups(entries: list[str]) -> tuple[list[tuple[str, list[str]]], dict[str, int]]:
+    """把 classical 条目归类成 sing-box headless rule 字段。
+
+    返回 ([(字段, 去重排序后的取值列表)] 按 SINGBOX_FIELD_ORDER 排序, 被跳过的类型计数)。
+    注意 sing-box 同一 rule 内多字段是 AND、rules 数组之间才是 OR，所以每个字段单独一条 rule。
+    """
+    buckets: dict[str, set[str]] = {f: set() for f in SINGBOX_FIELD_ORDER}
+    skipped: dict[str, int] = {}
+    for e in entries:
+        tp, val = split_entry(e)
+        field = SINGBOX_FIELDS.get(tp)
+        if field is None or not val:
+            skipped[tp] = skipped.get(tp, 0) + 1
+            continue
+        buckets[field].add(val)
+    groups = [(f, sorted(buckets[f])) for f in SINGBOX_FIELD_ORDER if buckets[f]]
+    return groups, skipped
+
+
+def singbox_json_text(entries: list[str]) -> str:
+    """sing-box 源格式 rule-set JSON（version 2）。字段与取值都排序，输出字节稳定。"""
+    groups, _ = singbox_groups(entries)
+    obj = {
+        "version": SINGBOX_VERSION,
+        "rules": [{field: values} for field, values in groups],
+    }
+    return json.dumps(obj, ensure_ascii=False, indent=2) + "\n"
+
+
+def collapse_cidrs(values) -> tuple:
+    """把一组 CIDR 折叠成最小等价网络列表（合并相邻/重叠前缀）。
+
+    sing-box 编译 .srs 时会把相邻 CIDR 合并（例如 .96/32 + .97/32 -> .96/31），
+    反编译得到的字符串集合因此与源 JSON 不同，但覆盖的 IP 完全一致。
+    """
+    v4, v6 = [], []
+    for v in values:
+        net = ipaddress.ip_network(v, strict=False)
+        (v4 if net.version == 4 else v6).append(net)
+    return (
+        tuple(str(n) for n in ipaddress.collapse_addresses(v4)),
+        tuple(str(n) for n in ipaddress.collapse_addresses(v6)),
+    )
+
+
+def canonical_rule_set(rs: dict) -> tuple:
+    """把规则集规范化为可比较结构（忽略单值数组/标量、顺序、默认 invert 与 CIDR 合并）。
+
+    sing-box 反编译会把单值数组写成标量、重新排序数组元素并合并相邻 CIDR，
+    所以不能直接比文本；这里按字段归并后：ip_cidr 比较等价网络集合，其余字段比较取值集合。
+    多字段规则（AND 语义）原样保留为字符串，避免把 AND 误当 OR。
+    """
+    fields: dict[str, set[str]] = {}
+    multi: list[str] = []
+    for rule in rs.get("rules") or []:
+        if not isinstance(rule, dict):
+            multi.append(json.dumps(rule, sort_keys=True, ensure_ascii=False))
+            continue
+        keys = sorted(k for k in rule if not (k == "invert" and rule[k] is False))
+        if len(keys) != 1:
+            multi.append(json.dumps(rule, sort_keys=True, ensure_ascii=False))
+            continue
+        key = keys[0]
+        raw = rule[key]
+        vals = raw if isinstance(raw, list) else [raw]
+        fields.setdefault(key, set()).update(str(x) for x in vals)
+    out = {}
+    for key, vals in fields.items():
+        out[key] = collapse_cidrs(sorted(vals)) if key == "ip_cidr" else tuple(sorted(vals))
+    return (str(rs.get("version")), tuple(sorted(out.items())), tuple(sorted(multi)))
+
+
 def rule_names() -> list[str]:
     return sorted(p.stem for p in RULES_DIR.glob("*.list"))
 
 
 def file_sha256(path: Path) -> str:
-    """对文本产物（.list / .yaml）按 LF 归一后再哈希。
+    """对文本产物（.list / .yaml / .json）按 LF 归一后再哈希。
 
-    Windows 上 core.autocrlf=true 会把工作区的 .list / .yaml 检出成 CRLF，而仓库索引、
+    Windows 上 core.autocrlf=true 会把工作区的 .list / .yaml / .json 检出成 CRLF，而仓库索引、
     GitHub raw、Release 资产都是 LF；归一后本地与 CI 得到的哈希一致。
     """
     data = path.read_bytes()
-    if path.suffix in (".list", ".yaml"):
+    if path.suffix in (".list", ".yaml", ".json"):
         data = data.replace(b"\r\n", b"\n")
     return hashlib.sha256(data).hexdigest()
 
@@ -105,6 +207,15 @@ def find_mihomo(explicit: str | None) -> str | None:
     if env:
         return env
     return shutil.which("mihomo")
+
+
+def find_sing_box(explicit: str | None) -> str | None:
+    if explicit:
+        return explicit
+    env = os.environ.get("SING_BOX")
+    if env:
+        return env
+    return shutil.which("sing-box")
 
 
 def run_convert(mihomo: str, behavior: str, fmt: str, src: Path, dst: Path) -> None:
@@ -146,7 +257,46 @@ def build_mrs(mihomo: str, name: str, src_lines: list[str], dst: Path) -> None:
         dst.write_bytes(tmp_mrs.read_bytes())
 
 
-def do_build(mihomo: str | None) -> int:
+def run_sing_box(sing_box: str, args: list[str]) -> None:
+    proc = subprocess.run(
+        [sing_box, "rule-set", *args],
+        capture_output=True,
+        text=True,
+    )
+    if proc.returncode != 0:
+        raise RuntimeError(
+            "sing-box rule-set %s 失败: %s"
+            % (args[0], (proc.stderr or proc.stdout or "").strip()[:400])
+        )
+
+
+def compile_srs(sing_box: str, name: str, json_text: str, dst: Path) -> None:
+    """把源格式 JSON 编译成 .srs，并反编译回读校验规则集合一致。"""
+    expected = canonical_rule_set(json.loads(json_text))
+    with tempfile.TemporaryDirectory() as td:
+        src = Path(td) / "source.json"
+        src.write_text(json_text, encoding="utf-8", newline="\n")
+        tmp_srs = Path(td) / "out.srs"
+        run_sing_box(sing_box, ["compile", "--output", str(tmp_srs), str(src)])
+        if not tmp_srs.exists() or tmp_srs.stat().st_size == 0:
+            raise RuntimeError("sing-box 没有产出 %s.srs" % name)
+        actual = canonical_rule_set(decompile_srs(sing_box, tmp_srs))
+        if actual != expected:
+            raise RuntimeError("%s.srs 反编译后与同名 .json 的规则集合不一致" % name)
+        dst.write_bytes(tmp_srs.read_bytes())
+
+
+def decompile_srs(sing_box: str, srs: Path) -> dict:
+    """把 .srs 反编译成源格式 JSON 对象（sing-box rule-set decompile）。"""
+    with tempfile.TemporaryDirectory() as td:
+        out = Path(td) / "decompiled.json"
+        run_sing_box(sing_box, ["decompile", "--output", str(out), str(srs)])
+        if not out.exists():
+            raise RuntimeError("sing-box 没有反编译出 %s 的内容" % srs.name)
+        return json.loads(out.read_text(encoding="utf-8"))
+
+
+def do_build(mihomo: str | None, sing_box: str | None) -> int:
     names = rule_names()
     if not names:
         print("[make_formats] dist/rules 下没有 .list 文件")
@@ -156,8 +306,11 @@ def do_build(mihomo: str | None) -> int:
     if needed_mrs and not mihomo:
         print("[make_formats] 生成 .mrs 需要 mihomo：请用 --mihomo <path> 或把 mihomo 放进 PATH")
         return 1
+    if not sing_box:
+        print("[make_formats] 生成 .json / .srs 需要 sing-box：请用 --sing-box <path> 或把 sing-box 放进 PATH")
+        return 1
 
-    yaml_n = mrs_n = 0
+    yaml_n = mrs_n = srs_n = skipped_total = 0
     for name in names:
         entries = read_entries(RULES_DIR / (name + ".list"))
         (RULES_DIR / (name + ".yaml")).write_text(yaml_text(entries), encoding="utf-8", newline="\n")
@@ -172,22 +325,44 @@ def do_build(mihomo: str | None) -> int:
             mrs_path.unlink()
             print("[make_formats] 删除不再适用的 %s.mrs（该集不是纯域名规则集）" % name)
 
+        json_text = singbox_json_text(entries)
+        (RULES_DIR / (name + ".json")).write_text(json_text, encoding="utf-8", newline="\n")
+        compile_srs(sing_box, name, json_text, RULES_DIR / (name + ".srs"))
+        srs_n += 1
+
+        _, skipped = singbox_groups(entries)
+        if skipped:
+            skipped_total += sum(skipped.values())
+            detail = ", ".join("%s=%d" % kv for kv in sorted(skipped.items()))
+            print(
+                "[make_formats] %s: sing-box rule-set 无法表达，跳过 %d 条（%s）"
+                % (name, sum(skipped.values()), detail)
+            )
+
     (RULES_DIR / SUM_FILE).write_text(sha256sums_text(), encoding="utf-8", newline="\n")
     print(
-        "[make_formats] 写出 %d 个 .yaml、%d 个 .mrs、1 个 %s（%d 个规则集）"
-        % (yaml_n, mrs_n, SUM_FILE, len(names))
+        "[make_formats] 写出 %d 个 .yaml、%d 个 .mrs、%d 个 .json、%d 个 .srs、1 个 %s（%d 个规则集%s）"
+        % (
+            yaml_n,
+            mrs_n,
+            srs_n,
+            srs_n,
+            SUM_FILE,
+            len(names),
+            "；sing-box 共跳过 %d 条 IP-ASN/GEOIP" % skipped_total if skipped_total else "",
+        )
     )
     return 0
 
 
-def do_check(mihomo: str | None) -> int:
+def do_check(mihomo: str | None, sing_box: str | None) -> int:
     errors: list[str] = []
     names = rule_names()
     if not names:
         print("[make_formats] dist/rules 下没有 .list 文件")
         return 1
 
-    yaml_n = mrs_n = 0
+    yaml_n = mrs_n = srs_n = 0
     for name in names:
         entries = read_entries(RULES_DIR / (name + ".list"))
         yaml_path = RULES_DIR / (name + ".yaml")
@@ -204,25 +379,58 @@ def do_check(mihomo: str | None) -> int:
         if src_lines:
             if not mrs_path.exists():
                 errors.append("%s.mrs 缺失（纯域名集应由 make_formats.py 生成）" % name)
-                continue
-            if mrs_path.stat().st_size == 0:
+            elif mrs_path.stat().st_size == 0:
                 errors.append("%s.mrs 为空文件" % name)
-                continue
-            if mihomo:
+            elif mihomo:
                 try:
                     exported = export_mrs(mihomo, mrs_path)
                 except RuntimeError as exc:
                     errors.append("%s.mrs 无法被 mihomo 解析: %s" % (name, exc))
-                    continue
-                if set(exported) != set(src_lines):
-                    errors.append(
-                        "%s.mrs 与 %s.list 不一致（源 %d 条，mrs 导出 %d 条）"
-                        % (name, name, len(src_lines), len(exported))
-                    )
-                    continue
-            mrs_n += 1
+                else:
+                    if set(exported) != set(src_lines):
+                        errors.append(
+                            "%s.mrs 与 %s.list 不一致（源 %d 条，mrs 导出 %d 条）"
+                            % (name, name, len(src_lines), len(exported))
+                        )
+                    else:
+                        mrs_n += 1
+            else:
+                mrs_n += 1
         elif mrs_path.exists():
             errors.append("%s.mrs 不应存在（该集不是纯域名规则集）" % name)
+
+        json_path = RULES_DIR / (name + ".json")
+        expected_json = singbox_json_text(entries)
+        if not json_path.exists():
+            errors.append("%s.json 缺失（应由 make_formats.py 生成）" % name)
+        elif json_path.read_text(encoding="utf-8") != expected_json:
+            errors.append("%s.json 与 %s.list 不一致（需重跑 make_formats.py）" % (name, name))
+        elif not sing_box:
+            srs_path = RULES_DIR / (name + ".srs")
+            if not srs_path.exists():
+                errors.append("%s.srs 缺失（应由 make_formats.py 生成）" % name)
+            elif srs_path.stat().st_size == 0:
+                errors.append("%s.srs 为空文件" % name)
+            elif not srs_path.read_bytes().startswith(b"SRS"):
+                errors.append("%s.srs 文件头不是 SRS" % name)
+            else:
+                srs_n += 1
+        else:
+            srs_path = RULES_DIR / (name + ".srs")
+            if not srs_path.exists():
+                errors.append("%s.srs 缺失（应由 make_formats.py 生成）" % name)
+            elif srs_path.stat().st_size == 0:
+                errors.append("%s.srs 为空文件" % name)
+            else:
+                try:
+                    actual = canonical_rule_set(decompile_srs(sing_box, srs_path))
+                except RuntimeError as exc:
+                    errors.append("%s.srs 无法被 sing-box 解析: %s" % (name, exc))
+                else:
+                    if actual != canonical_rule_set(json.loads(expected_json)):
+                        errors.append("%s.srs 与 %s.json 的规则集合不一致" % (name, name))
+                    else:
+                        srs_n += 1
 
     expected_sums = sha256sums_text()
     sums_path = RULES_DIR / SUM_FILE
@@ -240,8 +448,13 @@ def do_check(mihomo: str | None) -> int:
             print("  ✗ " + e)
         return 1
     print(
-        "[make_formats] 校验通过 ✓ (yaml=%d, mrs=%d%s)"
-        % (yaml_n, mrs_n, ", mihomo" if mihomo else ", 未提供 mihomo 仅做存在性检查")
+        "[make_formats] 校验通过 ✓ (yaml=%d, mrs=%d, srs=%d%s)"
+        % (
+            yaml_n,
+            mrs_n,
+            srs_n,
+            "" if (mihomo and sing_box) else ", 部分内核未提供仅做存在性检查",
+        )
     )
     return 0
 
@@ -249,10 +462,12 @@ def do_check(mihomo: str | None) -> int:
 def main() -> int:
     ap = argparse.ArgumentParser(description="生成/校验多格式规则集产物")
     ap.add_argument("--mihomo", help="mihomo 可执行文件路径（默认取 PATH 里的 mihomo 或环境变量 MIHOMO）")
+    ap.add_argument("--sing-box", help="sing-box 可执行文件路径（默认取 PATH 里的 sing-box 或环境变量 SING_BOX）")
     ap.add_argument("--check", action="store_true", help="只校验已提交产物，不写文件")
     args = ap.parse_args()
     mihomo = find_mihomo(args.mihomo)
-    return do_check(mihomo) if args.check else do_build(mihomo)
+    sing_box = find_sing_box(args.sing_box)
+    return do_check(mihomo, sing_box) if args.check else do_build(mihomo, sing_box)
 
 
 if __name__ == "__main__":

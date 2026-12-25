@@ -17,7 +17,9 @@
   6. profile.full.yaml / profile.fallback.yaml == make_templates.build_variant_texts() 的派生结果；
      policy.json 里 Other 的排除正则 == build_other_filter(groups)（防止地区组与 Other 脱节）
   7. 多格式产物：dist/rules/<name>.yaml == 由 <name>.list 派生的 classical YAML；
-     纯域名集必须有非空 <name>.mrs、其余集不得有 .mrs；dist/rules/SHA256SUMS == 当前文件哈希
+     纯域名集必须有非空 <name>.mrs、其余集不得有 .mrs；
+     全部规则集必须有 <name>.json == 由 <name>.list 派生的 sing-box 源格式（version 2）
+     与非空 <name>.srs（文件头为 SRS）；dist/rules/SHA256SUMS == 当前文件哈希
 
 不联网、只读；不触碰 dist/passwall。用法: python3 scripts/validate_mihomo.py
 """
@@ -382,8 +384,14 @@ def main() -> int:
                 f"（应运行 scripts/make_templates.py）；" + diff_hint(exp_lines, act_lines)
             )
 
-    # 7) 多格式产物：dist/rules/<name>.yaml / <name>.mrs / SHA256SUMS
-    from make_formats import domain_mrs_source, read_entries, sha256sums_text, yaml_text  # 延迟导入
+    # 7) 多格式产物：dist/rules/<name>.yaml / <name>.mrs / <name>.json / <name>.srs / SHA256SUMS
+    from make_formats import (  # 延迟导入
+        domain_mrs_source,
+        read_entries,
+        sha256sums_text,
+        singbox_json_text,
+        yaml_text,
+    )
 
     rules_dir = ROOT / "dist" / "rules"
     for p in policy.get("providers", []):
@@ -404,6 +412,19 @@ def main() -> int:
             errors.append(f"dist/rules/{rname}.mrs 缺失或为空（应运行 scripts/make_formats.py）")
         if not is_domain_only and mrs_path.exists():
             errors.append(f"dist/rules/{rname}.mrs 不应存在（{rname} 不是纯域名规则集）")
+
+        json_path = rules_dir / (rname + ".json")
+        if not json_path.exists():
+            errors.append(f"dist/rules/{rname}.json 缺失（应运行 scripts/make_formats.py）")
+        elif json_path.read_text(encoding="utf-8") != singbox_json_text(entries):
+            errors.append(
+                f"dist/rules/{rname}.json 与 {rname}.list 不一致（应运行 scripts/make_formats.py）"
+            )
+        srs_path = rules_dir / (rname + ".srs")
+        if not srs_path.exists() or srs_path.stat().st_size == 0:
+            errors.append(f"dist/rules/{rname}.srs 缺失或为空（应运行 scripts/make_formats.py）")
+        elif not srs_path.read_bytes().startswith(b"SRS"):
+            errors.append(f"dist/rules/{rname}.srs 文件头不是 SRS（应运行 scripts/make_formats.py）")
 
     sums_path = rules_dir / "SHA256SUMS"
     if not sums_path.exists():

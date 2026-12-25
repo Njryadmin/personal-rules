@@ -43,9 +43,28 @@ jobs:
           sudo mv "$ASSET" /usr/local/bin/mihomo
           mihomo -v
 
-      - name: Generate multi-format rule sets (.yaml / .mrs / SHA256SUMS)
+      - name: Download sing-box core
         shell: bash
-        run: python3 scripts/make_formats.py --mihomo mihomo
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          # 用带 token 的 gh api 取版本号；release tag 带 v（v1.14.11），资产名不带 v
+          VER=$(gh api repos/SagerNet/sing-box/releases/latest --jq .tag_name)
+          echo "sing-box version: $VER"
+          NUM="${VER#v}"
+          ASSET="sing-box-${NUM}-linux-amd64.tar.gz"
+          curl -fsSL -o sing-box.tar.gz "https://github.com/SagerNet/sing-box/releases/download/${VER}/${ASSET}"
+          mkdir -p /tmp/sing-box-dl
+          tar -xzf sing-box.tar.gz -C /tmp/sing-box-dl
+          BIN=$(find /tmp/sing-box-dl -type f -name sing-box | head -n 1)
+          chmod +x "$BIN"
+          sudo mv "$BIN" /usr/local/bin/sing-box
+          sing-box version
+
+      - name: Generate multi-format rule sets (.yaml / .mrs / .json / .srs / SHA256SUMS)
+        shell: bash
+        run: python3 scripts/make_formats.py --mihomo mihomo --sing-box sing-box
 
       - name: Render extra Mihomo templates
         shell: bash
@@ -128,9 +147,9 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -e
-          # 每次都重建 latest release（tag 同名）：资产为 dist/rules 下的 .list / .yaml / .mrs / SHA256SUMS
+          # 每次都重建 latest release（tag 同名）：资产为 dist/rules 下的 .list / .yaml / .mrs / .json / .srs / SHA256SUMS
           gh release delete latest --cleanup-tag -y >/dev/null 2>&1 || true
           gh release create latest \
             --title "personal-rules 多格式规则集" \
-            --notes "由 sync.yml 自动生成：.list（classical 文本）/ .yaml（classical YAML）/ .mrs（纯域名集，domain 行为）/ SHA256SUMS。仓库：https://github.com/${GITHUB_REPOSITORY}" \
-            dist/rules/*.list dist/rules/*.yaml dist/rules/*.mrs dist/rules/SHA256SUMS
+            --notes "由 sync.yml 自动生成：.list（classical 文本）/ .yaml（classical YAML）/ .mrs（纯域名集，domain 行为）/ .json 与 .srs（sing-box rule-set：源格式与二进制）/ SHA256SUMS。仓库：https://github.com/${GITHUB_REPOSITORY}" \
+            dist/rules/*.list dist/rules/*.yaml dist/rules/*.mrs dist/rules/*.json dist/rules/*.srs dist/rules/SHA256SUMS

@@ -1,0 +1,37 @@
+{
+  "version": 2,
+  "rules": [
+    {
+      "domain_suffix": [
+        "8teenxxx.com",
+        "ahcdn.com",
+        "bcvcdn.com",
+        "chaturbate.com",
+        "dditscdn.com",
+        "jable.tv",
+        "mushroomtrack.com",
+        "phncdn.com",
+        "phprcdn.com",
+        "pornhub.com",
+        "pornhubpremium.com",
+        "rdtcdn.com",
+        "redtube.com",
+        "sb-cd.com",
+        "spankbang.com",
+        "t66y.com",
+        "t66ymirror.com",
+        "xhamster.com",
+        "xnxx-cdn.com",
+        "xnxx.com",
+        "xvideos-cdn.com",
+        "xvideos.com",
+        "ypncdn.com"
+      ]
+    },
+    {
+      "domain_keyword": [
+        "porn"
+      ]
+    }
+  ]
+}

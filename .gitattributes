@@ -1,7 +1,9 @@
 # 路由器上直接 sh / uci 读取的文件必须保持 LF（避免 Windows 上 core.autocrlf=true 把它们 checkout 成 CRLF）
 dist/passwall/* text eol=lf
 scripts/install-passwall.sh text eol=lf
-# 多格式规则集产物：MRS 是二进制（不能被 autocrlf 改写），YAML 与 SHA256SUMS 固定 LF
+# 多格式规则集产物：MRS / SRS 是二进制（不能被 autocrlf 改写），YAML / JSON / SHA256SUMS 固定 LF
 dist/rules/*.mrs binary
+dist/rules/*.srs binary
 dist/rules/*.yaml text eol=lf
+dist/rules/*.json text eol=lf
 dist/rules/SHA256SUMS text eol=lf
