@@ -1,7 +1,7 @@
 # PassWall / PassWall2 分流规则（MetaCubeX Geo 数据源）
 
 > 由 `scripts/make_passwall.py` 从 `config/passwall.json` 生成，勿手改。
-> 生成时间（UTC）：2026-12-25 19:50 UTC
+> 生成时间（UTC）：2026-12-25 20:06 UTC
 
 面向 OpenWrt **PassWall / PassWall2** 的 Sing-Box / Xray 分流规则：19 条 `config shunt_rules`（启用 18 条，可选 1 条），全部挂在规则组 `PWS` 下；匹配内容引用 **MetaCubeX/meta-rules-dat** 维护的 `geosite:` / `geoip:` 分类。
 

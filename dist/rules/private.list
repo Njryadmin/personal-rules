@@ -3,7 +3,7 @@
 # upstream: ACL4SSR/ACL4SSR, Aethersailor/Custom_OpenClash_Rules, DustinWin/ruleset_geodata, Loyalsoldier/clash-rules, Repcz/Tool
 # entries: 176
 # format: classical (DOMAIN-SUFFIX / DOMAIN / DOMAIN-KEYWORD / IP-CIDR / IP-CIDR6 / IP-ASN ...)
-# generated: 2026-12-25 19:49:44 UTC
+# generated: 2026-12-25 20:06:15 UTC
 # note: DustinWin / Repcz / Loyalsoldier / ACL4SSR
 DOMAIN,instant.arubanetworks.com
 DOMAIN,router.asus.com

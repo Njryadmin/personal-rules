@@ -3,7 +3,7 @@
 # upstream: ACL4SSR/ACL4SSR, Repcz/Tool
 # entries: 15142
 # format: classical (DOMAIN-SUFFIX / DOMAIN / DOMAIN-KEYWORD / IP-CIDR / IP-CIDR6 / IP-ASN ...)
-# generated: 2026-12-25 19:49:44 UTC
+# generated: 2026-12-25 20:06:15 UTC
 # note: Repcz / ACL4SSR
 DOMAIN,118.89.204.198
 DOMAIN,25e87c0802f91cf8cgg.6uzxtlv.cn

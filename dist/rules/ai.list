@@ -3,7 +3,7 @@
 # upstream: blackmatrix7/ios_rule_script, DustinWin/ruleset_geodata, Repcz/Tool
 # entries: 313
 # format: classical (DOMAIN-SUFFIX / DOMAIN / DOMAIN-KEYWORD / IP-CIDR / IP-CIDR6 / IP-ASN ...)
-# generated: 2026-12-25 19:49:44 UTC
+# generated: 2026-12-25 20:06:15 UTC
 # note: DustinWin / Repcz / blackmatrix7
 DOMAIN,ai.google.dev
 DOMAIN,aicode.googleapis.com
