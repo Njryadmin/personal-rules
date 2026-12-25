@@ -85,9 +85,27 @@ git add -A && git commit -m "init" && git push
 | `<name>.mrs` | domain / mrs | 仅纯域名集：`cn-lite`、`fakeip-filter`、`microsoft`、`networktest`、`trackers` | 二进制，由 mihomo `convert-ruleset domain text` 生成 |
 | `<name>.json` | sing-box / source | 全部 21 集 | sing-box rule-set 源格式（`"version": 2`，sing-box ≥ 1.10），由 `.list` 逐条映射 |
 | `<name>.srs` | sing-box / binary | 全部 21 集 | 由 `sing-box rule-set compile` 把同名 `.json` 编译出的二进制 |
-| `SHA256SUMS` | — | 以上全部文件 | `sha256sum -c SHA256SUMS` 校验（`.list`/`.yaml`/`.json` 按 LF 归一后的哈希） |
+| `parts/<name>.domain.mrs` | domain / mrs | 16 个混合集 | 拆分产物：域名部分 |
+| `parts/<name>.ipcidr.mrs` | ipcidr / mrs | 含网段的混合集 | 拆分产物：网段部分（匹配前解析目的 IP） |
+| `parts/<name>.ipcidr-nr.mrs` | ipcidr / mrs | 含网段的混合集 | 拆分产物：网段部分（只按已知目的 IP 匹配） |
+| `parts/<name>.rest.list` | classical / text | 16 个混合集 | 拆分产物：其余条目 |
+| `SHA256SUMS` | — | 以上全部文件 | `sha256sum -c SHA256SUMS` 校验（`.list`/`.yaml`/`.json` 按 LF 归一后的哈希）；Release 里资产是平铺的，用 `sha256sum -c --ignore-missing SHA256SUMS` 可跳过未下载的文件 |
 
-- ⚠️ **MRS 只支持 `domain` / `ipcidr` 两种行为**（mihomo `convert-ruleset` 对 classical 会 panic）。21 个集里只有 5 个纯域名集能转 `.mrs`；其余 16 个含 `DOMAIN-KEYWORD` / `IP-ASN` / `PROCESS-NAME` 等混合条目，只提供 `.list` / `.yaml` / `.json` / `.srs`。
+- ⚠️ **MRS 只支持 `domain` / `ipcidr` 两种行为**（mihomo `convert-ruleset` 对 classical 会 panic）。21 个集里只有 5 个纯域名集能整集转 `.mrs`；其余 16 个含 `DOMAIN-KEYWORD` / `IP-ASN` / `PROCESS-NAME` 等混合条目，整集只能给 `.list` / `.yaml` / `.json` / `.srs`。
+
+- 🧩 **混合集的拆分产物**（`dist/rules/parts/`，mihomo 专用）：把一个混合规则集按语义拆成几份，让 mihomo 直接吃二进制，避免整集 classical 文本的下载体积与逐条扫描开销。
+
+  | 产物 | 行为 | 来源条目 | 对应的 RULE-SET |
+  |---|---|---|---|
+  | `<name>.domain.mrs` | `domain` | `DOMAIN,x` → `x`；`DOMAIN-SUFFIX,x` → `+.x` | `RULE-SET,<name>-domain,<target>` |
+  | `<name>.ipcidr.mrs` | `ipcidr` | 不带 `no-resolve` 的 `IP-CIDR` / `IP-CIDR6` | `RULE-SET,<name>-ipcidr,<target>` |
+  | `<name>.ipcidr-nr.mrs` | `ipcidr` | 带 `no-resolve` 的 `IP-CIDR` / `IP-CIDR6` | `RULE-SET,<name>-ipcidr-nr,<target>,no-resolve` |
+  | `<name>.rest.list` | `classical` | `DOMAIN-KEYWORD` / `IP-ASN` / `PROCESS-NAME` / `GEOIP` 与 MRS 不接受的域名 | `RULE-SET,<name>-rest,<target>` |
+
+  - **拆分不改变路由结果**：几个 part 用的是同一个 target，classical 里「命中集合内任意一条就命中」等价于「命中任意一个 part」。
+  - **`ipcidr` 与 `ipcidr-nr` 不能混用**：mihomo 匹配 ipcidr 规则集前会解析目的 IP，除非 RULE-SET 带 `no-resolve`。classical 的 `IP-CIDR,…,no-resolve` 因此必须配 `no-resolve` 的 RULE-SET，否则语义从「只看已知 IP」变成「解析后比对」。
+  - **条目数守恒**：四个 part 的条目数之和恒等于 `.list` 的条目数；表达不了的条目（例如带通配符的 `DOMAIN-SUFFIX,a*.x.com`）退回 `rest.list`，不会被丢弃。
+  - **体积**：`ads` 从 9,174,759 B 的 classical 文本降到 2,383,787 B（-74%）；`cn` 从 3,205,923 B 降到 566,843 B（-82%）；`cnip` 从 517,445 B 降到 119,299 B（-77%）。
 
 🔁 **sing-box 映射**（`.list` → headless rule 字段；同一字段内多值 OR，不同字段分属不同 rule 也是 OR）：
 
@@ -103,7 +121,7 @@ git add -A && git commit -m "init" && git push
 
 - 🧮 **`ip_cidr` 合并**：sing-box 的 `.json` / `.srs` 会把 `IP-CIDR` / `IP-CIDR6` 与 ASN 展开的前缀规范化（主机位按掩码、IPv6 小写）并合并相邻/重叠前缀（与 sing-box 对 `ip_cidr` 的匹配语义一致），因此条目数通常少于 `.list`（例如 `cnip`：16,301 条 IP-CIDR + 5,076 个 ASN → 合并后 10,426 条）；覆盖的 IP 集合不变，含 ASN 的集只增不减。
 
-- 📦 **Release**：`https://github.com/Njryadmin/personal-rules/releases/latest`（`latest` 标签，每次同步重建；资产即上面的 `.list` / `.yaml` / `.mrs` / `.json` / `.srs` / `SHA256SUMS`，共 90 个文件）。同样的文件也可以走 `raw.githubusercontent.com` 或 `cdn.jsdelivr.net`。
+- 📦 **Release**：`https://github.com/Njryadmin/personal-rules/releases/latest`（`latest` 标签，每次同步重建；资产即上面的 `.list` / `.yaml` / `.mrs` / `.json` / `.srs` / `parts/` 下的拆分产物 / `SHA256SUMS`，共 141 个文件）。同样的文件也可以走 `raw.githubusercontent.com` 或 `cdn.jsdelivr.net`。
 
 Mihomo 用法示例（把 `profile.yaml` 里对应 provider 换掉即可）：
 
@@ -121,6 +139,34 @@ rule-providers:
     format: mrs
     path: ./ruleset/cn-lite.mrs
     url: "https://raw.githubusercontent.com/Njryadmin/personal-rules/main/dist/rules/cn-lite.mrs"
+```
+
+混合集的拆分用法（`ads` 为例：三个 part 用同一个 target，`ipcidr-nr` 必须带 `no-resolve`）：
+
+```yaml
+rule-providers:
+  ads-domain:
+    type: http
+    behavior: domain
+    format: mrs
+    path: ./ruleset/ads-domain.mrs
+    url: "https://raw.githubusercontent.com/Njryadmin/personal-rules/main/dist/rules/parts/ads.domain.mrs"
+  ads-ipcidr-nr:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    path: ./ruleset/ads-ipcidr-nr.mrs
+    url: "https://raw.githubusercontent.com/Njryadmin/personal-rules/main/dist/rules/parts/ads.ipcidr-nr.mrs"
+  ads-rest:
+    type: http
+    behavior: classical
+    format: text
+    path: ./ruleset/ads-rest.list
+    url: "https://raw.githubusercontent.com/Njryadmin/personal-rules/main/dist/rules/parts/ads.rest.list"
+rules:
+  - RULE-SET,ads-domain,REJECT
+  - RULE-SET,ads-ipcidr-nr,REJECT,no-resolve
+  - RULE-SET,ads-rest,REJECT
 ```
 
 sing-box 用法示例（`route` 片段；`.srs` 用 `"format": "binary"`，`.json` 用 `"format": "source"`，二选一。建议同时开启 `experimental.cache_file` 缓存下载的规则集）：
@@ -239,6 +285,7 @@ sh /tmp/pws-install.sh                        # 默认 --core xray；节点全�
 │   ├── rules/*.list                 # 21 个规则集（classical 文本，默认）
 │   ├── rules/*.yaml                 # 21 个规则集的 classical YAML 版
 │   ├── rules/*.mrs                  # 纯域名集（5 个）的 domain 行为 MRS
+│   ├── rules/parts/                 # 混合集（16 个）的拆分产物：domain / ipcidr / ipcidr-nr / rest
 │   ├── rules/*.json                 # 21 个规则集的 sing-box 源格式（version 2）
 │   ├── rules/*.srs                  # 21 个规则集的 sing-box 二进制 rule-set
 │   ├── rules/SHA256SUMS             # 多格式产物的 SHA256 清单
@@ -307,7 +354,8 @@ python scripts/validate_passwall.py --coverage --offline   # 顺带看每个规�
 - **想加新的流媒体 / AI 服务？** 在 `config/sources.json` 里加对应细分规则（blackmatrix7 目录最全，仓库已归档但内容稳定），归到 `media` / `ai`。
 - **`proxy-extra` 是什么，要不要开？** 境外全量域名（GFW 清单之外）；开了命中更全，但会多出些「看起来像国内」的境外站点走代理。默认关闭，需要时取消 `profile.yaml` 对应注释。
 - **规则什么时候更新？** 上游每日构建、仓库每天 03:17 UTC+8 自动同步、客户端侧 `interval: 86400` 每天拉一次。
-- **为什么只有部分规则集有 `.mrs`？** MRS 只支持 `domain` / `ipcidr` 两种行为（`mihomo convert-ruleset` 对 classical 会报错）；只有 5 个纯域名集（`cn-lite` / `fakeip-filter` / `microsoft` / `networktest` / `trackers`）能转，其余混合集用 `.yaml` 或默认的 `.list`。
+- **为什么只有部分规则集有 `.mrs`？** MRS 只支持 `domain` / `ipcidr` 两种行为（`mihomo convert-ruleset` 对 classical 会报错）；只有 5 个纯域名集（`cn-lite` / `fakeip-filter` / `microsoft` / `networktest` / `trackers`）能整集转，其余混合集用 `.yaml` 或默认的 `.list`。
+- **混合集怎么用二进制？** 用 `dist/rules/parts/` 下的拆分产物：域名部分转成 `domain` 行为 MRS，网段按「解析 / 不解析」拆成两份 `ipcidr` MRS，其余条目留在 classical 文本。几个 part 用同一个 target，路由结果与整集 classical 一致，下载体积能降到 1/4 左右。
 - **为什么 sing-box 的 `.json` / `.srs` 条目数和 `.list` 对不上？** 两个原因：① `IP-ASN` 会被展开成 `ip_cidr`（见表 `config/asn-prefixes.json`，数据源 IPtoASN；ASN 当前没有 BGP 公告时展开为空，`cnip` 里 395 个 ASN 属于这种情况）；② 所有 `ip_cidr` 会合并相邻/重叠前缀，条目变少但覆盖不变。唯一无法表达的是 `proxy-extra` 的 1 条 `GEOIP,CN`，需要时配合 sing-box 的 `geoip-cn` 规则集。
 
 ---

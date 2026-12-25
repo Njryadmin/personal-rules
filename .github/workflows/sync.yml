@@ -151,9 +151,9 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -e
-          # 每次都重建 latest release（tag 同名）：资产为 dist/rules 下的 .list / .yaml / .mrs / .json / .srs / SHA256SUMS
+          # 每次都重建 latest release（tag 同名）：资产为 dist/rules 下的 .list / .yaml / .mrs / .json / .srs / parts/ 拆分产物 / SHA256SUMS
           gh release delete latest --cleanup-tag -y >/dev/null 2>&1 || true
           gh release create latest \
             --title "personal-rules 多格式规则集" \
-            --notes "由 sync.yml 自动生成：.list（classical 文本）/ .yaml（classical YAML）/ .mrs（纯域名集，domain 行为）/ .json 与 .srs（sing-box rule-set：源格式与二进制）/ SHA256SUMS。仓库：https://github.com/${GITHUB_REPOSITORY}" \
-            dist/rules/*.list dist/rules/*.yaml dist/rules/*.mrs dist/rules/*.json dist/rules/*.srs dist/rules/SHA256SUMS
+            --notes "由 sync.yml 自动生成：.list（classical 文本）/ .yaml（classical YAML）/ .mrs（纯域名集，domain 行为）/ .json 与 .srs（sing-box rule-set：源格式与二进制）/ parts/ 下的拆分产物（混合规则集按域名 / 网段 / 其余拆开，供 mihomo 直接加载二进制）/ SHA256SUMS。仓库：https://github.com/${GITHUB_REPOSITORY}" \
+            dist/rules/*.list dist/rules/*.yaml dist/rules/*.mrs dist/rules/*.json dist/rules/*.srs dist/rules/parts/* dist/rules/SHA256SUMS

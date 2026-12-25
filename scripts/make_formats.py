@@ -10,6 +10,10 @@
   dist/rules/<name>.mrs     纯域名规则集的 domain 行为 MRS 二进制（由 mihomo 生成）
   dist/rules/<name>.json    sing-box rule-set 源格式（version 2，sing-box >= 1.10），全部规则集
   dist/rules/<name>.srs     sing-box rule-set 二进制（由 sing-box rule-set compile 生成同名 .json）
+  dist/rules/parts/<name>.domain.mrs     拆分产物：域名部分（domain 行为）
+  dist/rules/parts/<name>.ipcidr.mrs     拆分产物：网段部分，匹配前解析（ipcidr 行为）
+  dist/rules/parts/<name>.ipcidr-nr.mrs  拆分产物：网段部分，不解析（ipcidr 行为）
+  dist/rules/parts/<name>.rest.list      拆分产物：其余条目（classical 文本）
   dist/rules/SHA256SUMS     以上全部文件的 SHA256 清单（sha256sum -c 兼容；.list/.yaml/.json 按 LF 归一后哈希）
 
 MRS 只支持 domain / ipcidr 两种行为（mihomo convert-ruleset 对 classical 会 panic），
@@ -34,6 +38,7 @@ ip_cidr 会规范化并折叠相邻/重叠前缀（v4、v6 分开）：覆盖的
 from __future__ import annotations
 
 import argparse
+import bisect
 import hashlib
 import ipaddress
 import json
@@ -46,6 +51,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 RULES_DIR = ROOT / "dist" / "rules"
+# mihomo 专用的拆分产物（domain / ipcidr / rest），放在子目录里以免被
+# rule_names() 的 *.list 通配当成新的规则集
+PARTS_DIR = RULES_DIR / "parts"
 ASN_FILE = ROOT / "config" / "asn-prefixes.json"
 SUM_FILE = "SHA256SUMS"
 RULE_EXTS = (".list", ".yaml", ".mrs", ".json", ".srs")
@@ -106,6 +114,210 @@ def domain_mrs_source(entries: list[str]) -> list[str] | None:
         else:
             return None
     return out or None
+
+
+# ---------------------------------------------------------------------------
+# 拆分产物（mihomo 专用）：domain / ipcidr / ipcidr-nr / rest
+#
+# MRS 只支持 domain 与 ipcidr 两种行为，而 classical 规则集里混着语义不同的条目，
+# 所以把混合规则集拆成四份，四份条目数之和恒等于原条目数（任何条目都不会被丢掉）：
+#
+#   parts/<name>.domain.mrs     DOMAIN / DOMAIN-SUFFIX（能被 MRS 表达的）
+#                               domain 行为只有两种键：精确域（'x'）与后缀域（'+.x'）。
+#                               classical 的 DOMAIN-SUFFIX,x 表示「x 本身 + 所有子域」，
+#                               等价于 '+.x'；DOMAIN,x 是精确匹配，等价于 'x'。
+#                               DOMAIN-KEYWORD 是子串匹配，MRS 没有对应键，退回 rest。
+#   parts/<name>.ipcidr.mrs     不带 no-resolve 的 IP-CIDR / IP-CIDR6
+#                               对应 RULE-SET 不带 no-resolve：匹配前解析目的 IP，
+#                               与 classical 的 IP-CIDR,x 同义。
+#   parts/<name>.ipcidr-nr.mrs  带 no-resolve 的 IP-CIDR / IP-CIDR6
+#                               对应 RULE-SET 必须带 no-resolve：只按已知目的 IP 匹配、
+#                               不触发解析，与 classical 的 IP-CIDR,x,no-resolve 同义。
+#   parts/<name>.rest.list      其余条目：DOMAIN-KEYWORD、IP-ASN、PROCESS-NAME、GEOIP
+#                               以及 MRS 不接受的域名，保持 classical 文本。
+#
+# 纯域名规则集（条目全是 DOMAIN / DOMAIN-SUFFIX）不拆：它们已有整集的
+# dist/rules/<name>.mrs，行为同样是 domain，不需要再拆一份。
+# ---------------------------------------------------------------------------
+
+DOMAIN_TYPES = ("DOMAIN", "DOMAIN-SUFFIX")
+IPCIDR_TYPES = ("IP-CIDR", "IP-CIDR6")
+# 拆分产物的名字与文件后缀（客户端按这些名字拼 RULE-SET 与 provider URL）
+PART_SUFFIXES = {
+    "domain": ".domain.mrs",
+    "ipcidr": ".ipcidr.mrs",
+    "ipcidr-nr": ".ipcidr-nr.mrs",
+    "rest": ".rest.list",
+}
+
+
+def valid_mrs_domain(value: str) -> bool:
+    """按 mihomo 的 ValidAndSplitDomain 判断域名能否进 MRS。
+
+    mihomo 会拒绝空域名、结尾带点、首尾空白、空标签、位置不对的通配符；
+    convert-ruleset 遇到非法域名会直接 panic，所以必须提前挡掉。
+    """
+    if not value or value != value.strip():
+        return False
+    lowered = value.lower()
+    if lowered.startswith(".") or lowered.endswith("."):
+        return False
+    parts = lowered.split(".")
+    if len(parts) == 1:
+        if not parts[0]:
+            return False
+    else:
+        if any(not p for p in parts[1:]):
+            return False
+    for index, part in enumerate(parts):
+        if "+" in part and (part != "+" or index != 0 or len(parts) == 1):
+            return False
+        if "*" in part and part != "*":
+            return False
+    return True
+
+
+def mrs_domain_key(rule_type: str, value: str) -> str | None:
+    """classical 域名条目 -> MRS domain 文本行；无法等价表达时返回 None。
+
+    MRS 的 domain 行为只有精确域与后缀域两种键，所以：
+    - DOMAIN-SUFFIX,x -> '+.x'（x 本身 + 所有子域，与 classical 同义）
+    - DOMAIN,x       -> 'x'（精确匹配，与 classical 同义）
+    - DOMAIN-KEYWORD,k -> 无对应键（MRS 不支持子串匹配），返回 None 退回 classical
+    """
+    if rule_type == "DOMAIN-SUFFIX":
+        prefix = "+."
+    elif rule_type == "DOMAIN":
+        prefix = ""
+    else:
+        return None
+    if not valid_mrs_domain(value):
+        return None
+    return prefix + value.lower()
+
+
+def split_entries(entries: list[str]) -> dict[str, list[tuple[str, str]]]:
+    """把 classical 条目拆成 domain / ipcidr / ipcidr-nr / rest 四份。
+
+    每份是 (原始行, 值) 列表：domain 份的值是 MRS 文本行（'x' / '+.x'），
+    ipcidr 两份的值是网段，rest 份的值不参与使用。
+    四份条目数之和恒等于原始条目数，任何条目都不会被静默丢掉
+    （表达不了的条目留在 rest）。
+    """
+    buckets: dict[str, list[tuple[str, str]]] = {key: [] for key in PART_SUFFIXES}
+    for e in entries:
+        parts = e.split(",")
+        tp = parts[0].strip()
+        val = parts[1].strip() if len(parts) > 1 else ""
+        no_resolve = len(parts) >= 3 and parts[2].strip() == "no-resolve"
+        if tp in DOMAIN_TYPES:
+            key = mrs_domain_key(tp, val)
+            if key is not None:
+                buckets["domain"].append((e, key))
+                continue
+        elif tp in IPCIDR_TYPES:
+            buckets["ipcidr-nr" if no_resolve else "ipcidr"].append((e, val))
+            continue
+        buckets["rest"].append((e, val))
+    total = sum(len(v) for v in buckets.values())
+    if total != len(entries):
+        raise RuntimeError("拆分条目数不守恒：%d != %d" % (total, len(entries)))
+    return buckets
+
+
+def domain_key_covered(key: str, accepted: set[str]) -> bool:
+    """导出键集合是否覆盖某个源键。
+
+    mihomo 导出时会把「精确域 x」与「后缀域 .x」合并成一条 '+.x'，
+    所以源键 'x' 被 '+.x' 覆盖也算通过；反过来 '+.x' 不会被 'x' 覆盖。
+    """
+    if key in accepted:
+        return True
+    return not key.startswith("+.") and ("+." + key) in accepted
+
+
+def build_domain_mrs(mihomo: str, name: str, keys: list[str], dst: Path) -> set[str]:
+    """由 MRS domain 文本行（'x' / '+.x'）生成 domain 行为 .mrs。
+
+    返回 mihomo 实际接受的键集合（导出后的形式）；被内核判为非法的条目不在其中，
+    调用方要把它们退回 rest，避免静默丢失规则。
+    """
+    with tempfile.TemporaryDirectory() as td:
+        src = Path(td) / "domain.txt"
+        src.write_text("\n".join(keys) + "\n", encoding="utf-8", newline="\n")
+        tmp_mrs = Path(td) / "out.mrs"
+        run_convert(mihomo, "domain", "text", src, tmp_mrs)
+        if not tmp_mrs.exists() or tmp_mrs.stat().st_size == 0:
+            raise RuntimeError("mihomo 没有产出 %s" % dst.name)
+        exported = set(export_mrs(mihomo, tmp_mrs))
+        dst.write_bytes(tmp_mrs.read_bytes())
+        return exported
+
+
+def export_ipcidr_mrs(mihomo: str, mrs: Path) -> list[str]:
+    """把 ipcidr 行为的 .mrs 导出为网段文本行（mihomo convert-ruleset ipcidr mrs）。"""
+    with tempfile.TemporaryDirectory() as td:
+        out = Path(td) / "export.txt"
+        run_convert(mihomo, "ipcidr", "mrs", mrs, out)
+        return [ln.strip() for ln in out.read_text(encoding="utf-8").splitlines() if ln.strip()]
+
+
+def cidr_index(values) -> tuple:
+    """网段集合 -> 每个地址族一份 (起始地址列表, 区间列表)。
+
+    区间按地址排序、互不相邻也互不重叠，方便用二分查找判断某个网段是否被覆盖。
+    """
+    buckets: dict[int, list] = {4: [], 6: []}
+    for v in values:
+        net = ipaddress.ip_network(v, strict=False)
+        buckets[net.version].append((int(net.network_address), int(net.broadcast_address)))
+    out = []
+    for version in (4, 6):
+        items = sorted(buckets[version])
+        merged: list[tuple[int, int]] = []
+        for start, end in items:
+            if merged and start <= merged[-1][1] + 1:
+                merged[-1] = (merged[-1][0], max(merged[-1][1], end))
+            else:
+                merged.append((start, end))
+        out.append(([item[0] for item in merged], merged))
+    return tuple(out)
+
+
+def cidr_missing(source_values, exported_values) -> list[str]:
+    """返回没有被导出网段覆盖的源网段。
+
+    mihomo 写 .mrs 时会合并相邻前缀，所以导出的条目数可能比源少；只要地址空间
+    没变就等价。这里按地址区间 + 二分查找比较，避免逐条扫描的平方级开销。
+    """
+    index = cidr_index(exported_values)
+    missing: list[str] = []
+    for value in source_values:
+        net = ipaddress.ip_network(value, strict=False)
+        start = int(net.network_address)
+        end = int(net.broadcast_address)
+        starts, intervals = index[0] if net.version == 4 else index[1]
+        pos = bisect.bisect_right(starts, start) - 1
+        if pos < 0 or intervals[pos][1] < end:
+            missing.append(value)
+    return missing
+
+
+def build_ipcidr_mrs(mihomo: str, name: str, cidrs: list[str], dst: Path) -> set[str]:
+    """由网段列表生成 ipcidr 行为 .mrs。
+
+    返回 mihomo 实际覆盖的网段集合；内核没能接受的网段不在其中，调用方退回 rest。
+    """
+    with tempfile.TemporaryDirectory() as td:
+        src = Path(td) / "cidr.txt"
+        src.write_text("\n".join(cidrs) + "\n", encoding="utf-8", newline="\n")
+        tmp_mrs = Path(td) / "out.mrs"
+        run_convert(mihomo, "ipcidr", "text", src, tmp_mrs)
+        if not tmp_mrs.exists() or tmp_mrs.stat().st_size == 0:
+            raise RuntimeError("mihomo 没有产出 %s" % dst.name)
+        exported = export_ipcidr_mrs(mihomo, tmp_mrs)
+        dst.write_bytes(tmp_mrs.read_bytes())
+        return set(exported)
 
 
 def load_asn_prefixes(path: Path = ASN_FILE) -> dict[str, list[str]]:
@@ -270,8 +482,96 @@ def sha256sums_text() -> str:
     files = sorted(
         p for p in RULES_DIR.iterdir() if p.is_file() and p.suffix in RULE_EXTS
     )
+    parts = sorted(
+        p for p in PARTS_DIR.iterdir() if p.is_file()
+    ) if PARTS_DIR.is_dir() else []
     lines = ["%s  %s" % (file_sha256(p), p.name) for p in files]
+    lines += ["%s  parts/%s" % (file_sha256(p), p.name) for p in parts]
     return "\n".join(lines) + "\n"
+
+
+def remove_parts(name: str) -> None:
+    """删除某个规则集的拆分产物（改用整集 .mrs 时清理旧的）。"""
+    if not PARTS_DIR.is_dir():
+        return
+    for suffix in PART_SUFFIXES.values():
+        stale = PARTS_DIR / (name + suffix)
+        if stale.exists():
+            stale.unlink()
+
+
+def write_parts(mihomo: str, name: str, entries: list[str]) -> dict:
+    """写出一个规则集的拆分产物，返回 {part: 文件名}（只含实际写出的部分）。
+
+    mihomo 判为非法的条目（带通配符的域名等）会退回 classical 的 rest 部分，
+    保证 .list 的每一条规则都仍然存在于某个产物里，不静默丢失。
+    """
+    buckets = split_entries(entries)
+    PARTS_DIR.mkdir(parents=True, exist_ok=True)
+    for suffix in PART_SUFFIXES.values():
+        stale = PARTS_DIR / (name + suffix)
+        if stale.exists():
+            stale.unlink()
+
+    written: dict[str, str] = {}
+    rejected: set[str] = set()
+
+    # --- domain：DOMAIN / DOMAIN-SUFFIX ---
+    domain = buckets["domain"]
+    if domain:
+        dst = PARTS_DIR / (name + PART_SUFFIXES["domain"])
+        for _ in range(3):
+            accepted = build_domain_mrs(mihomo, name, [key for _, key in domain], dst)
+            uncovered = [line for line, key in domain if not domain_key_covered(key, accepted)]
+            if not uncovered:
+                break
+            for line in uncovered:
+                rejected.add(line)
+                buckets["rest"].append((line, ""))
+            domain = [(line, key) for line, key in domain if line not in rejected]
+        else:
+            raise RuntimeError(
+                "%s.domain.mrs 仍有 %d 条无法表达" % (name, len(uncovered))
+            )
+        written["domain"] = dst.name
+
+    # --- ipcidr / ipcidr-nr：网段 ---
+    for part in ("ipcidr", "ipcidr-nr"):
+        items = buckets[part]
+        if not items:
+            continue
+        dst = PARTS_DIR / (name + PART_SUFFIXES[part])
+        for _ in range(3):
+            exported = build_ipcidr_mrs(mihomo, name, [val for _, val in items], dst)
+            missing = set(cidr_missing([val for _, val in items], exported))
+            uncovered = [line for line, val in items if val in missing]
+            if not uncovered:
+                break
+            for line in uncovered:
+                rejected.add(line)
+                buckets["rest"].append((line, ""))
+            items = [(line, val) for line, val in items if line not in rejected]
+        else:
+            raise RuntimeError(
+                "%s%s 仍有 %d 条无法表达" % (name, PART_SUFFIXES[part], len(uncovered))
+            )
+        written[part] = dst.name
+
+    # --- rest：按 .list 原始顺序重建 ---
+    rest_lines = [line for line, _ in buckets["rest"]]
+    if rest_lines:
+        order = {line: i for i, line in enumerate(entries)}
+        rest_lines.sort(key=lambda line: order.get(line, len(order)))
+        dst = PARTS_DIR / (name + PART_SUFFIXES["rest"])
+        dst.write_text("\n".join(rest_lines) + "\n", encoding="utf-8", newline="\n")
+        written["rest"] = dst.name
+
+    if rejected:
+        print(
+            "[make_formats] %s: %d 条 mihomo 不接受，已退回 parts/%s.rest.list（如 %s）"
+            % (name, len(rejected), name, sorted(rejected)[0])
+        )
+    return written
 
 
 def find_mihomo(explicit: str | None) -> str | None:
@@ -377,8 +677,8 @@ def do_build(mihomo: str | None, sing_box: str | None, asn_path: Path = ASN_FILE
         return 1
 
     needed_mrs = {n for n in names if domain_mrs_source(read_entries(RULES_DIR / (n + ".list")))}
-    if needed_mrs and not mihomo:
-        print("[make_formats] 生成 .mrs 需要 mihomo：请用 --mihomo <path> 或把 mihomo 放进 PATH")
+    if names and not mihomo:
+        print("[make_formats] 生成 .mrs 与拆分产物需要 mihomo：请用 --mihomo <path> 或把 mihomo 放进 PATH")
         return 1
     if not sing_box:
         print("[make_formats] 生成 .json / .srs 需要 sing-box：请用 --sing-box <path> 或把 sing-box 放进 PATH")
@@ -400,7 +700,7 @@ def do_build(mihomo: str | None, sing_box: str | None, asn_path: Path = ASN_FILE
             print("  %s: %d 个（如 %s）" % (n, len(asns), ", ".join(asns[:5])))
         return 1
 
-    yaml_n = mrs_n = srs_n = 0
+    yaml_n = mrs_n = srs_n = parts_n = 0
     asn_expanded_total = asn_empty_total = unsupported_total = 0
     for name in names:
         entries = all_entries[name]
@@ -412,9 +712,15 @@ def do_build(mihomo: str | None, sing_box: str | None, asn_path: Path = ASN_FILE
         if src_lines:
             build_mrs(mihomo, name, src_lines, mrs_path)
             mrs_n += 1
-        elif mrs_path.exists():
-            mrs_path.unlink()
-            print("[make_formats] 删除不再适用的 %s.mrs（该集不是纯域名规则集）" % name)
+            # 纯域名集用整集 .mrs 就够了，不再拆一份
+            remove_parts(name)
+            parts = {}
+        else:
+            if mrs_path.exists():
+                mrs_path.unlink()
+                print("[make_formats] 删除不再适用的 %s.mrs（该集不是纯域名规则集）" % name)
+            parts = write_parts(mihomo, name, entries)
+        parts_n += len(parts)
 
         json_text = singbox_json_text(entries, asn_prefixes)
         (RULES_DIR / (name + ".json")).write_text(json_text, encoding="utf-8", newline="\n")
@@ -448,12 +754,13 @@ def do_build(mihomo: str | None, sing_box: str | None, asn_path: Path = ASN_FILE
     if unsupported_total:
         extra.append("跳过 %d 条 rule-set 无法表达的条目" % unsupported_total)
     print(
-        "[make_formats] 写出 %d 个 .yaml、%d 个 .mrs、%d 个 .json、%d 个 .srs、1 个 %s（%d 个规则集%s）"
+        "[make_formats] 写出 %d 个 .yaml、%d 个 .mrs、%d 个 .json、%d 个 .srs、%d 个拆分产物、1 个 %s（%d 个规则集%s）"
         % (
             yaml_n,
             mrs_n,
             srs_n,
             srs_n,
+            parts_n,
             SUM_FILE,
             len(names),
             "；" + "；".join(extra) if extra else "",
@@ -477,7 +784,7 @@ def do_check(mihomo: str | None, sing_box: str | None, asn_path: Path = ASN_FILE
     if not asn_path.exists():
         errors.append("%s 缺失（应运行 scripts/make_asn_prefixes.py）" % asn_path)
 
-    yaml_n = mrs_n = srs_n = 0
+    yaml_n = mrs_n = srs_n = parts_n = 0
     for name in names:
         entries = read_entries(RULES_DIR / (name + ".list"))
         miss = missing_asns(entries, asn_prefixes)
@@ -486,6 +793,110 @@ def do_check(mihomo: str | None, sing_box: str | None, asn_path: Path = ASN_FILE
                 "%s.list 有 %d 个 IP-ASN 不在 %s 中（应运行 scripts/make_asn_prefixes.py；如 %s）"
                 % (name, len(miss), asn_path.name, ", ".join(miss[:5]))
             )
+        # 拆分产物：domain / ipcidr / ipcidr-nr / rest，四部分条目数之和必须等于 .list 条目数
+        try:
+            buckets = split_entries(entries)
+        except RuntimeError as exc:
+            errors.append("%s.list 拆分失败：%s" % (name, exc))
+            buckets = {key: [] for key in PART_SUFFIXES}
+        if domain_mrs_source(entries):
+            # 纯域名集用整集 .mrs，不产出拆分产物
+            buckets = {key: [] for key in PART_SUFFIXES}
+            for suffix in PART_SUFFIXES.values():
+                if (PARTS_DIR / (name + suffix)).exists():
+                    errors.append(
+                        "parts/%s%s 不应存在（纯域名集用整集 %s.mrs）" % (name, suffix, name)
+                    )
+
+        accepted_domain: set[str] = set()
+        domain_path = PARTS_DIR / (name + PART_SUFFIXES["domain"])
+        if buckets["domain"]:
+            if not domain_path.exists():
+                errors.append("parts/%s.domain.mrs 缺失（应运行 scripts/make_formats.py）" % name)
+            elif domain_path.stat().st_size == 0:
+                errors.append("parts/%s.domain.mrs 为空文件" % name)
+            elif mihomo:
+                try:
+                    accepted_domain = set(export_mrs(mihomo, domain_path))
+                except RuntimeError as exc:
+                    errors.append("parts/%s.domain.mrs 无法被 mihomo 解析: %s" % (name, exc))
+                else:
+                    for line, key in buckets["domain"]:
+                        if not domain_key_covered(key, accepted_domain):
+                            errors.append(
+                                "parts/%s.domain.mrs 缺少 %s（源行 %s）" % (name, key, line)
+                            )
+                    parts_n += 1
+            else:
+                parts_n += 1
+        elif domain_path.exists():
+            errors.append("parts/%s.domain.mrs 不应存在（该集没有域名条目）" % name)
+
+        for part in ("ipcidr", "ipcidr-nr"):
+            items = buckets[part]
+            path = PARTS_DIR / (name + PART_SUFFIXES[part])
+            if items:
+                if not path.exists():
+                    errors.append(
+                        "parts/%s%s 缺失（应运行 scripts/make_formats.py）" % (name, PART_SUFFIXES[part])
+                    )
+                elif path.stat().st_size == 0:
+                    errors.append("parts/%s%s 为空文件" % (name, PART_SUFFIXES[part]))
+                elif mihomo:
+                    try:
+                        exported = export_ipcidr_mrs(mihomo, path)
+                    except RuntimeError as exc:
+                        errors.append(
+                            "parts/%s%s 无法被 mihomo 解析: %s" % (name, PART_SUFFIXES[part], exc)
+                        )
+                    else:
+                        missing = set(cidr_missing([val for _, val in items], exported))
+                        for line, val in items:
+                            if val in missing:
+                                errors.append(
+                                    "parts/%s%s 缺少 %s（源行 %s）"
+                                    % (name, PART_SUFFIXES[part], val, line)
+                                )
+                        parts_n += 1
+                else:
+                    parts_n += 1
+            elif path.exists():
+                errors.append("parts/%s%s 不应存在（该集没有这类网段）" % (name, PART_SUFFIXES[part]))
+
+        # rest = 原始剩余条目 + 被 mihomo 退回的条目，按 .list 原始顺序
+        demoted: list[str] = []
+        for line, key in buckets["domain"]:
+            if accepted_domain and not domain_key_covered(key, accepted_domain):
+                demoted.append(line)
+        for part in ("ipcidr", "ipcidr-nr"):
+            path = PARTS_DIR / (name + PART_SUFFIXES[part])
+            if not buckets[part] or not path.exists() or not mihomo:
+                continue
+            try:
+                exported = export_ipcidr_mrs(mihomo, path)
+            except RuntimeError:
+                continue
+            missing = set(cidr_missing([val for _, val in buckets[part]], exported))
+            for line, val in buckets[part]:
+                if val in missing:
+                    demoted.append(line)
+        rest_lines = [line for line, _ in buckets["rest"]] + demoted
+        order = {line: i for i, line in enumerate(entries)}
+        rest_lines.sort(key=lambda line: order.get(line, len(order)))
+        rest_path = PARTS_DIR / (name + PART_SUFFIXES["rest"])
+        if rest_lines:
+            if not rest_path.exists():
+                errors.append("parts/%s.rest.list 缺失（应运行 scripts/make_formats.py）" % name)
+            elif mihomo:
+                actual = [ln for ln in rest_path.read_text(encoding="utf-8").splitlines() if ln.strip()]
+                if actual != rest_lines:
+                    errors.append("parts/%s.rest.list 与 %s.list 的剩余条目不一致" % (name, name))
+                else:
+                    parts_n += 1
+            else:
+                parts_n += 1
+        elif rest_path.exists():
+            errors.append("parts/%s.rest.list 不应存在（该集没有剩余条目）" % name)
         yaml_path = RULES_DIR / (name + ".yaml")
         expected = yaml_text(entries)
         if not yaml_path.exists():
@@ -569,11 +980,12 @@ def do_check(mihomo: str | None, sing_box: str | None, asn_path: Path = ASN_FILE
             print("  ✗ " + e)
         return 1
     print(
-        "[make_formats] 校验通过 ✓ (yaml=%d, mrs=%d, srs=%d%s)"
+        "[make_formats] 校验通过 ✓ (yaml=%d, mrs=%d, srs=%d, 拆分产物=%d%s)"
         % (
             yaml_n,
             mrs_n,
             srs_n,
+            parts_n,
             "" if (mihomo and sing_box) else ", 部分内核未提供仅做存在性检查",
         )
     )
