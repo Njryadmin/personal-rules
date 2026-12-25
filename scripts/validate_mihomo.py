@@ -18,8 +18,9 @@
      policy.json 里 Other 的排除正则 == build_other_filter(groups)（防止地区组与 Other 脱节）
   7. 多格式产物：dist/rules/<name>.yaml == 由 <name>.list 派生的 classical YAML；
      纯域名集必须有非空 <name>.mrs、其余集不得有 .mrs；
-     全部规则集必须有 <name>.json == 由 <name>.list 派生的 sing-box 源格式（version 2）
-     与非空 <name>.srs（文件头为 SRS）；dist/rules/SHA256SUMS == 当前文件哈希
+     全部规则集必须有 <name>.json == 由 <name>.list（IP-ASN 经 config/asn-prefixes.json 展开）
+     派生的 sing-box 源格式（version 2）与非空 <name>.srs（文件头为 SRS）；
+     config/asn-prefixes.json 覆盖所有引用的 IP-ASN；dist/rules/SHA256SUMS == 当前文件哈希
 
 不联网、只读；不触碰 dist/passwall。用法: python3 scripts/validate_mihomo.py
 """
@@ -387,11 +388,22 @@ def main() -> int:
     # 7) 多格式产物：dist/rules/<name>.yaml / <name>.mrs / <name>.json / <name>.srs / SHA256SUMS
     from make_formats import (  # 延迟导入
         domain_mrs_source,
+        load_asn_prefixes,
+        missing_asns,
         read_entries,
         sha256sums_text,
         singbox_json_text,
         yaml_text,
     )
+
+    asn_path = ROOT / "config" / "asn-prefixes.json"
+    if not asn_path.exists():
+        errors.append("config/asn-prefixes.json 缺失（应运行 scripts/make_asn_prefixes.py）")
+    try:
+        asn_prefixes = load_asn_prefixes(asn_path)
+    except (OSError, ValueError) as exc:
+        errors.append(f"config/asn-prefixes.json 无法读取: {exc}")
+        asn_prefixes = {}
 
     rules_dir = ROOT / "dist" / "rules"
     for p in policy.get("providers", []):
@@ -401,6 +413,12 @@ def main() -> int:
             errors.append(f"dist/rules/{rname}.list 缺失")
             continue
         entries = read_entries(list_path)
+        miss = missing_asns(entries, asn_prefixes)
+        if miss:
+            errors.append(
+                f"dist/rules/{rname}.list 有 {len(miss)} 个 IP-ASN 不在 config/asn-prefixes.json 中"
+                f"（应运行 scripts/make_asn_prefixes.py；如 {', '.join(miss[:5])}）"
+            )
         yaml_path = rules_dir / (rname + ".yaml")
         if not yaml_path.exists():
             errors.append(f"dist/rules/{rname}.yaml 缺失（应运行 scripts/make_formats.py）")
@@ -416,7 +434,7 @@ def main() -> int:
         json_path = rules_dir / (rname + ".json")
         if not json_path.exists():
             errors.append(f"dist/rules/{rname}.json 缺失（应运行 scripts/make_formats.py）")
-        elif json_path.read_text(encoding="utf-8") != singbox_json_text(entries):
+        elif json_path.read_text(encoding="utf-8") != singbox_json_text(entries, asn_prefixes):
             errors.append(
                 f"dist/rules/{rname}.json 与 {rname}.list 不一致（应运行 scripts/make_formats.py）"
             )

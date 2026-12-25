@@ -7,3 +7,5 @@ dist/rules/*.srs binary
 dist/rules/*.yaml text eol=lf
 dist/rules/*.json text eol=lf
 dist/rules/SHA256SUMS text eol=lf
+# ASN→CIDR 前缀表（make_asn_prefixes.py 生成）：固定 LF，保证本地与 CI 文本比对一致
+config/asn-prefixes.json text eol=lf

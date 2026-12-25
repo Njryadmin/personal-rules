@@ -98,7 +98,10 @@ git add -A && git commit -m "init" && git push
 | `DOMAIN-KEYWORD` | `domain_keyword` | 关键字匹配 |
 | `IP-CIDR` / `IP-CIDR6` | `ip_cidr` | 第 3 列 `no-resolve` 不适用，已丢弃（rule-set 的 `ip_cidr` 只匹配目标 IP） |
 | `PROCESS-NAME` | `process_name` | 原值保留；Android 上 sing-box 用 `package_name` 匹配包名，本仓库不做自动改写 |
-| `IP-ASN` / `GEOIP` | — | **rule-set 没有对应字段，直接跳过**（共 5,092 条：`IP-ASN` 5,091、`GEOIP,CN` 1；`cnip` 因此少 5,076 条 IP-ASN，IP 维度分流请配合 `geoip-cn` 规则集） |
+| `IP-ASN` | `ip_cidr`（展开） | 由 `config/asn-prefixes.json` 把 ASN 展开为其 BGP 公告前缀（数据源 [IPtoASN](https://iptoasn.com/)，PDDL 公有领域；`sync.yml` 每日刷新）；ASN 当前没有 BGP 公告时展开为空（`cnip` 的 5,076 个 ASN 里有 395 个属于这种情况） |
+| `GEOIP` | — | **rule-set 没有对应字段**，仅 `proxy-extra` 的 1 条 `GEOIP,CN` 被跳过 |
+
+- 🧮 **`ip_cidr` 合并**：sing-box 的 `.json` / `.srs` 会把 `IP-CIDR` / `IP-CIDR6` 与 ASN 展开的前缀规范化（主机位按掩码、IPv6 小写）并合并相邻/重叠前缀（与 sing-box 对 `ip_cidr` 的匹配语义一致），因此条目数通常少于 `.list`（例如 `cnip`：16,301 条 IP-CIDR + 5,076 个 ASN → 合并后 10,426 条）；覆盖的 IP 集合不变，含 ASN 的集只增不减。
 
 - 📦 **Release**：`https://github.com/Njryadmin/personal-rules/releases/latest`（`latest` 标签，每次同步重建；资产即上面的 `.list` / `.yaml` / `.mrs` / `.json` / `.srs` / `SHA256SUMS`，共 90 个文件）。同样的文件也可以走 `raw.githubusercontent.com` 或 `cdn.jsdelivr.net`。
 
@@ -219,11 +222,13 @@ sh /tmp/pws-install.sh                        # 默认 --core xray；节点全�
 │   ├── repo.json          # 仓库信息、CDN 策略、代理提供器名
 │   ├── sources.json       # 上游源登记表（162 个文件：URL / 解析方式 / 归属规则集）
 │   ├── policy.json        # 规则集定义、规则顺序、策略组、冲突消解优先级
-│   └── passwall.json      # PassWall 规则顺序、落点与 MetaCubeX Geo 地址
+│   ├── passwall.json      # PassWall 规则顺序、落点与 MetaCubeX Geo 地址
+│   └── asn-prefixes.json  # IP-ASN 展开用的 ASN→CIDR 表（由 make_asn_prefixes.py 生成）
 ├── scripts/
 │   ├── sync.ps1           # 同步 + 归一化 + 冲突消解 + 渲染（PowerShell 7+）
 │   ├── make_templates.py  # 派生 profile.full.yaml / profile.fallback.yaml
 │   ├── validate_mihomo.py # 离线校验已提交的 Mihomo / Shadowrocket 产物与 config 一致
+│   ├── make_asn_prefixes.py # 刷新 config/asn-prefixes.json（IP-ASN → CIDR，数据源 IPtoASN）
 │   ├── make_formats.py    # 派生 .yaml / .mrs / .json / .srs / SHA256SUMS 多格式产物
 │   ├── make_passwall.py   # 生成 dist/passwall/*（纯标准库，不联网）
 │   ├── install-passwall.sh# 路由器安装脚本模板（由 make_passwall.py 渲染）
@@ -278,8 +283,8 @@ python scripts/validate_passwall.py              # 核对 MetaCubeX 标签 + 行
 python scripts/validate_passwall.py --coverage --offline   # 顺带看每个规则集被标签覆盖的比例
 ```
 
-**✅ 校验已提交产物**：`python scripts/validate_mihomo.py`（离线、只读，核对 `profile.yaml`、两份变体、`dist/shadowrocket/*.sgmodule` 与多格式产物 `.yaml` / `.mrs` / `.json` / `.srs` / `SHA256SUMS` 是否与 `config/*.json` 渲染一致）。改了 `policy.json` 后要重跑渲染与 `python scripts/make_templates.py`。
-**🧩 生成 / 校验多格式产物**：`python scripts/make_formats.py --mihomo <mihomo> --sing-box <sing-box>`（写 `.yaml` / `.mrs` / `.json` / `.srs` / `SHA256SUMS`）；加 `--check` 只校验不写文件（`.mrs` 用 mihomo 回读做集合比对、`.srs` 用 sing-box 反编译后与 `.json` 做等价比对）。`.mrs` 需要 mihomo，`.json` / `.srs` 需要 sing-box，`.yaml` 纯 Python。
+**✅ 校验已提交产物**：`python scripts/validate_mihomo.py`（离线、只读，核对 `profile.yaml`、两份变体、`dist/shadowrocket/*.sgmodule` 与多格式产物 `.yaml` / `.mrs` / `.json` / `.srs` / `SHA256SUMS` 是否与 `config/*.json` 渲染一致，并确认 `config/asn-prefixes.json` 覆盖所有引用的 `IP-ASN`）。改了 `policy.json` 后要重跑渲染与 `python scripts/make_templates.py`。
+**🧩 生成 / 校验多格式产物**：先 `python scripts/make_asn_prefixes.py`（联网刷新 `config/asn-prefixes.json`，规则集新增了 ASN 时必须跑；数据源不可用且旧表已覆盖所需 ASN 时会沿用旧表并告警），再 `python scripts/make_formats.py --mihomo <mihomo> --sing-box <sing-box>`（写 `.yaml` / `.mrs` / `.json` / `.srs` / `SHA256SUMS`）；加 `--check` 只校验不写文件（`.mrs` 用 mihomo 回读做集合比对、`.srs` 用 sing-box 反编译后与 `.json` 做等价比对）。`.mrs` 需要 mihomo，`.json` / `.srs` 需要 sing-box，`.yaml` 纯 Python。
 **💻 本地跑一次**：`pwsh -File scripts/sync.ps1`（用缓存，秒级）；加 `-Refresh` 强制重拉上游。
 
 ---
@@ -288,8 +293,8 @@ python scripts/validate_passwall.py --coverage --offline   # 顺带看每个规�
 
 | 工作流 | 触发 | 作用 |
 |---|---|---|
-| `sync.yml` | 每天 03:17 UTC+8 / 手动 | 拉取 162 个上游 → 归一化 → 消解 → 生成 dist → 用 mihomo 生成 `.yaml` / `.mrs`、用 sing-box 生成 `.json` / `.srs` 与 `SHA256SUMS` → 派生两份变体 → 校验产物 → PassWall 按需重生 → 自动提交 → 重建 `latest` Release（多格式资产） |
-| `validate.yml` | 每次 PR / 手动 | 离线校验产物（含两份变体与多格式文件）与 config 一致，再重跑同步与 `make_templates.py`，下载 mihomo 与 sing-box 内核重建多格式规则集，用 `make_formats.py --check` + `validate_mihomo.py` 复核，再对三份模板各跑一次 `mihomo -t`；另有 job 用 MetaCubeX 最新 dat 校验 PassWall 标签全部存在、产物与配置同步 |
+| `sync.yml` | 每天 03:17 UTC+8 / 手动 | 拉取 162 个上游 → 归一化 → 消解 → 生成 dist → 刷新 `config/asn-prefixes.json`（IPtoASN）→ 用 mihomo 生成 `.yaml` / `.mrs`、用 sing-box 生成 `.json` / `.srs` 与 `SHA256SUMS` → 派生两份变体 → 校验产物 → PassWall 按需重生 → 自动提交（含 ASN 表）→ 重建 `latest` Release（多格式资产） |
+| `validate.yml` | 每次 PR / 手动 | 离线校验产物（含两份变体、多格式文件与 ASN 表覆盖）与 config 一致，再重跑同步与 `make_templates.py`，刷新 ASN 表并下载 mihomo 与 sing-box 内核重建多格式规则集，用 `make_formats.py --check` + `validate_mihomo.py` 复核，再对三份模板各跑一次 `mihomo -t`；另有 job 用 MetaCubeX 最新 dat 校验 PassWall 标签全部存在、产物与配置同步 |
 
 同步失败不会覆盖上一份可用产物：脚本按 URL 缓存到 `.cache/`，单源失败回退缓存，只要有内容就继续。
 
@@ -303,12 +308,12 @@ python scripts/validate_passwall.py --coverage --offline   # 顺带看每个规�
 - **`proxy-extra` 是什么，要不要开？** 境外全量域名（GFW 清单之外）；开了命中更全，但会多出些「看起来像国内」的境外站点走代理。默认关闭，需要时取消 `profile.yaml` 对应注释。
 - **规则什么时候更新？** 上游每日构建、仓库每天 03:17 UTC+8 自动同步、客户端侧 `interval: 86400` 每天拉一次。
 - **为什么只有部分规则集有 `.mrs`？** MRS 只支持 `domain` / `ipcidr` 两种行为（`mihomo convert-ruleset` 对 classical 会报错）；只有 5 个纯域名集（`cn-lite` / `fakeip-filter` / `microsoft` / `networktest` / `trackers`）能转，其余混合集用 `.yaml` 或默认的 `.list`。
-- **为什么 sing-box 的 `.json` / `.srs` 比 `.list` 少几千条？** sing-box rule-set 没有 `IP-ASN` / `GEOIP` 字段，这两类条目共 5,092 条（`cnip` 5,076、`telegram` 10、`social` 3、`ai` 2 条 `IP-ASN`，`proxy-extra` 1 条 `GEOIP,CN`）被跳过；`cnip` 的 IP 维度分流请配合 sing-box 的 `geoip-cn` 规则集。
+- **为什么 sing-box 的 `.json` / `.srs` 条目数和 `.list` 对不上？** 两个原因：① `IP-ASN` 会被展开成 `ip_cidr`（见表 `config/asn-prefixes.json`，数据源 IPtoASN；ASN 当前没有 BGP 公告时展开为空，`cnip` 里 395 个 ASN 属于这种情况）；② 所有 `ip_cidr` 会合并相邻/重叠前缀，条目变少但覆盖不变。唯一无法表达的是 `proxy-extra` 的 1 条 `GEOIP,CN`，需要时配合 sing-box 的 `geoip-cn` 规则集。
 
 ---
 
 ## 📜 上游与许可
 
-上游：DustinWin/ruleset_geodata、Loyalsoldier/clash-rules、Repcz/Tool、ACL4SSR/ACL4SSR、Aethersailor/Custom_OpenClash_Rules、blackmatrix7/ios_rule_script（经 SukkaW/Surge）；PassWall 规则的 GeoIP/GeoSite 分类来自 **MetaCubeX/meta-rules-dat**（GPL-3.0）。
+上游：DustinWin/ruleset_geodata、Loyalsoldier/clash-rules、Repcz/Tool、ACL4SSR/ACL4SSR、Aethersailor/Custom_OpenClash_Rules、blackmatrix7/ios_rule_script（经 SukkaW/Surge）；PassWall 规则的 GeoIP/GeoSite 分类来自 **MetaCubeX/meta-rules-dat**（GPL-3.0）；`config/asn-prefixes.json` 的 ASN→CIDR 数据来自 **IPtoASN**（iptoasn.com，PDDL v1.0 公有领域）。
 
 本仓库脚本与配置为 MIT；`dist/` 产物由上游派生，**受各自许可约束**（GPL-2.0 / GPL-3.0 / MIT / CC-BY-SA-4.0 / AGPL-3.0）。详见 [docs/research.md](docs/research.md) 第八、九节。

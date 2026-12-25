@@ -3,6 +3,7 @@
 
 读:
   dist/rules/*.list      classical 文本规则集（唯一事实来源，由 scripts/sync.ps1 生成）
+  config/asn-prefixes.json  IP-ASN -> CIDR 前缀表（由 scripts/make_asn_prefixes.py 刷新）
 
 写:
   dist/rules/<name>.yaml    classical 行为的 YAML 规则集（payload 列表），全部规则集
@@ -18,7 +19,9 @@ domain 文本语法：DOMAIN-SUFFIX,x -> +.x；DOMAIN,x -> x（mihomo 把裸域�
 sing-box 的 headless rule 字段与 classical 类型的对应关系见 SINGBOX_FIELDS：
   DOMAIN -> domain，DOMAIN-SUFFIX -> domain_suffix，DOMAIN-KEYWORD -> domain_keyword，
   IP-CIDR / IP-CIDR6 -> ip_cidr，PROCESS-NAME -> process_name。
-sing-box rule-set 没有 IP-ASN / GEOIP 字段，这两类条目会被跳过并在构建时打印每集跳过数。
+  IP-ASN -> 用 config/asn-prefixes.json 展开为 ip_cidr（当前无 BGP 公告的 ASN 展开为空）；
+  GEOIP 无法用 rule-set 表达，会被跳过并在构建时打印每集跳过数。
+ip_cidr 会规范化并折叠相邻/重叠前缀（v4、v6 分开）：覆盖的 IP 集合不变，条目更少。
 
 用法:
   python3 scripts/make_formats.py --mihomo /usr/local/bin/mihomo --sing-box /usr/local/bin/sing-box
@@ -43,12 +46,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 RULES_DIR = ROOT / "dist" / "rules"
+ASN_FILE = ROOT / "config" / "asn-prefixes.json"
 SUM_FILE = "SHA256SUMS"
 RULE_EXTS = (".list", ".yaml", ".mrs", ".json", ".srs")
 
 # sing-box 源格式版本：2 = sing-box 1.10 引入（本仓库只用具版本 1 起就有的字段，取 2 兼容 1.10+）
 SINGBOX_VERSION = 2
-# classical 类型 -> sing-box headless rule 字段（值为 None 表示 sing-box 无法表达，跳过）
+# classical 类型 -> sing-box headless rule 字段（不在表里且不是 IP-ASN 的类型无法表达，跳过）
 SINGBOX_FIELDS = {
     "DOMAIN": "domain",
     "DOMAIN-SUFFIX": "domain_suffix",
@@ -104,28 +108,98 @@ def domain_mrs_source(entries: list[str]) -> list[str] | None:
     return out or None
 
 
-def singbox_groups(entries: list[str]) -> tuple[list[tuple[str, list[str]]], dict[str, int]]:
-    """把 classical 条目归类成 sing-box headless rule 字段。
+def load_asn_prefixes(path: Path = ASN_FILE) -> dict[str, list[str]]:
+    """读取 ASN→CIDR 前缀表（config/asn-prefixes.json）。文件不存在时返回空表。"""
+    if not path.exists():
+        return {}
+    data = json.loads(path.read_text(encoding="utf-8"))
+    asns = data.get("asns")
+    if not isinstance(asns, dict):
+        raise ValueError("%s 缺少 asns 对象" % path)
+    return {str(k): list(v) for k, v in asns.items()}
 
-    返回 ([(字段, 去重排序后的取值列表)] 按 SINGBOX_FIELD_ORDER 排序, 被跳过的类型计数)。
-    注意 sing-box 同一 rule 内多字段是 AND、rules 数组之间才是 OR，所以每个字段单独一条 rule。
-    """
-    buckets: dict[str, set[str]] = {f: set() for f in SINGBOX_FIELD_ORDER}
-    skipped: dict[str, int] = {}
+
+def missing_asns(entries: list[str], asn_prefixes: dict[str, list[str]]) -> list[str]:
+    """列出 entries 引用了、但前缀表里没有对应键的 ASN（去重，保持出现顺序）。"""
+    out: list[str] = []
+    seen: set[str] = set()
     for e in entries:
         tp, val = split_entry(e)
+        if tp == "IP-ASN" and val and val not in asn_prefixes and val not in seen:
+            seen.add(val)
+            out.append(val)
+    return out
+
+
+def collapse_networks(values) -> list[str]:
+    """把一组 CIDR 规范化并折叠相邻/重叠前缀（v4、v6 分开，结果按地址排序）。
+
+    sing-box 编译 .srs 时本身就会合并相邻 CIDR，且对主机位非零的 CIDR 按掩码匹配
+    （实测 104.244.42.0/21 匹配 104.244.40.0/21），因此按 strict=False 规范化后折叠，
+    覆盖的 IP 集合不变、条目更少。
+    """
+    v4: list = []
+    v6: list = []
+    for v in values:
+        net = ipaddress.ip_network(v, strict=False)
+        (v4 if net.version == 4 else v6).append(net)
+    out: list[str] = []
+    for nets in (v4, v6):
+        out.extend(str(n) for n in ipaddress.collapse_addresses(nets))
+    return out
+
+
+def singbox_groups(
+    entries: list[str], asn_prefixes: dict[str, list[str]] | None = None
+) -> tuple[list[tuple[str, list[str]]], dict]:
+    """把 classical 条目归类成 sing-box headless rule 字段。
+
+    返回 (groups, stats)：
+      groups: [(字段, 取值列表)]，按 SINGBOX_FIELD_ORDER
+      stats: {"unsupported": {类型: 条数}, "asn_expanded": n, "asn_empty": n, "asn_missing": n}
+    注意 sing-box 同一 rule 内多字段是 AND、rules 数组之间才是 OR，所以每个字段单独一条 rule。
+    IP-ASN 用 asn_prefixes 展开为 ip_cidr：表里有前缀计入 asn_expanded，空数组计入 asn_empty，
+    表里没有这个 ASN 计入 asn_missing（被跳过，构建/校验会拦下，避免静默丢规则）。
+    """
+    buckets: dict[str, set[str]] = {f: set() for f in SINGBOX_FIELD_ORDER}
+    unsupported: dict[str, int] = {}
+    asn_expanded = asn_empty = asn_missing = 0
+    table = asn_prefixes or {}
+    for e in entries:
+        tp, val = split_entry(e)
+        if tp == "IP-ASN":
+            prefixes = table.get(val)
+            if prefixes is None:
+                asn_missing += 1
+            elif prefixes:
+                buckets["ip_cidr"].update(prefixes)
+                asn_expanded += 1
+            else:
+                asn_empty += 1
+            continue
         field = SINGBOX_FIELDS.get(tp)
         if field is None or not val:
-            skipped[tp] = skipped.get(tp, 0) + 1
+            unsupported[tp] = unsupported.get(tp, 0) + 1
             continue
         buckets[field].add(val)
-    groups = [(f, sorted(buckets[f])) for f in SINGBOX_FIELD_ORDER if buckets[f]]
-    return groups, skipped
+    groups: list[tuple[str, list[str]]] = []
+    for field in SINGBOX_FIELD_ORDER:
+        vals = buckets[field]
+        if not vals:
+            continue
+        groups.append((field, collapse_networks(vals) if field == "ip_cidr" else sorted(vals)))
+    stats = {
+        "unsupported": unsupported,
+        "asn_expanded": asn_expanded,
+        "asn_empty": asn_empty,
+        "asn_missing": asn_missing,
+    }
+    return groups, stats
 
 
-def singbox_json_text(entries: list[str]) -> str:
+def singbox_json_text(entries: list[str], asn_prefixes: dict[str, list[str]] | None = None) -> str:
     """sing-box 源格式 rule-set JSON（version 2）。字段与取值都排序，输出字节稳定。"""
-    groups, _ = singbox_groups(entries)
+    groups, _ = singbox_groups(entries, asn_prefixes)
     obj = {
         "version": SINGBOX_VERSION,
         "rules": [{field: values} for field, values in groups],
@@ -296,7 +370,7 @@ def decompile_srs(sing_box: str, srs: Path) -> dict:
         return json.loads(out.read_text(encoding="utf-8"))
 
 
-def do_build(mihomo: str | None, sing_box: str | None) -> int:
+def do_build(mihomo: str | None, sing_box: str | None, asn_path: Path = ASN_FILE) -> int:
     names = rule_names()
     if not names:
         print("[make_formats] dist/rules 下没有 .list 文件")
@@ -310,9 +384,26 @@ def do_build(mihomo: str | None, sing_box: str | None) -> int:
         print("[make_formats] 生成 .json / .srs 需要 sing-box：请用 --sing-box <path> 或把 sing-box 放进 PATH")
         return 1
 
-    yaml_n = mrs_n = srs_n = skipped_total = 0
+    try:
+        asn_prefixes = load_asn_prefixes(asn_path)
+    except (OSError, ValueError) as exc:
+        print("[make_formats] 无法读取 ASN 前缀表 %s: %s" % (asn_path, exc))
+        return 1
+    all_entries = {n: read_entries(RULES_DIR / (n + ".list")) for n in names}
+    missing = {n: m for n, e in all_entries.items() if (m := missing_asns(e, asn_prefixes))}
+    if missing:
+        print(
+            "[make_formats] ASN 前缀表 %s 缺少以下规则集引用的 IP-ASN，"
+            "请先运行 python3 scripts/make_asn_prefixes.py：" % asn_path
+        )
+        for n, asns in sorted(missing.items()):
+            print("  %s: %d 个（如 %s）" % (n, len(asns), ", ".join(asns[:5])))
+        return 1
+
+    yaml_n = mrs_n = srs_n = 0
+    asn_expanded_total = asn_empty_total = unsupported_total = 0
     for name in names:
-        entries = read_entries(RULES_DIR / (name + ".list"))
+        entries = all_entries[name]
         (RULES_DIR / (name + ".yaml")).write_text(yaml_text(entries), encoding="utf-8", newline="\n")
         yaml_n += 1
 
@@ -325,21 +416,37 @@ def do_build(mihomo: str | None, sing_box: str | None) -> int:
             mrs_path.unlink()
             print("[make_formats] 删除不再适用的 %s.mrs（该集不是纯域名规则集）" % name)
 
-        json_text = singbox_json_text(entries)
+        json_text = singbox_json_text(entries, asn_prefixes)
         (RULES_DIR / (name + ".json")).write_text(json_text, encoding="utf-8", newline="\n")
         compile_srs(sing_box, name, json_text, RULES_DIR / (name + ".srs"))
         srs_n += 1
 
-        _, skipped = singbox_groups(entries)
-        if skipped:
-            skipped_total += sum(skipped.values())
-            detail = ", ".join("%s=%d" % kv for kv in sorted(skipped.items()))
-            print(
-                "[make_formats] %s: sing-box rule-set 无法表达，跳过 %d 条（%s）"
-                % (name, sum(skipped.values()), detail)
+        _, stats = singbox_groups(entries, asn_prefixes)
+        asn_expanded_total += stats["asn_expanded"]
+        asn_empty_total += stats["asn_empty"]
+        unsupported_total += sum(stats["unsupported"].values())
+        notes: list[str] = []
+        if stats["asn_expanded"] or stats["asn_empty"]:
+            notes.append(
+                "IP-ASN 展开 %d 个 ASN%s"
+                % (
+                    stats["asn_expanded"],
+                    "，%d 个当前无 BGP 公告前缀" % stats["asn_empty"] if stats["asn_empty"] else "",
+                )
             )
+        for tp, cnt in sorted(stats["unsupported"].items()):
+            notes.append("%s %d 条无法用 rule-set 表达，已跳过" % (tp, cnt))
+        if notes:
+            print("[make_formats] %s: %s" % (name, "；".join(notes)))
 
     (RULES_DIR / SUM_FILE).write_text(sha256sums_text(), encoding="utf-8", newline="\n")
+    extra: list[str] = []
+    if asn_expanded_total or asn_empty_total:
+        extra.append(
+            "IP-ASN 展开 %d 个 ASN（%d 个无 BGP 公告）" % (asn_expanded_total, asn_empty_total)
+        )
+    if unsupported_total:
+        extra.append("跳过 %d 条 rule-set 无法表达的条目" % unsupported_total)
     print(
         "[make_formats] 写出 %d 个 .yaml、%d 个 .mrs、%d 个 .json、%d 个 .srs、1 个 %s（%d 个规则集%s）"
         % (
@@ -349,22 +456,36 @@ def do_build(mihomo: str | None, sing_box: str | None) -> int:
             srs_n,
             SUM_FILE,
             len(names),
-            "；sing-box 共跳过 %d 条 IP-ASN/GEOIP" % skipped_total if skipped_total else "",
+            "；" + "；".join(extra) if extra else "",
         )
     )
     return 0
 
 
-def do_check(mihomo: str | None, sing_box: str | None) -> int:
+def do_check(mihomo: str | None, sing_box: str | None, asn_path: Path = ASN_FILE) -> int:
     errors: list[str] = []
     names = rule_names()
     if not names:
         print("[make_formats] dist/rules 下没有 .list 文件")
         return 1
 
+    try:
+        asn_prefixes = load_asn_prefixes(asn_path)
+    except (OSError, ValueError) as exc:
+        errors.append("无法读取 ASN 前缀表 %s: %s" % (asn_path, exc))
+        asn_prefixes = {}
+    if not asn_path.exists():
+        errors.append("%s 缺失（应运行 scripts/make_asn_prefixes.py）" % asn_path)
+
     yaml_n = mrs_n = srs_n = 0
     for name in names:
         entries = read_entries(RULES_DIR / (name + ".list"))
+        miss = missing_asns(entries, asn_prefixes)
+        if miss:
+            errors.append(
+                "%s.list 有 %d 个 IP-ASN 不在 %s 中（应运行 scripts/make_asn_prefixes.py；如 %s）"
+                % (name, len(miss), asn_path.name, ", ".join(miss[:5]))
+            )
         yaml_path = RULES_DIR / (name + ".yaml")
         expected = yaml_text(entries)
         if not yaml_path.exists():
@@ -400,7 +521,7 @@ def do_check(mihomo: str | None, sing_box: str | None) -> int:
             errors.append("%s.mrs 不应存在（该集不是纯域名规则集）" % name)
 
         json_path = RULES_DIR / (name + ".json")
-        expected_json = singbox_json_text(entries)
+        expected_json = singbox_json_text(entries, asn_prefixes)
         if not json_path.exists():
             errors.append("%s.json 缺失（应由 make_formats.py 生成）" % name)
         elif json_path.read_text(encoding="utf-8") != expected_json:
@@ -463,11 +584,17 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="生成/校验多格式规则集产物")
     ap.add_argument("--mihomo", help="mihomo 可执行文件路径（默认取 PATH 里的 mihomo 或环境变量 MIHOMO）")
     ap.add_argument("--sing-box", help="sing-box 可执行文件路径（默认取 PATH 里的 sing-box 或环境变量 SING_BOX）")
+    ap.add_argument(
+        "--asn-prefixes",
+        default=str(ASN_FILE),
+        help="ASN→CIDR 前缀表路径（默认 config/asn-prefixes.json）",
+    )
     ap.add_argument("--check", action="store_true", help="只校验已提交产物，不写文件")
     args = ap.parse_args()
     mihomo = find_mihomo(args.mihomo)
     sing_box = find_sing_box(args.sing_box)
-    return do_check(mihomo, sing_box) if args.check else do_build(mihomo, sing_box)
+    asn_path = Path(args.asn_prefixes)
+    return do_check(mihomo, sing_box, asn_path) if args.check else do_build(mihomo, sing_box, asn_path)
 
 
 if __name__ == "__main__":

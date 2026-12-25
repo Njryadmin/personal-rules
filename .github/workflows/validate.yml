@@ -63,6 +63,10 @@ jobs:
           sudo mv "$BIN" /usr/local/bin/sing-box
           sing-box version
 
+      - name: Refresh ASN→CIDR table (IPtoASN)
+        shell: bash
+        run: python3 scripts/make_asn_prefixes.py
+
       - name: Regenerate multi-format rule sets (.yaml / .mrs / .json / .srs / SHA256SUMS)
         shell: bash
         run: python3 scripts/make_formats.py --mihomo mihomo --sing-box sing-box
