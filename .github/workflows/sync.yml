@@ -26,6 +26,24 @@ jobs:
         shell: pwsh
         run: ./scripts/sync.ps1 -Refresh
 
+      - name: Download mihomo core
+        shell: bash
+        run: |
+          set -e
+          VER=$(curl -fsSL https://api.github.com/repos/MetaCubeX/mihomo/releases/latest | grep -o '"tag_name": *"[^"]*"' | cut -d'"' -f4)
+          echo "mihomo version: $VER"
+          # linux-amd64-compatible 资产是 .gz（不是 .zip）
+          ASSET="mihomo-linux-amd64-compatible-$VER"
+          curl -fsSL -o mihomo.gz "https://github.com/MetaCubeX/mihomo/releases/download/$VER/${ASSET}.gz"
+          gunzip -c mihomo.gz > "$ASSET"
+          chmod +x "$ASSET"
+          sudo mv "$ASSET" /usr/local/bin/mihomo
+          mihomo -v
+
+      - name: Generate multi-format rule sets (.yaml / .mrs / SHA256SUMS)
+        shell: bash
+        run: python3 scripts/make_formats.py --mihomo mihomo
+
       - name: Render extra Mihomo templates
         shell: bash
         run: python3 scripts/make_templates.py
@@ -100,3 +118,16 @@ jobs:
         with:
           commit_message: "chore(rules): sync upstream"
           file_pattern: dist/**
+
+      - name: Publish latest release (multi-format rule sets)
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          # 每次都重建 latest release（tag 同名）：资产为 dist/rules 下的 .list / .yaml / .mrs / SHA256SUMS
+          gh release delete latest --cleanup-tag -y >/dev/null 2>&1 || true
+          gh release create latest \
+            --title "personal-rules 多格式规则集" \
+            --notes "由 sync.yml 自动生成：.list（classical 文本）/ .yaml（classical YAML）/ .mrs（纯域名集，domain 行为）/ SHA256SUMS。仓库：https://github.com/${GITHUB_REPOSITORY}" \
+            dist/rules/*.list dist/rules/*.yaml dist/rules/*.mrs dist/rules/SHA256SUMS

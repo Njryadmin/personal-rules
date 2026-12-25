@@ -41,6 +41,10 @@ jobs:
           sudo mv "$ASSET" /usr/local/bin/mihomo
           mihomo -v
 
+      - name: Verify multi-format rule sets (.yaml / .mrs)
+        shell: bash
+        run: python3 scripts/make_formats.py --mihomo mihomo --check
+
       - name: Prepare offline test config
         shell: bash
         run: python3 scripts/make_test_config.py

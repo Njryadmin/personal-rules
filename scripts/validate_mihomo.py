@@ -16,6 +16,8 @@
   5. sgmodule 的 FINAL 策略名 == policy.json 的 MATCH 策略名；#!notice 分组列表与规则引用一致
   6. profile.full.yaml / profile.fallback.yaml == make_templates.build_variant_texts() 的派生结果；
      policy.json 里 Other 的排除正则 == build_other_filter(groups)（防止地区组与 Other 脱节）
+  7. 多格式产物：dist/rules/<name>.yaml == 由 <name>.list 派生的 classical YAML；
+     纯域名集必须有非空 <name>.mrs、其余集不得有 .mrs；dist/rules/SHA256SUMS == 当前文件哈希
 
 不联网、只读；不触碰 dist/passwall。用法: python3 scripts/validate_mihomo.py
 """
@@ -379,6 +381,35 @@ def main() -> int:
                 f"{path.relative_to(ROOT)} 与 policy.json + 主模板的派生结果不一致"
                 f"（应运行 scripts/make_templates.py）；" + diff_hint(exp_lines, act_lines)
             )
+
+    # 7) 多格式产物：dist/rules/<name>.yaml / <name>.mrs / SHA256SUMS
+    from make_formats import domain_mrs_source, read_entries, sha256sums_text, yaml_text  # 延迟导入
+
+    rules_dir = ROOT / "dist" / "rules"
+    for p in policy.get("providers", []):
+        rname = p["name"]
+        list_path = rules_dir / (rname + ".list")
+        if not list_path.exists():
+            errors.append(f"dist/rules/{rname}.list 缺失")
+            continue
+        entries = read_entries(list_path)
+        yaml_path = rules_dir / (rname + ".yaml")
+        if not yaml_path.exists():
+            errors.append(f"dist/rules/{rname}.yaml 缺失（应运行 scripts/make_formats.py）")
+        elif yaml_path.read_text(encoding="utf-8") != yaml_text(entries):
+            errors.append(f"dist/rules/{rname}.yaml 与 {rname}.list 不一致（应运行 scripts/make_formats.py）")
+        mrs_path = rules_dir / (rname + ".mrs")
+        is_domain_only = domain_mrs_source(entries) is not None
+        if is_domain_only and (not mrs_path.exists() or mrs_path.stat().st_size == 0):
+            errors.append(f"dist/rules/{rname}.mrs 缺失或为空（应运行 scripts/make_formats.py）")
+        if not is_domain_only and mrs_path.exists():
+            errors.append(f"dist/rules/{rname}.mrs 不应存在（{rname} 不是纯域名规则集）")
+
+    sums_path = rules_dir / "SHA256SUMS"
+    if not sums_path.exists():
+        errors.append("dist/rules/SHA256SUMS 缺失（应运行 scripts/make_formats.py）")
+    elif sums_path.read_text(encoding="utf-8") != sha256sums_text():
+        errors.append("dist/rules/SHA256SUMS 与规则集文件不一致（应运行 scripts/make_formats.py）")
 
     if errors:
         print("[validate_mihomo] 校验失败：")

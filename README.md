@@ -2,7 +2,7 @@
 
 面向**中国大陆用户**的个人分流规则集：把 GitHub 上 6 个上游规则仓库（162 个源文件）**归一化、跨源冲突消解**，产出可直接订阅的 Mihomo 配置、Shadowrocket 模块，以及 OpenWrt **PassWall / PassWall2** 分流规则（Geo 数据源为 MetaCubeX）。
 
-> 📊 **21 个规则集 · 464,180 条规则 · 162 个上游源 0 失败**　|　🧱 **PassWall 19 条**（规则组 `PWS`）　|　📄 上游调研与选型：[docs/research.md](docs/research.md)
+> 📊 **21 个规则集 · 464,180 条规则 · 162 个上游源 0 失败**　|　🧱 **PassWall 19 条**（规则组 `PWS`）　|　📄 上游调研与选型：[docs/research.md](docs/research.md)　|　📦 多格式产物（.list / .yaml / .mrs）：[Release latest](https://github.com/Njryadmin/personal-rules/releases/latest)
 
 **✅ 校验状态**：**mihomo v1.19.35** `mihomo -t` 三份模板（主模板 / full / fallback）全部通过；PassWall 规则用 **Xray 26.12.22** 对 MetaCubeX geo 数据校验通过，并在 **iStoreOS 24.10.8**（luci-app-passwall 26.12.13 / sing-box 1.14.9）实机跑通。
 
@@ -71,6 +71,40 @@ git add -A && git commit -m "init" && git push
 | `trackers` | 118 | 4 KB | DNS | 📡 跟踪器（走 realip） |
 | `telegram` | 59 | 2 KB | Telegram | ✈️ Telegram 域名 + 机房 IP 段 |
 | `adult` | 24 | 1 KB | REJECT | 🔞 成人内容 |
+
+---
+
+## 🧩 多格式产物与 Release
+
+每个规则集在 `dist/rules/` 下除默认的 classical 文本外，还派生以下格式（`scripts/make_formats.py` 生成）：
+
+| 文件 | 行为 / 格式 | 范围 | 说明 |
+|---|---|---|---|
+| `<name>.list` | classical / text | 全部 21 集 | 默认格式，`profile.yaml` 使用 |
+| `<name>.yaml` | classical / yaml | 全部 21 集 | `payload:` 列表，条目与 `.list` 一一对应 |
+| `<name>.mrs` | domain / mrs | 仅纯域名集：`cn-lite`、`fakeip-filter`、`microsoft`、`networktest`、`trackers` | 二进制，由 mihomo `convert-ruleset domain text` 生成 |
+| `SHA256SUMS` | — | 以上全部文件 | `sha256sum -c SHA256SUMS` 校验（`.list`/`.yaml` 按 LF 归一后的哈希） |
+
+- ⚠️ **MRS 只支持 `domain` / `ipcidr` 两种行为**（mihomo `convert-ruleset` 对 classical 会 panic）。21 个集里只有 5 个纯域名集能转 `.mrs`；其余 16 个含 `DOMAIN-KEYWORD` / `IP-ASN` / `PROCESS-NAME` 等混合条目，只提供 `.list` 与 `.yaml`。
+- 📦 **Release**：`https://github.com/Njryadmin/personal-rules/releases/latest`（`latest` 标签，每次同步重建；资产即上面的 `.list` / `.yaml` / `.mrs` / `SHA256SUMS`）。同样的文件也可以走 `raw.githubusercontent.com` 或 `cdn.jsdelivr.net`。
+
+Mihomo 用法示例（把 `profile.yaml` 里对应 provider 换掉即可）：
+
+```yaml
+rule-providers:
+  cn-yaml:
+    type: http
+    behavior: classical
+    format: yaml
+    path: ./ruleset/cn.yaml
+    url: "https://raw.githubusercontent.com/Njryadmin/personal-rules/main/dist/rules/cn.yaml"
+  cn-lite-mrs:
+    type: http
+    behavior: domain
+    format: mrs
+    path: ./ruleset/cn-lite.mrs
+    url: "https://raw.githubusercontent.com/Njryadmin/personal-rules/main/dist/rules/cn-lite.mrs"
+```
 
 ---
 
@@ -157,13 +191,17 @@ sh /tmp/pws-install.sh                        # 默认 --core xray；节点全�
 │   ├── sync.ps1           # 同步 + 归一化 + 冲突消解 + 渲染（PowerShell 7+）
 │   ├── make_templates.py  # 派生 profile.full.yaml / profile.fallback.yaml
 │   ├── validate_mihomo.py # 离线校验已提交的 Mihomo / Shadowrocket 产物与 config 一致
+│   ├── make_formats.py    # 派生 .yaml / .mrs / SHA256SUMS 多格式产物
 │   ├── make_passwall.py   # 生成 dist/passwall/*（纯标准库，不联网）
 │   ├── install-passwall.sh# 路由器安装脚本模板（由 make_passwall.py 渲染）
 │   ├── validate_passwall.py # 解析 MetaCubeX geosite/geoip dat，校验标签与产物同步
 │   ├── make_test_config.py# 生成离线校验用的测试配置
 │   └── summary.py         # 生成 Actions 摘要
 ├── dist/
-│   ├── rules/*.list                 # 21 个规则集（classical 格式）
+│   ├── rules/*.list                 # 21 个规则集（classical 文本，默认）
+│   ├── rules/*.yaml                 # 21 个规则集的 classical YAML 版
+│   ├── rules/*.mrs                  # 纯域名集（5 个）的 domain 行为 MRS
+│   ├── rules/SHA256SUMS             # 多格式产物的 SHA256 清单
 │   ├── mihomo/profile.yaml          # 主模板（22 组）
 │   ├── mihomo/profile.full.yaml     # 全量地区版（29 组）
 │   ├── mihomo/profile.fallback.yaml # 故障转移版（22 组，6 个 fallback）
@@ -205,7 +243,8 @@ python scripts/validate_passwall.py              # 核对 MetaCubeX 标签 + 行
 python scripts/validate_passwall.py --coverage --offline   # 顺带看每个规则集被标签覆盖的比例
 ```
 
-**✅ 校验已提交产物**：`python scripts/validate_mihomo.py`（离线、只读，核对 `profile.yaml`、两份变体与 `dist/shadowrocket/*.sgmodule` 是否与 `config/policy.json` + `config/repo.json` 渲染一致）。改了 `policy.json` 后要重跑渲染与 `python scripts/make_templates.py`。
+**✅ 校验已提交产物**：`python scripts/validate_mihomo.py`（离线、只读，核对 `profile.yaml`、两份变体、`dist/shadowrocket/*.sgmodule` 与多格式产物 `.yaml` / `.mrs` / `SHA256SUMS` 是否与 `config/*.json` 渲染一致）。改了 `policy.json` 后要重跑渲染与 `python scripts/make_templates.py`。
+**🧩 生成 / 校验多格式产物**：`python scripts/make_formats.py --mihomo <mihomo 可执行文件>`（写 `.yaml` / `.mrs` / `SHA256SUMS`）；加 `--check` 只校验不写文件（`.mrs` 用 mihomo 回读做集合比对）。`.mrs` 需要 mihomo，其余纯 Python。
 **💻 本地跑一次**：`pwsh -File scripts/sync.ps1`（用缓存，秒级）；加 `-Refresh` 强制重拉上游。
 
 ---
@@ -214,8 +253,8 @@ python scripts/validate_passwall.py --coverage --offline   # 顺带看每个规�
 
 | 工作流 | 触发 | 作用 |
 |---|---|---|
-| `sync.yml` | 每天 03:17 UTC+8 / 手动 | 拉取 162 个上游 → 归一化 → 消解 → 生成 dist → 派生两份变体 → 校验产物 → PassWall 配置/脚本有变化或手动触发时重生 `dist/passwall` → 自动提交 |
-| `validate.yml` | 每次 PR / 手动 | 离线校验产物（含两份变体）与 config 一致，再重跑同步与 `make_templates.py`，下载 mihomo 内核对三份模板各跑一次 `mihomo -t`；另有 job 用 MetaCubeX 最新 dat 校验 PassWall 标签全部存在、产物与配置同步 |
+| `sync.yml` | 每天 03:17 UTC+8 / 手动 | 拉取 162 个上游 → 归一化 → 消解 → 生成 dist → 用 mihomo 生成 `.yaml` / `.mrs` / `SHA256SUMS` → 派生两份变体 → 校验产物 → PassWall 按需重生 → 自动提交 → 重建 `latest` Release（多格式资产） |
+| `validate.yml` | 每次 PR / 手动 | 离线校验产物（含两份变体与多格式文件）与 config 一致，再重跑同步与 `make_templates.py`，下载 mihomo 内核校验多格式规则集并对三份模板各跑一次 `mihomo -t`；另有 job 用 MetaCubeX 最新 dat 校验 PassWall 标签全部存在、产物与配置同步 |
 
 同步失败不会覆盖上一份可用产物：脚本按 URL 缓存到 `.cache/`，单源失败回退缓存，只要有内容就继续。
 
@@ -228,6 +267,7 @@ python scripts/validate_passwall.py --coverage --offline   # 顺带看每个规�
 - **想加新的流媒体 / AI 服务？** 在 `config/sources.json` 里加对应细分规则（blackmatrix7 目录最全，仓库已归档但内容稳定），归到 `media` / `ai`。
 - **`proxy-extra` 是什么，要不要开？** 境外全量域名（GFW 清单之外）；开了命中更全，但会多出些「看起来像国内」的境外站点走代理。默认关闭，需要时取消 `profile.yaml` 对应注释。
 - **规则什么时候更新？** 上游每日构建、仓库每天 03:17 UTC+8 自动同步、客户端侧 `interval: 86400` 每天拉一次。
+- **为什么只有部分规则集有 `.mrs`？** MRS 只支持 `domain` / `ipcidr` 两种行为（`mihomo convert-ruleset` 对 classical 会报错）；只有 5 个纯域名集（`cn-lite` / `fakeip-filter` / `microsoft` / `networktest` / `trackers`）能转，其余混合集用 `.yaml` 或默认的 `.list`。
 
 ---
 
