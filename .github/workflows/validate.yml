@@ -29,9 +29,12 @@ jobs:
 
       - name: Download mihomo core
         shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -e
-          VER=$(curl -fsSL https://api.github.com/repos/MetaCubeX/mihomo/releases/latest | grep -o '"tag_name": *"[^"]*"' | cut -d'"' -f4)
+          # 用带 token 的 gh api 取版本号，避免 runner 共享 IP 匿名调用 api.github.com 被 429
+          VER=$(gh api repos/MetaCubeX/mihomo/releases/latest --jq .tag_name)
           echo "mihomo version: $VER"
           # linux-amd64-compatible 资产是 .gz（不是 .zip）
           ASSET="mihomo-linux-amd64-compatible-$VER"
