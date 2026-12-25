@@ -254,7 +254,7 @@ python scripts/validate_passwall.py --coverage --offline   # 顺带看每个规�
 | 工作流 | 触发 | 作用 |
 |---|---|---|
 | `sync.yml` | 每天 03:17 UTC+8 / 手动 | 拉取 162 个上游 → 归一化 → 消解 → 生成 dist → 用 mihomo 生成 `.yaml` / `.mrs` / `SHA256SUMS` → 派生两份变体 → 校验产物 → PassWall 按需重生 → 自动提交 → 重建 `latest` Release（多格式资产） |
-| `validate.yml` | 每次 PR / 手动 | 离线校验产物（含两份变体与多格式文件）与 config 一致，再重跑同步与 `make_templates.py`，下载 mihomo 内核校验多格式规则集并对三份模板各跑一次 `mihomo -t`；另有 job 用 MetaCubeX 最新 dat 校验 PassWall 标签全部存在、产物与配置同步 |
+| `validate.yml` | 每次 PR / 手动 | 离线校验产物（含两份变体与多格式文件）与 config 一致，再重跑同步与 `make_templates.py`，下载 mihomo 内核重建多格式规则集并复核（`validate_mihomo.py`）再对三份模板各跑一次 `mihomo -t`；另有 job 用 MetaCubeX 最新 dat 校验 PassWall 标签全部存在、产物与配置同步 |
 
 同步失败不会覆盖上一份可用产物：脚本按 URL 缓存到 `.cache/`，单源失败回退缓存，只要有内容就继续。
 
