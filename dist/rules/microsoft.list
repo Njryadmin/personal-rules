@@ -3,7 +3,7 @@
 # upstream: Repcz/Tool
 # entries: 661
 # format: classical (DOMAIN-SUFFIX / DOMAIN / DOMAIN-KEYWORD / IP-CIDR / IP-CIDR6 / IP-ASN ...)
-# generated: 2026-12-24 23:28:00 UTC
+# generated: 2026-12-25 19:31:34 UTC
 # note: Repcz / blackmatrix7
 DOMAIN-SUFFIX,1drv.com
 DOMAIN-SUFFIX,1drv.ms

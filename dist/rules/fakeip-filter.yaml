@@ -38,6 +38,7 @@ payload:
   - "DOMAIN-SUFFIX,localhost.ptlogin2.qq.com"
   - "DOMAIN-SUFFIX,localhost.sec.qq.com"
   - "DOMAIN-SUFFIX,market.xiaomi.com"
+  - "DOMAIN-SUFFIX,mcdn.bilivideo.cn"
   - "DOMAIN-SUFFIX,media.dssott.com"
   - "DOMAIN-SUFFIX,mesu.apple.com"
   - "DOMAIN-SUFFIX,metered.live"

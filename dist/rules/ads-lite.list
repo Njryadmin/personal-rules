@@ -1,9 +1,9 @@
 # 广告拦截（精简版，低配设备/移动端）
 # ruleset: ads-lite
 # upstream: ACL4SSR/ACL4SSR, Repcz/Tool
-# entries: 15138
+# entries: 15142
 # format: classical (DOMAIN-SUFFIX / DOMAIN / DOMAIN-KEYWORD / IP-CIDR / IP-CIDR6 / IP-ASN ...)
-# generated: 2026-12-24 23:28:00 UTC
+# generated: 2026-12-25 19:31:34 UTC
 # note: Repcz / ACL4SSR
 DOMAIN,118.89.204.198
 DOMAIN,25e87c0802f91cf8cgg.6uzxtlv.cn
@@ -675,6 +675,7 @@ DOMAIN-SUFFIX,223qu6jnqv.com
 DOMAIN-SUFFIX,224oztn8dq.com
 DOMAIN-SUFFIX,22c.in
 DOMAIN-SUFFIX,22eo9qlbpt.com
+DOMAIN-SUFFIX,22fd5ve0x.com
 DOMAIN-SUFFIX,22lm.cc
 DOMAIN-SUFFIX,22n5xlc6n0.com
 DOMAIN-SUFFIX,22qcvn8hq.com
@@ -982,6 +983,7 @@ DOMAIN-SUFFIX,4fd0jlybx.com
 DOMAIN-SUFFIX,4ggww.com
 DOMAIN-SUFFIX,4grqz7x6z3.com
 DOMAIN-SUFFIX,4h87y9pc59.com
+DOMAIN-SUFFIX,4h9jxsx97z.com
 DOMAIN-SUFFIX,4hf2saujov.com
 DOMAIN-SUFFIX,4hfm8gfow.com
 DOMAIN-SUFFIX,4hg1oddm34.com
@@ -1205,6 +1207,7 @@ DOMAIN-SUFFIX,610ci4yu5.com
 DOMAIN-SUFFIX,61fjluqray.com
 DOMAIN-SUFFIX,626uc.com
 DOMAIN-SUFFIX,629jpgi3i.com
+DOMAIN-SUFFIX,63wtvn4rt3.com
 DOMAIN-SUFFIX,644446.com
 DOMAIN-SUFFIX,649558.com
 DOMAIN-SUFFIX,64sfltdfd9.com
@@ -2742,7 +2745,6 @@ DOMAIN-SUFFIX,agrant.cn
 DOMAIN-SUFFIX,agrantsem.com
 DOMAIN-SUFFIX,agricultural64.top
 DOMAIN-SUFFIX,aguo.com
-DOMAIN-SUFFIX,ahdohpiechei.com
 DOMAIN-SUFFIX,ahejtw.onelink.me
 DOMAIN-SUFFIX,ahfaihethh.com
 DOMAIN-SUFFIX,ahfhmvd0vf.com
@@ -3234,6 +3236,7 @@ DOMAIN-SUFFIX,ax.ggfeng.com
 DOMAIN-SUFFIX,ax.ifeng.com
 DOMAIN-SUFFIX,ax07in8xkr.com
 DOMAIN-SUFFIX,ax2t0u9ly.com
+DOMAIN-SUFFIX,ax2wocj1r.com
 DOMAIN-SUFFIX,axhxa.com
 DOMAIN-SUFFIX,axiba66.com
 DOMAIN-SUFFIX,axkozwhiqah.in
@@ -3743,6 +3746,7 @@ DOMAIN-SUFFIX,brucelead.com
 DOMAIN-SUFFIX,bryonypie.com
 DOMAIN-SUFFIX,bs.5442.com
 DOMAIN-SUFFIX,bs14.9669.cn
+DOMAIN-SUFFIX,bs2c383zj3.com
 DOMAIN-SUFFIX,bsdev.cn
 DOMAIN-SUFFIX,bshare.cn
 DOMAIN-SUFFIX,bshhyxoy62.com
@@ -6106,6 +6110,7 @@ DOMAIN-SUFFIX,fnrx51ueo.com
 DOMAIN-SUFFIX,fnsdycspg.com
 DOMAIN-SUFFIX,focuscat.com
 DOMAIN-SUFFIX,focusprolight.com
+DOMAIN-SUFFIX,folkwtunqa.icu
 DOMAIN-SUFFIX,foolhardy76.com
 DOMAIN-SUFFIX,foremost57.top
 DOMAIN-SUFFIX,foreveryoung.gz01.bdysite.com
@@ -6428,6 +6433,7 @@ DOMAIN-SUFFIX,gfd80.com
 DOMAIN-SUFFIX,gfehmnq5e.com
 DOMAIN-SUFFIX,gfh.ahfzly.com
 DOMAIN-SUFFIX,gfh9j4wyub.com
+DOMAIN-SUFFIX,gfjfgl3cc6.com
 DOMAIN-SUFFIX,gfnulonelb.com
 DOMAIN-SUFFIX,gfvk.cn
 DOMAIN-SUFFIX,gfx.infomine.com
@@ -7532,6 +7538,7 @@ DOMAIN-SUFFIX,incubation95.top
 DOMAIN-SUFFIX,index.woai310.com
 DOMAIN-SUFFIX,indieclick.3janecdn.com
 DOMAIN-SUFFIX,inequation23.com
+DOMAIN-SUFFIX,inevitable79.com
 DOMAIN-SUFFIX,infamouscomer.com
 DOMAIN-SUFFIX,info.downsave.com
 DOMAIN-SUFFIX,info.gomlab.com
@@ -8299,7 +8306,6 @@ DOMAIN-SUFFIX,ko5cniwbmh.com
 DOMAIN-SUFFIX,kob.adxkj.com
 DOMAIN-SUFFIX,kochava.com
 DOMAIN-SUFFIX,kod4pc293.com
-DOMAIN-SUFFIX,kodo.bilivideo.com
 DOMAIN-SUFFIX,koebpmhcce.com
 DOMAIN-SUFFIX,kokojia.com
 DOMAIN-SUFFIX,koowo.com
@@ -9282,8 +9288,6 @@ DOMAIN-SUFFIX,mc.weather.com.cn
 DOMAIN-SUFFIX,mc.yandex.ru
 DOMAIN-SUFFIX,mc0pagg4ao.com
 DOMAIN-SUFFIX,mc7clurd09pla4nrtat7ion.com
-DOMAIN-SUFFIX,mcdn.bilivideo.cn
-DOMAIN-SUFFIX,mcdn.bilivideo.com
 DOMAIN-SUFFIX,mcge.cn
 DOMAIN-SUFFIX,mcgi.v.qq.com
 DOMAIN-SUFFIX,mclick.simba.taobao.com
@@ -9561,7 +9565,6 @@ DOMAIN-SUFFIX,motohelpr.com
 DOMAIN-SUFFIX,mou.niu.xunlei.com
 DOMAIN-SUFFIX,mountain.zhidao.baidu.com
 DOMAIN-SUFFIX,mountain48.top
-DOMAIN-SUFFIX,mountaintoys.cn
 DOMAIN-SUFFIX,moupdate10332052.wps.cn
 DOMAIN-SUFFIX,mousse32.com
 DOMAIN-SUFFIX,moutaihotel.cn
@@ -9860,7 +9863,6 @@ DOMAIN-SUFFIX,nextacdn.top
 DOMAIN-SUFFIX,nextcps.com
 DOMAIN-SUFFIX,nextlnk9.com
 DOMAIN-SUFFIX,nexus.ensighten.com
-DOMAIN-SUFFIX,nexusedgeio.com
 DOMAIN-SUFFIX,nfh.cnshef.com
 DOMAIN-SUFFIX,nfrvficeao.com
 DOMAIN-SUFFIX,ng2y405w3y.com
@@ -10078,6 +10080,7 @@ DOMAIN-SUFFIX,obeyter.com
 DOMAIN-SUFFIX,obstetrician36.com
 DOMAIN-SUFFIX,obv3epx22d.com
 DOMAIN-SUFFIX,ocbv0.baiyangzs.com
+DOMAIN-SUFFIX,occ4gaa8on.com
 DOMAIN-SUFFIX,ocvdi0rum.com
 DOMAIN-SUFFIX,oczeilqyw.com
 DOMAIN-SUFFIX,od6992uotl.com
@@ -10667,7 +10670,6 @@ DOMAIN-SUFFIX,pp2.dhzw.org
 DOMAIN-SUFFIX,pp2.pptv.com
 DOMAIN-SUFFIX,pp9899.com
 DOMAIN-SUFFIX,ppdzrzm5z7.com
-DOMAIN-SUFFIX,ppio.bilivideo.com
 DOMAIN-SUFFIX,ppjia55.com
 DOMAIN-SUFFIX,ppkufuc5vg.com
 DOMAIN-SUFFIX,ppoi.org
@@ -12916,6 +12918,7 @@ DOMAIN-SUFFIX,u1099.com
 DOMAIN-SUFFIX,u16d4beu5.com
 DOMAIN-SUFFIX,u1aczgx9so.com
 DOMAIN-SUFFIX,u1g98fo6b.com
+DOMAIN-SUFFIX,u1x6vx7psj.com
 DOMAIN-SUFFIX,u22011.com
 DOMAIN-SUFFIX,u22066.com
 DOMAIN-SUFFIX,u22088.com
@@ -14887,6 +14890,7 @@ DOMAIN-SUFFIX,zkmnpnt4xg.com
 DOMAIN-SUFFIX,zkn5zg8on.com
 DOMAIN-SUFFIX,zknqll.icu
 DOMAIN-SUFFIX,zkrdy.com
+DOMAIN-SUFFIX,zks7bnif2.com
 DOMAIN-SUFFIX,zkvqdf.icu
 DOMAIN-SUFFIX,zlbnjb.icu
 DOMAIN-SUFFIX,zlclgzs.cn

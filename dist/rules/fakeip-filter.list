@@ -1,9 +1,9 @@
 # fake-ip 排除（DNS 段使用）
 # ruleset: fakeip-filter
 # upstream: DustinWin/ruleset_geodata
-# entries: 545
+# entries: 546
 # format: classical (DOMAIN-SUFFIX / DOMAIN / DOMAIN-KEYWORD / IP-CIDR / IP-CIDR6 / IP-ASN ...)
-# generated: 2026-12-24 23:28:00 UTC
+# generated: 2026-12-25 19:31:34 UTC
 # note: DustinWin
 DOMAIN-SUFFIX,126.net
 DOMAIN-SUFFIX,3gppnetwork.org
@@ -44,6 +44,7 @@ DOMAIN-SUFFIX,local.adguard.org
 DOMAIN-SUFFIX,localhost.ptlogin2.qq.com
 DOMAIN-SUFFIX,localhost.sec.qq.com
 DOMAIN-SUFFIX,market.xiaomi.com
+DOMAIN-SUFFIX,mcdn.bilivideo.cn
 DOMAIN-SUFFIX,media.dssott.com
 DOMAIN-SUFFIX,mesu.apple.com
 DOMAIN-SUFFIX,metered.live

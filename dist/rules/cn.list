@@ -1,9 +1,9 @@
 # 国内域名（直连）
 # ruleset: cn
 # upstream: ACL4SSR/ACL4SSR, Aethersailor/Custom_OpenClash_Rules, DustinWin/ruleset_geodata, Loyalsoldier/clash-rules, Repcz/Tool
-# entries: 115447
+# entries: 115452
 # format: classical (DOMAIN-SUFFIX / DOMAIN / DOMAIN-KEYWORD / IP-CIDR / IP-CIDR6 / IP-ASN ...)
-# generated: 2026-12-24 23:28:00 UTC
+# generated: 2026-12-25 19:31:34 UTC
 # note: DustinWin / Repcz / Loyalsoldier / ACL4SSR / Aethersailor
 DOMAIN,0gr4uqmtt8y41hcjsgrzdrc31.ourdvsss.com
 DOMAIN,0gr4uqmtt8y41hcjsgrzdrc3s.ourdvsss.com
@@ -10234,6 +10234,7 @@ DOMAIN-SUFFIX,ahdf56.com
 DOMAIN-SUFFIX,ahdfjt.com
 DOMAIN-SUFFIX,ahdhf.com
 DOMAIN-SUFFIX,ahdjbh.com
+DOMAIN-SUFFIX,ahdohpiechei.com
 DOMAIN-SUFFIX,ahdsez.com
 DOMAIN-SUFFIX,ahdxj.com
 DOMAIN-SUFFIX,ahdzfp.com
@@ -31202,6 +31203,7 @@ DOMAIN-SUFFIX,duoduocdn.com
 DOMAIN-SUFFIX,duoduocm.com
 DOMAIN-SUFFIX,duoduodashi.com
 DOMAIN-SUFFIX,duoduoipo.com
+DOMAIN-SUFFIX,duoduoke.net
 DOMAIN-SUFFIX,duoduoshipin.vip
 DOMAIN-SUFFIX,duoduoyin.com
 DOMAIN-SUFFIX,duoduoyoucai.com
@@ -52270,6 +52272,7 @@ DOMAIN-SUFFIX,inoherb.com
 DOMAIN-SUFFIX,inoneh5.com
 DOMAIN-SUFFIX,inong.net
 DOMAIN-SUFFIX,inoteexpress.com
+DOMAIN-SUFFIX,inout.top
 DOMAIN-SUFFIX,inovance-automotive.com
 DOMAIN-SUFFIX,inovance.com
 DOMAIN-SUFFIX,inovogen.com
@@ -64253,6 +64256,7 @@ DOMAIN-SUFFIX,lvban365.com
 DOMAIN-SUFFIX,lvbang.tech
 DOMAIN-SUFFIX,lvbeijingtour.com
 DOMAIN-SUFFIX,lvbenma.com
+DOMAIN-SUFFIX,lvbhu.top
 DOMAIN-SUFFIX,lvbitte.com
 DOMAIN-SUFFIX,lvbogas.com
 DOMAIN-SUFFIX,lvcampaign.com
@@ -106441,6 +106445,7 @@ DOMAIN-SUFFIX,yinglunka.com
 DOMAIN-SUFFIX,yingmei.me
 DOMAIN-SUFFIX,yingmi.com
 DOMAIN-SUFFIX,yingming.net
+DOMAIN-SUFFIX,yingmuwl.com
 DOMAIN-SUFFIX,yingnor.com
 DOMAIN-SUFFIX,yingpaigame.com
 DOMAIN-SUFFIX,yingpaikeji.com
