@@ -1,9 +1,9 @@
 # GFW 封锁清单（兜底代理）
 # ruleset: proxy
 # upstream: ACL4SSR/ACL4SSR, DustinWin/ruleset_geodata, Loyalsoldier/clash-rules, Repcz/Tool
-# entries: 8090
+# entries: 8091
 # format: classical (DOMAIN-SUFFIX / DOMAIN / DOMAIN-KEYWORD / IP-CIDR / IP-CIDR6 / IP-ASN ...)
-# generated: 2026-12-25 20:06:15 UTC
+# generated: 2026-12-25 23:26:59 UTC
 # note: DustinWin / Loyalsoldier / ACL4SSR / Repcz
 DOMAIN,ai.google.dev
 DOMAIN,aistudio.google.com
@@ -7424,6 +7424,7 @@ DOMAIN-SUFFIX,weijingsheng.org
 DOMAIN-SUFFIX,weiming.info
 DOMAIN-SUFFIX,weiquanwang.org
 DOMAIN-SUFFIX,weisuo.ws
+DOMAIN-SUFFIX,welib.gl
 DOMAIN-SUFFIX,welovecock.com
 DOMAIN-SUFFIX,welt.de
 DOMAIN-SUFFIX,wemigrate.org

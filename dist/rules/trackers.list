@@ -1,9 +1,9 @@
 # 跟踪器域名（建议 realip）
 # ruleset: trackers
 # upstream: DustinWin/ruleset_geodata
-# entries: 115
+# entries: 119
 # format: classical (DOMAIN-SUFFIX / DOMAIN / DOMAIN-KEYWORD / IP-CIDR / IP-CIDR6 / IP-ASN ...)
-# generated: 2026-12-25 20:06:15 UTC
+# generated: 2026-12-25 23:26:59 UTC
 # note: DustinWin
 DOMAIN-SUFFIX,004430.xyz
 DOMAIN-SUFFIX,1.tracker.eu.org
@@ -19,6 +19,7 @@ DOMAIN-SUFFIX,edgev.duckdns.org
 DOMAIN-SUFFIX,evan.im
 DOMAIN-SUFFIX,exodus.desync.com
 DOMAIN-SUFFIX,explodie.org
+DOMAIN-SUFFIX,hidden.torrentonline.cc
 DOMAIN-SUFFIX,ht.therarbg.to
 DOMAIN-SUFFIX,ipv4announce.sktorrent.eu
 DOMAIN-SUFFIX,kolankoalastree.newtrackon.co.nz
@@ -50,6 +51,7 @@ DOMAIN-SUFFIX,t2.itrus.su
 DOMAIN-SUFFIX,torrent.tracker.durukanbal.com
 DOMAIN-SUFFIX,torrentsmd.com
 DOMAIN-SUFFIX,tr.abiir.top
+DOMAIN-SUFFIX,tr.abir.ga
 DOMAIN-SUFFIX,tr.highstar.shop
 DOMAIN-SUFFIX,tr.nyacat.pw
 DOMAIN-SUFFIX,tr3.ysagin.top
@@ -73,7 +75,6 @@ DOMAIN-SUFFIX,tracker.edkj.club
 DOMAIN-SUFFIX,tracker.evergarden.uk
 DOMAIN-SUFFIX,tracker.fastpeer.top
 DOMAIN-SUFFIX,tracker.filemail.com
-DOMAIN-SUFFIX,tracker.flatuslifir.is
 DOMAIN-SUFFIX,tracker.fnix.net
 DOMAIN-SUFFIX,tracker.foreverpirates.co
 DOMAIN-SUFFIX,tracker.gcrenwp.top
@@ -82,8 +83,10 @@ DOMAIN-SUFFIX,tracker.ilibr.org
 DOMAIN-SUFFIX,tracker.internetwarriors.net
 DOMAIN-SUFFIX,tracker.ixuexi.click
 DOMAIN-SUFFIX,tracker.jdx3.org
+DOMAIN-SUFFIX,tracker.kagami.blog
 DOMAIN-SUFFIX,tracker.kuroy.me
 DOMAIN-SUFFIX,tracker.mywaifu.best
+DOMAIN-SUFFIX,tracker.nekomi.cn
 DOMAIN-SUFFIX,tracker.nyaa.net
 DOMAIN-SUFFIX,tracker.nyaa.vc
 DOMAIN-SUFFIX,tracker.okade.pro
@@ -119,4 +122,5 @@ DOMAIN-SUFFIX,tracker2.itzmx.com
 DOMAIN-SUFFIX,tracker3.itzmx.com
 DOMAIN-SUFFIX,tracker4.itzmx.com
 DOMAIN-SUFFIX,whybother.torrentonline.cc
+DOMAIN-SUFFIX,www.2600.com
 DOMAIN-SUFFIX,www.wareztorrent.com

@@ -1,15 +1,17 @@
 # 游戏平台（Steam/Epic/暴雪/任天堂）
 # ruleset: games
 # upstream: blackmatrix7/ios_rule_script, DustinWin/ruleset_geodata, Repcz/Tool
-# entries: 985
+# entries: 1026
 # format: classical (DOMAIN-SUFFIX / DOMAIN / DOMAIN-KEYWORD / IP-CIDR / IP-CIDR6 / IP-ASN ...)
-# generated: 2026-12-25 20:06:15 UTC
+# generated: 2026-12-25 23:26:59 UTC
 # note: DustinWin / Repcz / blackmatrix7
 DOMAIN,cloudsync-prod.s3.amazonaws.com
 DOMAIN,eaasserts-a.akamaihd.net
+DOMAIN,gog-cdn-lumen.secure2.footprint.net
 DOMAIN,img-prod-cms-rt-microsoft-com.akamaized.net
 DOMAIN,login.live.com
 DOMAIN,logincdn.msauth.net
+DOMAIN,lv.queniujq.cn
 DOMAIN,originasserts.akamaized.net
 DOMAIN,store-images.s-microsoft.com
 DOMAIN-SUFFIX,100classicbooks.com
@@ -29,11 +31,16 @@ DOMAIN-SUFFIX,activematter.game
 DOMAIN-SUFFIX,activision.com
 DOMAIN-SUFFIX,activisionblizzard.com
 DOMAIN-SUFFIX,activisionblizzardmedia.com
+DOMAIN-SUFFIX,aki-game.com
+DOMAIN-SUFFIX,aki-game.net
+DOMAIN-SUFFIX,aki-game2.com
+DOMAIN-SUFFIX,aki-game2.net
 DOMAIN-SUFFIX,amdgaming.com
 DOMAIN-SUFFIX,amiibo.com
 DOMAIN-SUFFIX,anthemgame.com
 DOMAIN-SUFFIX,anthemthegame.com
 DOMAIN-SUFFIX,apexlegends.com
+DOMAIN-SUFFIX,api-priconne-redive.cygames.jp
 DOMAIN-SUFFIX,arcane.com
 DOMAIN-SUFFIX,arcraiders.com
 DOMAIN-SUFFIX,arma3.com
@@ -65,10 +72,13 @@ DOMAIN-SUFFIX,battleye.com
 DOMAIN-SUFFIX,bejeweledstars.com
 DOMAIN-SUFFIX,bejewled-stars.com
 DOMAIN-SUFFIX,benefitsforeveryworld.com
+DOMAIN-SUFFIX,benghuai.com
 DOMAIN-SUFFIX,beth.games
 DOMAIN-SUFFIX,bethesda.net
 DOMAIN-SUFFIX,bethesdagamestudios.com
 DOMAIN-SUFFIX,bethsoft.com
+DOMAIN-SUFFIX,bh3.com
+DOMAIN-SUFFIX,bhsr.com
 DOMAIN-SUFFIX,bioware.com
 DOMAIN-SUFFIX,biowarestore.com
 DOMAIN-SUFFIX,bistudio.com
@@ -296,6 +306,7 @@ DOMAIN-SUFFIX,gog-statics.com
 DOMAIN-SUFFIX,gog.com
 DOMAIN-SUFFIX,gog.qtlglb.com
 DOMAIN-SUFFIX,gogalaxy.com
+DOMAIN-SUFFIX,gogalaxy.gog-statics.com
 DOMAIN-SUFFIX,gooblox.com
 DOMAIN-SUFFIX,gpstatic.com
 DOMAIN-SUFFIX,gstore.val.manlaxy.com
@@ -321,6 +332,7 @@ DOMAIN-SUFFIX,hoyoverse.com
 DOMAIN-SUFFIX,humancoexperience.com
 DOMAIN-SUFFIX,humblebundle.com
 DOMAIN-SUFFIX,hutpromos.com
+DOMAIN-SUFFIX,hygxbgd.com
 DOMAIN-SUFFIX,hyprsense.com
 DOMAIN-SUFFIX,industrialtoys.com
 DOMAIN-SUFFIX,infinityward.com
@@ -329,6 +341,7 @@ DOMAIN-SUFFIX,itch.io
 DOMAIN-SUFFIX,itch.zone
 DOMAIN-SUFFIX,joinsquad.com
 DOMAIN-SUFFIX,joyjoy.net
+DOMAIN-SUFFIX,juequling.com
 DOMAIN-SUFFIX,kgisystems.com
 DOMAIN-SUFFIX,king.com
 DOMAIN-SUFFIX,kirbysepicyarn.com
@@ -348,6 +361,13 @@ DOMAIN-SUFFIX,konamiopen.jp
 DOMAIN-SUFFIX,konamisportsclub.jp
 DOMAIN-SUFFIX,konamistyle.jp
 DOMAIN-SUFFIX,kraftonde.com
+DOMAIN-SUFFIX,kurobbs.com
+DOMAIN-SUFFIX,kurogame-service.com
+DOMAIN-SUFFIX,kurogame.com
+DOMAIN-SUFFIX,kurogame.net
+DOMAIN-SUFFIX,kurogame.xyz
+DOMAIN-SUFFIX,kurogames.com
+DOMAIN-SUFFIX,kurogames.net
 DOMAIN-SUFFIX,kyurem.com
 DOMAIN-SUFFIX,lazer.ppy.sh
 DOMAIN-SUFFIX,lcsmerch.com
@@ -404,6 +424,16 @@ DOMAIN-SUFFIX,masseffectarchives.com
 DOMAIN-SUFFIX,masteroforion.com
 DOMAIN-SUFFIX,maxis.com
 DOMAIN-SUFFIX,media-rockstargames-com.akamaized.net
+DOMAIN-SUFFIX,menu-static.gog-statics.com
+DOMAIN-SUFFIX,mhystatic.com
+DOMAIN-SUFFIX,mhyurl.cn
+DOMAIN-SUFFIX,mihayo.com
+DOMAIN-SUFFIX,mihayou.com
+DOMAIN-SUFFIX,mihoyo.com
+DOMAIN-SUFFIX,mihoyocg.com
+DOMAIN-SUFFIX,mihoyocloud.com
+DOMAIN-SUFFIX,mihoyogift.com
+DOMAIN-SUFFIX,mihoyomall.com
 DOMAIN-SUFFIX,miitomo.com
 DOMAIN-SUFFIX,miitomo.com.cn
 DOMAIN-SUFFIX,miiverse.com
@@ -418,6 +448,7 @@ DOMAIN-SUFFIX,mirrorsedge.jp
 DOMAIN-SUFFIX,mirrorsedge.net
 DOMAIN-SUFFIX,mirrorsedge2.com
 DOMAIN-SUFFIX,mirrorsedge2d.com
+DOMAIN-SUFFIX,miyoushe.com
 DOMAIN-SUFFIX,mo.co
 DOMAIN-SUFFIX,mobimon.com.tw
 DOMAIN-SUFFIX,modernwarships.com
@@ -511,6 +542,7 @@ DOMAIN-SUFFIX,notify.ppy.sh
 DOMAIN-SUFFIX,noxygames.com
 DOMAIN-SUFFIX,offworldindustries.com
 DOMAIN-SUFFIX,offworldindustries.net
+DOMAIN-SUFFIX,omotenashi.cygames.jp
 DOMAIN-SUFFIX,op.gg
 DOMAIN-SUFFIX,opgg-static.akamaized.net
 DOMAIN-SUFFIX,optifine.net
@@ -578,6 +610,7 @@ DOMAIN-SUFFIX,prd-priconne-redive.akamaized.net
 DOMAIN-SUFFIX,priconne-redive.jp
 DOMAIN-SUFFIX,prismlauncher.org
 DOMAIN-SUFFIX,prodforza.blob.core.windows.net
+DOMAIN-SUFFIX,productcard.gog-statics.com
 DOMAIN-SUFFIX,projectapex.com
 DOMAIN-SUFFIX,projectmoon.studio
 DOMAIN-SUFFIX,protondb.com
@@ -720,11 +753,13 @@ DOMAIN-SUFFIX,starcraft.com
 DOMAIN-SUFFIX,starcraft2.com
 DOMAIN-SUFFIX,starfox.com
 DOMAIN-SUFFIX,stargazer-games.com
+DOMAIN-SUFFIX,starrails.com
 DOMAIN-SUFFIX,starwarsbattlefront.com
 DOMAIN-SUFFIX,starwarsbattlefront2.com
 DOMAIN-SUFFIX,starwarsfallenorder.com
 DOMAIN-SUFFIX,starwarsjedifallenorder.com
 DOMAIN-SUFFIX,starwarstheoldrepublic.com
+DOMAIN-SUFFIX,static-login.gog-statics.com
 DOMAIN-SUFFIX,steam-api.com
 DOMAIN-SUFFIX,steam-chat.com
 DOMAIN-SUFFIX,steam.apac.qtlglb.com
@@ -756,6 +791,7 @@ DOMAIN-SUFFIX,steampeek.hu
 DOMAIN-SUFFIX,steampipe-kr.akamaized.net
 DOMAIN-SUFFIX,steampipe-partner.akamaized.net
 DOMAIN-SUFFIX,steampipe.akamaized.net
+DOMAIN-SUFFIX,steampipe.steamcontent.tnkjmec.com
 DOMAIN-SUFFIX,steampowered.com
 DOMAIN-SUFFIX,steampowered.com.8686c.com
 DOMAIN-SUFFIX,steamserver.net
@@ -802,6 +838,7 @@ DOMAIN-SUFFIX,tellstones.com
 DOMAIN-SUFFIX,thedreadwolfrises.com
 DOMAIN-SUFFIX,thelegendarystarfy.com
 DOMAIN-SUFFIX,themageseeker.com
+DOMAIN-SUFFIX,themisweeps.com
 DOMAIN-SUFFIX,thesims.com
 DOMAIN-SUFFIX,thesims3.com
 DOMAIN-SUFFIX,thesims4.com
@@ -862,6 +899,7 @@ DOMAIN-SUFFIX,unrealtournament.com
 DOMAIN-SUFFIX,uo.com
 DOMAIN-SUFFIX,uoherald.com
 DOMAIN-SUFFIX,uplay.com
+DOMAIN-SUFFIX,uplaypc-s-ubisoft.cdn.ubi.com
 DOMAIN-SUFFIX,valorantesports.com
 DOMAIN-SUFFIX,valve.net
 DOMAIN-SUFFIX,valvesoftware.com
@@ -908,6 +946,8 @@ DOMAIN-SUFFIX,wowchina.com
 DOMAIN-SUFFIX,wowsblitz.com
 DOMAIN-SUFFIX,wplace.live
 DOMAIN-SUFFIX,wtmobile.com
+DOMAIN-SUFFIX,wutheringwaves.cn
+DOMAIN-SUFFIX,www4-static.gog-statics.com
 DOMAIN-SUFFIX,xbox
 DOMAIN-SUFFIX,xbox.co
 DOMAIN-SUFFIX,xbox.com
@@ -946,6 +986,7 @@ DOMAIN-SUFFIX,yostar.cn
 DOMAIN-SUFFIX,yostar.co.jp
 DOMAIN-SUFFIX,yostar.net
 DOMAIN-SUFFIX,yostarplat.com
+DOMAIN-SUFFIX,yuanshen.com
 DOMAIN-SUFFIX,yugioh-card.com
 DOMAIN-SUFFIX,zenlesszonezero.com
 DOMAIN-SUFFIX,zyngapoker.com

@@ -1,9 +1,9 @@
 # 国内域名精简版（可选替换 cn）
 # ruleset: cn-lite
 # upstream: DustinWin/ruleset_geodata
-# entries: 6687
+# entries: 6689
 # format: classical (DOMAIN-SUFFIX / DOMAIN / DOMAIN-KEYWORD / IP-CIDR / IP-CIDR6 / IP-ASN ...)
-# generated: 2026-12-25 20:06:15 UTC
+# generated: 2026-12-25 23:26:59 UTC
 # note: DustinWin
 DOMAIN-SUFFIX,00cdn.com
 DOMAIN-SUFFIX,0123456789.com
@@ -2493,6 +2493,7 @@ DOMAIN-SUFFIX,geekpark.net
 DOMAIN-SUFFIX,geektool.top
 DOMAIN-SUFFIX,geely.com
 DOMAIN-SUFFIX,geetest.com
+DOMAIN-SUFFIX,geevisit.com
 DOMAIN-SUFFIX,gei6.com
 DOMAIN-SUFFIX,geilicdn.com
 DOMAIN-SUFFIX,gelaiyun.net
@@ -2579,6 +2580,7 @@ DOMAIN-SUFFIX,gs-loc-cn.apple.com
 DOMAIN-SUFFIX,gs-loc.apple.com
 DOMAIN-SUFFIX,gsadds.com
 DOMAIN-SUFFIX,gseen.com
+DOMAIN-SUFFIX,gsensebot.com
 DOMAIN-SUFFIX,gslbdns.com
 DOMAIN-SUFFIX,gslbdns.net
 DOMAIN-SUFFIX,gsp10-ssl-cn.ls.apple.com
