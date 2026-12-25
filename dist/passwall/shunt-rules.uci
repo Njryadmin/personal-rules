@@ -4,7 +4,7 @@
 # GeoIP / GeoSite 上游: MetaCubeX/meta-rules-dat
 #   geoip_url   : https://github.com/MetaCubeX/meta-rules-dat/releases/latest/download/geoip.dat
 #   geosite_url : https://github.com/MetaCubeX/meta-rules-dat/releases/latest/download/geosite.dat
-# 生成: scripts/make_passwall.py ← config/passwall.json    2026-12-25 19:31 UTC
+# 生成: scripts/make_passwall.py ← config/passwall.json    2026-12-25 19:50 UTC
 # 用法: 安装脚本 dist/passwall/install.sh（推荐），或把本文件追加到 /etc/config/passwall(2) 后 uci commit
 # 规则顺序即优先级：越靠前越先匹配（与 Mihomo profile.yaml 的 rules 顺序一致）
 # ============================================================

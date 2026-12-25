@@ -3,7 +3,7 @@
 # upstream: DustinWin/ruleset_geodata
 # entries: 6687
 # format: classical (DOMAIN-SUFFIX / DOMAIN / DOMAIN-KEYWORD / IP-CIDR / IP-CIDR6 / IP-ASN ...)
-# generated: 2026-12-25 19:31:34 UTC
+# generated: 2026-12-25 19:49:44 UTC
 # note: DustinWin
 DOMAIN-SUFFIX,00cdn.com
 DOMAIN-SUFFIX,0123456789.com
