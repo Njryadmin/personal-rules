@@ -203,6 +203,10 @@
       "why": "测速站点直连，避免消耗代理流量"
     },
     {
+      "raw": "DOMAIN,self.events.data.microsoft.com,DIRECT",
+      "why": "Teams/Outlook 事件上报直连（被 ai.list 误收，落 AI 组走代理会失败）"
+    },
+    {
       "provider": "ai",
       "policy": "AI",
       "why": "AI 服务必须走代理（大陆直连会被风控/封号）"

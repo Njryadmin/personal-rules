@@ -86,6 +86,7 @@ private(局域网) → ads(广告) → adult → networktest(测速)
 
 - **广告排最前**：被后面规则先命中就变成「能显示但带追踪」。
 - **AI 排在国内直连之前**：AI 服务的 CDN 有一部分落在国内段，先直连会掉线。
+- **`self.events.data.microsoft.com` 直连例外**：该域名被上游收进 `ai.list`，规则里在 AI 之前显式加了一条 `DOMAIN,self.events.data.microsoft.com,DIRECT`（Teams/Outlook 事件上报落 AI 组走代理会失败）。Shadowrocket `.sgmodule` 不输出 raw 规则，用完整配置才会带上这条。
 - **cnip 排在 proxy 之后**：反过来会把「被墙但解析到国内 IP」的域名劫持成直连。
 - **屏蔽 QUIC（UDP/443）**：国内 UDP 443 常被 RST，强制回落 TCP 后 YouTube / Google 更稳；不想要就删掉 `AND,((NETWORK,udp),(DST-PORT,443)),REJECT`。
 

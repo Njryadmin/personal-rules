@@ -454,6 +454,7 @@ rules:
   - RULE-SET,adult-cdn,REJECT
   - RULE-SET,networktest,DIRECT   # 测速站点直连，避免消耗代理流量
   - RULE-SET,networktest-cdn,DIRECT
+  - DOMAIN,self.events.data.microsoft.com,DIRECT   # Teams/Outlook 事件上报直连（被 ai.list 误收，落 AI 组走代理会失败）
   - RULE-SET,ai,AI   # AI 服务必须走代理（大陆直连会被风控/封号）
   - RULE-SET,ai-cdn,AI
   - RULE-SET,telegram,Telegram   # Telegram 含机房 IP 段，需要独立出口
