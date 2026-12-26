@@ -1,9 +1,9 @@
 # 国内域名（直连）
 # ruleset: cn
 # upstream: ACL4SSR/ACL4SSR, Aethersailor/Custom_OpenClash_Rules, DustinWin/ruleset_geodata, Loyalsoldier/clash-rules, Repcz/Tool
-# entries: 115452
+# entries: 115464
 # format: classical (DOMAIN-SUFFIX / DOMAIN / DOMAIN-KEYWORD / IP-CIDR / IP-CIDR6 / IP-ASN ...)
-# generated: 2026-12-25 23:26:59 UTC
+# generated: 2026-12-26 22:47:00 UTC
 # note: DustinWin / Repcz / Loyalsoldier / ACL4SSR / Aethersailor
 DOMAIN,0gr4uqmtt8y41hcjsgrzdrc31.ourdvsss.com
 DOMAIN,0gr4uqmtt8y41hcjsgrzdrc3s.ourdvsss.com
@@ -8405,6 +8405,7 @@ DOMAIN-SUFFIX,8gl.com
 DOMAIN-SUFFIX,8gn2i0i5fc.com
 DOMAIN-SUFFIX,8gov.com
 DOMAIN-SUFFIX,8gui.com
+DOMAIN-SUFFIX,8gynq2b.cc
 DOMAIN-SUFFIX,8gyu.com
 DOMAIN-SUFFIX,8h15725mm7.com
 DOMAIN-SUFFIX,8hgame.com
@@ -18371,6 +18372,7 @@ DOMAIN-SUFFIX,c1km1.com
 DOMAIN-SUFFIX,c1s.com
 DOMAIN-SUFFIX,c2h4.org
 DOMAIN-SUFFIX,c30tu.cn
+DOMAIN-SUFFIX,c31lyi3.cc
 DOMAIN-SUFFIX,c360dn.com
 DOMAIN-SUFFIX,c3806.com
 DOMAIN-SUFFIX,c3810.com
@@ -23058,6 +23060,7 @@ DOMAIN-SUFFIX,ciwei.net
 DOMAIN-SUFFIX,ciweimao.com
 DOMAIN-SUFFIX,ciweishixi.com
 DOMAIN-SUFFIX,ciweiyuedui.com
+DOMAIN-SUFFIX,ciweiyunyin.com
 DOMAIN-SUFFIX,ciwong.com
 DOMAIN-SUFFIX,ciwong.net
 DOMAIN-SUFFIX,ciwork.net
@@ -33172,6 +33175,7 @@ DOMAIN-SUFFIX,epoos.com
 DOMAIN-SUFFIX,eportyun.com
 DOMAIN-SUFFIX,eprcw.com
 DOMAIN-SUFFIX,eprezi.com
+DOMAIN-SUFFIX,eprintsw.com
 DOMAIN-SUFFIX,eps-tigermed.com
 DOMAIN-SUFFIX,epsea.com
 DOMAIN-SUFFIX,epstsoft.com
@@ -36926,6 +36930,7 @@ DOMAIN-SUFFIX,g5kj.com
 DOMAIN-SUFFIX,g74.com
 DOMAIN-SUFFIX,g768r.com
 DOMAIN-SUFFIX,g7c3wqc.cc
+DOMAIN-SUFFIX,g7w02h305n.com
 DOMAIN-SUFFIX,g80mx.com
 DOMAIN-SUFFIX,g8hh.com
 DOMAIN-SUFFIX,g9china.com
@@ -62396,6 +62401,7 @@ DOMAIN-SUFFIX,liking.site
 DOMAIN-SUFFIX,likingfit.com
 DOMAIN-SUFFIX,likli.chat
 DOMAIN-SUFFIX,likli.net
+DOMAIN-SUFFIX,likun.im
 DOMAIN-SUFFIX,likuso.com
 DOMAIN-SUFFIX,lilacbbs.com
 DOMAIN-SUFFIX,lilaigroup.com
@@ -63358,6 +63364,7 @@ DOMAIN-SUFFIX,loctek.com
 DOMAIN-SUFFIX,locvps.com
 DOMAIN-SUFFIX,locvps.net
 DOMAIN-SUFFIX,lodashjs.com
+DOMAIN-SUFFIX,lodey15i1c6ia4k145h7.com
 DOMAIN-SUFFIX,lodop.net
 DOMAIN-SUFFIX,loexu.com
 DOMAIN-SUFFIX,loftcn.com
@@ -66436,6 +66443,7 @@ DOMAIN-SUFFIX,messecloud.com
 DOMAIN-SUFFIX,mesu-cdn.apple.com.akadns.net
 DOMAIN-SUFFIX,mesu-china.apple.com.akadns.net
 DOMAIN-SUFFIX,mesu.apple.com
+DOMAIN-SUFFIX,meta-huanxuan.com
 DOMAIN-SUFFIX,meta-stone.com
 DOMAIN-SUFFIX,meta-verse.co
 DOMAIN-SUFFIX,meta-xuantan.com
@@ -85812,6 +85820,7 @@ DOMAIN-SUFFIX,songtaox.com
 DOMAIN-SUFFIX,songtsam.com
 DOMAIN-SUFFIX,songxiaocai.com
 DOMAIN-SUFFIX,songxiaojin.com
+DOMAIN-SUFFIX,songxichen.com
 DOMAIN-SUFFIX,songxing.net
 DOMAIN-SUFFIX,songyang.net
 DOMAIN-SUFFIX,songyangcn.com
@@ -92133,6 +92142,7 @@ DOMAIN-SUFFIX,tongmengge.com
 DOMAIN-SUFFIX,tongmengguo.com
 DOMAIN-SUFFIX,tongoiltools.com
 DOMAIN-SUFFIX,tongpiao.com
+DOMAIN-SUFFIX,tongpubg.cloud
 DOMAIN-SUFFIX,tongquee.com
 DOMAIN-SUFFIX,tongrenchina.org
 DOMAIN-SUFFIX,tongrentang.com
@@ -105918,6 +105928,7 @@ DOMAIN-SUFFIX,ygzt.net
 DOMAIN-SUFFIX,yh-group.com
 DOMAIN-SUFFIX,yh0.com
 DOMAIN-SUFFIX,yh2000.com
+DOMAIN-SUFFIX,yh29228.com
 DOMAIN-SUFFIX,yh29798.com
 DOMAIN-SUFFIX,yh31.com
 DOMAIN-SUFFIX,yh598.com
@@ -106212,6 +106223,7 @@ DOMAIN-SUFFIX,yihegroup.com
 DOMAIN-SUFFIX,yihekf.com
 DOMAIN-SUFFIX,yihengyt.com
 DOMAIN-SUFFIX,yiherubber.com
+DOMAIN-SUFFIX,yihetang.com
 DOMAIN-SUFFIX,yihexingyao.com
 DOMAIN-SUFFIX,yihong1718.com
 DOMAIN-SUFFIX,yihtc.com

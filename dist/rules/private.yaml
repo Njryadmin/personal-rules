@@ -138,8 +138,6 @@ payload:
   - "DOMAIN-SUFFIX,ts.net"
   - "DOMAIN-SUFFIX,wifi.cmcc"
   - "DOMAIN-SUFFIX,www.asusrouter.com"
-  - "DOMAIN-SUFFIX,www.miwifi.com"
-  - "DOMAIN-SUFFIX,www.routerlogin.com"
   - "DOMAIN-SUFFIX,yacd.metacubex.one"
   - "DOMAIN-SUFFIX,zte.home"
   - "IP-CIDR,0.0.0.0/8,no-resolve"

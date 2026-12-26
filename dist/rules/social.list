@@ -3,7 +3,7 @@
 # upstream: blackmatrix7/ios_rule_script, Repcz/Tool
 # entries: 730
 # format: classical (DOMAIN-SUFFIX / DOMAIN / DOMAIN-KEYWORD / IP-CIDR / IP-CIDR6 / IP-ASN ...)
-# generated: 2026-12-25 23:26:59 UTC
+# generated: 2026-12-26 22:47:00 UTC
 # note: Repcz / blackmatrix7
 DOMAIN,api.snapkit.com
 DOMAIN,cocacola.co.jp

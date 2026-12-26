@@ -1,9 +1,9 @@
 # 局域网与私有网络
 # ruleset: private
 # upstream: ACL4SSR/ACL4SSR, Aethersailor/Custom_OpenClash_Rules, DustinWin/ruleset_geodata, Loyalsoldier/clash-rules, Repcz/Tool
-# entries: 176
+# entries: 174
 # format: classical (DOMAIN-SUFFIX / DOMAIN / DOMAIN-KEYWORD / IP-CIDR / IP-CIDR6 / IP-ASN ...)
-# generated: 2026-12-25 23:26:59 UTC
+# generated: 2026-12-26 22:47:00 UTC
 # note: DustinWin / Repcz / Loyalsoldier / ACL4SSR
 DOMAIN,instant.arubanetworks.com
 DOMAIN,router.asus.com
@@ -144,8 +144,6 @@ DOMAIN-SUFFIX,tplogin.cn
 DOMAIN-SUFFIX,ts.net
 DOMAIN-SUFFIX,wifi.cmcc
 DOMAIN-SUFFIX,www.asusrouter.com
-DOMAIN-SUFFIX,www.miwifi.com
-DOMAIN-SUFFIX,www.routerlogin.com
 DOMAIN-SUFFIX,yacd.metacubex.one
 DOMAIN-SUFFIX,zte.home
 IP-CIDR,0.0.0.0/8,no-resolve
