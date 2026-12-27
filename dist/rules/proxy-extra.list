@@ -3,7 +3,7 @@
 # upstream: Aethersailor/Custom_OpenClash_Rules, blackmatrix7/ios_rule_script, DustinWin/ruleset_geodata, Loyalsoldier/clash-rules, Repcz/Tool
 # entries: 32301
 # format: classical (DOMAIN-SUFFIX / DOMAIN / DOMAIN-KEYWORD / IP-CIDR / IP-CIDR6 / IP-ASN ...)
-# generated: 2026-12-26 22:47:00 UTC
+# generated: 2026-12-27 22:51:58 UTC
 # note: DustinWin / Repcz / Loyalsoldier / Aethersailor
 DOMAIN,aicode.clients.google.com
 DOMAIN,aicode.clients6.google.com
@@ -27999,8 +27999,8 @@ DOMAIN-SUFFIX,uplynk.com
 DOMAIN-SUFFIX,upmedia.mg
 DOMAIN-SUFFIX,upornia.com
 DOMAIN-SUFFIX,uporno.xxx
-DOMAIN-SUFFIX,uproxy.org
 DOMAIN-SUFFIX,uProxy.org
+DOMAIN-SUFFIX,uproxy.org
 DOMAIN-SUFFIX,upsangel.com
 DOMAIN-SUFFIX,uptimerobot.com
 DOMAIN-SUFFIX,uptodown.com

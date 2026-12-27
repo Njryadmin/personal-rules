@@ -1,9 +1,9 @@
 # 广告拦截（精简版，低配设备/移动端）
 # ruleset: ads-lite
 # upstream: ACL4SSR/ACL4SSR, Repcz/Tool
-# entries: 15165
+# entries: 15176
 # format: classical (DOMAIN-SUFFIX / DOMAIN / DOMAIN-KEYWORD / IP-CIDR / IP-CIDR6 / IP-ASN ...)
-# generated: 2026-12-26 22:47:00 UTC
+# generated: 2026-12-27 22:51:58 UTC
 # note: Repcz / ACL4SSR
 DOMAIN,118.89.204.198
 DOMAIN,25e87c0802f91cf8cgg.6uzxtlv.cn
@@ -976,6 +976,7 @@ DOMAIN-SUFFIX,4d45i6p0g.com
 DOMAIN-SUFFIX,4d9f09z8c.com
 DOMAIN-SUFFIX,4djkbk96r4.com
 DOMAIN-SUFFIX,4e0jpheoi1.com
+DOMAIN-SUFFIX,4ejx0m68ka.com
 DOMAIN-SUFFIX,4eyn3s9wj.com
 DOMAIN-SUFFIX,4f1z98lfk.com
 DOMAIN-SUFFIX,4f8g9foqwy.com
@@ -2723,6 +2724,7 @@ DOMAIN-SUFFIX,affiliatesmedia.sbobet.com
 DOMAIN-SUFFIX,affiliation.fotovista.com
 DOMAIN-SUFFIX,affxc.com
 DOMAIN-SUFFIX,afjlb.com
+DOMAIN-SUFFIX,afkfolvy.cn
 DOMAIN-SUFFIX,afp.alicdn.com
 DOMAIN-SUFFIX,afp.chinanews.com
 DOMAIN-SUFFIX,afp.iqiyi.com
@@ -4855,6 +4857,7 @@ DOMAIN-SUFFIX,dajiyuan.com
 DOMAIN-SUFFIX,dajiyuan.org
 DOMAIN-SUFFIX,dalianhengtai.com
 DOMAIN-SUFFIX,daliantong.com.cn
+DOMAIN-SUFFIX,dalrltdnc6.com
 DOMAIN-SUFFIX,dan4irc1i.com
 DOMAIN-SUFFIX,dandan11.top
 DOMAIN-SUFFIX,dandan13.top
@@ -6948,6 +6951,7 @@ DOMAIN-SUFFIX,help.yunaq.com
 DOMAIN-SUFFIX,henghost.com
 DOMAIN-SUFFIX,heoddikvdm.com
 DOMAIN-SUFFIX,heptagon54.com
+DOMAIN-SUFFIX,heqghz3kw.com
 DOMAIN-SUFFIX,herculean57.com
 DOMAIN-SUFFIX,hesxz.com
 DOMAIN-SUFFIX,heuristic95.top
@@ -7001,6 +7005,7 @@ DOMAIN-SUFFIX,hingidnaa.com
 DOMAIN-SUFFIX,hipersushiads.com
 DOMAIN-SUFFIX,histats.com
 DOMAIN-SUFFIX,histogram33.com
+DOMAIN-SUFFIX,historical18.com
 DOMAIN-SUFFIX,hit.webcentre.lycos.co.uk
 DOMAIN-SUFFIX,hitlog2.chosun.com
 DOMAIN-SUFFIX,hitslink.com
@@ -9722,6 +9727,7 @@ DOMAIN-SUFFIX,myycrw.com
 DOMAIN-SUFFIX,myzk1.com
 DOMAIN-SUFFIX,myzwqwe12.com
 DOMAIN-SUFFIX,mzb60mu3z7.com
+DOMAIN-SUFFIX,mzt92iv8dt.com
 DOMAIN-SUFFIX,mzuwfvo2e.com
 DOMAIN-SUFFIX,mzy2014.com
 DOMAIN-SUFFIX,mzzueflt.com
@@ -10120,6 +10126,7 @@ DOMAIN-SUFFIX,ohdaqtkuvnt.in
 DOMAIN-SUFFIX,ohjluvpunaxg.com
 DOMAIN-SUFFIX,ohlanaizn.com
 DOMAIN-SUFFIX,oi0wm8b09.com
+DOMAIN-SUFFIX,oibpawormg.com
 DOMAIN-SUFFIX,oikxlcv.wang
 DOMAIN-SUFFIX,oimagea2.ydstatic.com
 DOMAIN-SUFFIX,oit9wnhrp.com
@@ -10251,6 +10258,7 @@ DOMAIN-SUFFIX,ow.s1.shuhuangge.org
 DOMAIN-SUFFIX,ow.s2.shuhuangge.org
 DOMAIN-SUFFIX,owin.biqugego.com
 DOMAIN-SUFFIX,owneriq.net
+DOMAIN-SUFFIX,owpey1jjvm.com
 DOMAIN-SUFFIX,owqbirykia.com
 DOMAIN-SUFFIX,owvqpfbrrk.com
 DOMAIN-SUFFIX,ox.furaffinity.net
@@ -11946,6 +11954,7 @@ DOMAIN-SUFFIX,slb.upshengyi.com
 DOMAIN-SUFFIX,sledgehammer09.com
 DOMAIN-SUFFIX,slib.tvmao.cn
 DOMAIN-SUFFIX,slides.discovery.tom.com
+DOMAIN-SUFFIX,slm8e8bqh.com
 DOMAIN-SUFFIX,slog.sina.cn
 DOMAIN-SUFFIX,slog.sina.com.cn
 DOMAIN-SUFFIX,slot.union.ucweb.com
@@ -13693,6 +13702,7 @@ DOMAIN-SUFFIX,wbpctips.mobile.sina.cn
 DOMAIN-SUFFIX,wbraekvint.com
 DOMAIN-SUFFIX,wc6y3nrv7g.com
 DOMAIN-SUFFIX,wc74aa875.com
+DOMAIN-SUFFIX,wckotr.com
 DOMAIN-SUFFIX,wcp.taobao.com
 DOMAIN-SUFFIX,wcu79k85a.com
 DOMAIN-SUFFIX,wcx3gf.site
@@ -14274,6 +14284,7 @@ DOMAIN-SUFFIX,xnnz4zl7q.com
 DOMAIN-SUFFIX,xnrinp.icu
 DOMAIN-SUFFIX,xo2ra1fu7.com
 DOMAIN-SUFFIX,xo60kab7yv.com
+DOMAIN-SUFFIX,xoafgponwe.icu
 DOMAIN-SUFFIX,xommzrn.com
 DOMAIN-SUFFIX,xopldz.icu
 DOMAIN-SUFFIX,xoqloz3tk.com

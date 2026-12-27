@@ -1,9 +1,9 @@
 # 国内域名（直连）
 # ruleset: cn
 # upstream: ACL4SSR/ACL4SSR, Aethersailor/Custom_OpenClash_Rules, DustinWin/ruleset_geodata, Loyalsoldier/clash-rules, Repcz/Tool
-# entries: 115464
+# entries: 115469
 # format: classical (DOMAIN-SUFFIX / DOMAIN / DOMAIN-KEYWORD / IP-CIDR / IP-CIDR6 / IP-ASN ...)
-# generated: 2026-12-26 22:47:00 UTC
+# generated: 2026-12-27 22:51:58 UTC
 # note: DustinWin / Repcz / Loyalsoldier / ACL4SSR / Aethersailor
 DOMAIN,0gr4uqmtt8y41hcjsgrzdrc31.ourdvsss.com
 DOMAIN,0gr4uqmtt8y41hcjsgrzdrc3s.ourdvsss.com
@@ -5280,6 +5280,7 @@ DOMAIN-SUFFIX,510xds.com
 DOMAIN-SUFFIX,510you.com
 DOMAIN-SUFFIX,51110.com
 DOMAIN-SUFFIX,51119.com
+DOMAIN-SUFFIX,51151.casacam.net
 DOMAIN-SUFFIX,5117.com
 DOMAIN-SUFFIX,511718.com
 DOMAIN-SUFFIX,5117sell.com
@@ -11020,6 +11021,7 @@ DOMAIN-SUFFIX,aizhugong.com
 DOMAIN-SUFFIX,aizools.com
 DOMAIN-SUFFIX,aizuna.com
 DOMAIN-SUFFIX,aizuopin.com
+DOMAIN-SUFFIX,aizuoye100.com
 DOMAIN-SUFFIX,aizusheng.com
 DOMAIN-SUFFIX,ajbcloud.com
 DOMAIN-SUFFIX,ajbtv.com
@@ -61267,6 +61269,7 @@ DOMAIN-SUFFIX,lckeshun.com
 DOMAIN-SUFFIX,lckfb.com
 DOMAIN-SUFFIX,lckiss.com
 DOMAIN-SUFFIX,lckkc.com
+DOMAIN-SUFFIX,lckmzx.com
 DOMAIN-SUFFIX,lclawyer.net
 DOMAIN-SUFFIX,lcloudcdn.com
 DOMAIN-SUFFIX,lcmhbl.com
@@ -86288,6 +86291,7 @@ DOMAIN-SUFFIX,square16.org
 DOMAIN-SUFFIX,squarecn.com
 DOMAIN-SUFFIX,squarefong.com
 DOMAIN-SUFFIX,squirrelboiler.com
+DOMAIN-SUFFIX,sqwannet.com
 DOMAIN-SUFFIX,sqwenhua.com
 DOMAIN-SUFFIX,sqxww.com
 DOMAIN-SUFFIX,sqyai.com
@@ -91383,6 +91387,7 @@ DOMAIN-SUFFIX,time-year.com
 DOMAIN-SUFFIX,time.izatcloud.net
 DOMAIN-SUFFIX,time.xtracloud.net
 DOMAIN-SUFFIX,time163.com
+DOMAIN-SUFFIX,timebook.cc
 DOMAIN-SUFFIX,timecha.com
 DOMAIN-SUFFIX,timecloud.us
 DOMAIN-SUFFIX,timecoo.com
