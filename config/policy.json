@@ -32,136 +32,120 @@
       "desc": "局域网与私有网络",
       "behavior": "classical",
       "policy": "DIRECT",
-      "source": "DustinWin / Repcz / Loyalsoldier / ACL4SSR"
+      "source": "appshubcc/bett-rules"
     },
     {
       "name": "ads",
-      "desc": "广告与追踪拦截",
+      "desc": "广告与追踪拦截（category-ads-all）",
       "behavior": "classical",
       "policy": "REJECT",
-      "source": "DustinWin / Repcz / ACL4SSR / Loyalsoldier"
+      "source": "appshubcc/bett-rules"
     },
     {
       "name": "adult",
-      "desc": "成人内容",
+      "desc": "成人内容（category-porn）",
       "behavior": "classical",
       "policy": "REJECT",
-      "source": "Repcz"
+      "source": "appshubcc/bett-rules"
     },
     {
-      "name": "networktest",
-      "desc": "测速与连通性检测（直连）",
+      "name": "ipcheck",
+      "desc": "查 IP / 归属地探测站点（必须走代理，直连会显示本地出口 IP）",
       "behavior": "classical",
-      "policy": "DIRECT",
-      "source": "DustinWin"
+      "policy": "Proxy",
+      "source": "appshubcc/bett-rules"
     },
     {
       "name": "ai",
-      "desc": "AI 服务（ChatGPT/Claude/Gemini/Grok）",
+      "desc": "AI 服务（category-ai-!cn + OpenAI IP 段）",
       "behavior": "classical",
       "policy": "AI",
-      "source": "DustinWin / Repcz / blackmatrix7"
+      "source": "appshubcc/bett-rules"
     },
     {
       "name": "telegram",
-      "desc": "Telegram（含机房 IP 段）",
+      "desc": "Telegram（域名 + 机房 IP 段）",
       "behavior": "classical",
       "policy": "Telegram",
-      "source": "DustinWin / Repcz / Loyalsoldier / blackmatrix7"
+      "source": "appshubcc/bett-rules"
     },
     {
       "name": "media",
-      "desc": "流媒体（Netflix/Disney+/HBO/YouTube/Spotify）",
+      "desc": "流媒体（Netflix/Disney+/HBO/YouTube/Spotify 等 + Netflix、Spotify IP 段）",
       "behavior": "classical",
       "policy": "Streaming",
-      "source": "DustinWin / Repcz / blackmatrix7 / ACL4SSR"
+      "source": "appshubcc/bett-rules"
     },
     {
       "name": "social",
       "desc": "社交平台（X/FB/IG/Reddit/TikTok）",
       "behavior": "classical",
       "policy": "Social",
-      "source": "Repcz / blackmatrix7"
+      "source": "appshubcc/bett-rules"
     },
     {
       "name": "games",
-      "desc": "游戏平台（Steam/Epic/暴雪/任天堂）",
+      "desc": "游戏平台（Steam/Epic/暴雪/任天堂，含国内 CDN 与 Steam IP 段）",
       "behavior": "classical",
       "policy": "Game",
-      "source": "DustinWin / Repcz / blackmatrix7"
+      "source": "appshubcc/bett-rules"
     },
     {
       "name": "payment",
-      "desc": "支付与加密（PayPal/Binance）",
+      "desc": "支付与加密（PayPal/Binance/交易所）",
       "behavior": "classical",
       "policy": "Payment",
-      "source": "Repcz / blackmatrix7"
+      "source": "appshubcc/bett-rules"
     },
     {
       "name": "google",
-      "desc": "Google 全站服务",
+      "desc": "Google 全站服务（域名 + IP 段）",
       "behavior": "classical",
       "policy": "Google",
-      "source": "Repcz / blackmatrix7 / Loyalsoldier"
+      "source": "appshubcc/bett-rules"
     },
     {
       "name": "microsoft",
-      "desc": "Microsoft 全站服务",
+      "desc": "Microsoft 全站服务（含 Bing/Azure/OneDrive + IP 段）",
       "behavior": "classical",
       "policy": "Microsoft",
-      "source": "Repcz / blackmatrix7"
+      "source": "appshubcc/bett-rules"
     },
     {
       "name": "apple",
-      "desc": "Apple 需代理服务（TV+/部分 API）",
+      "desc": "Apple 全站服务（含 TV+/Music/iCloud 专用代理 + IP 段）",
       "behavior": "classical",
       "policy": "Apple",
-      "source": "Repcz / blackmatrix7"
+      "source": "appshubcc/bett-rules"
     },
     {
       "name": "cn",
-      "desc": "国内域名（直连）",
+      "desc": "国内域名直连（geolocation-cn，不含 .cn 顶级后缀）",
       "behavior": "classical",
       "policy": "DIRECT",
-      "source": "DustinWin / Repcz / Loyalsoldier / ACL4SSR / Aethersailor"
-    },
-    {
-      "name": "cn-lite",
-      "desc": "国内域名精简版（可选替换 cn）",
-      "behavior": "classical",
-      "policy": "DIRECT",
-      "source": "DustinWin",
-      "optional": true
+      "source": "appshubcc/bett-rules"
     },
     {
       "name": "cnip",
-      "desc": "国内 IP 段（直连）",
+      "desc": "国内 IP 段（geoip/cn）",
       "behavior": "classical",
       "policy": "DIRECT",
-      "source": "DustinWin / Repcz / Loyalsoldier / ACL4SSR",
+      "source": "appshubcc/bett-rules",
       "resolveIps": true
     },
     {
       "name": "proxy",
-      "desc": "GFW 封锁清单（兜底代理）",
+      "desc": "境外域名兜底代理（geolocation-!cn）",
       "behavior": "classical",
       "policy": "Proxy",
-      "source": "DustinWin / Loyalsoldier / ACL4SSR / Repcz"
-    },
-    {
-      "name": "proxy-extra",
-      "desc": "境外全量域名（可选，默认不启用）",
-      "behavior": "classical",
-      "policy": "Proxy",
-      "source": "DustinWin / Repcz / Loyalsoldier / Aethersailor",
-      "optional": true
+      "source": "appshubcc/bett-rules"
     },
     {
       "name": "fakeip-filter",
       "desc": "fake-ip 排除（DNS 段使用）",
       "behavior": "classical",
       "policy": "N/A",
-      "source": "DustinWin",
+      "source": "DustinWin/ruleset_geodata",
       "dnsOnly": true
     },
     {
@@ -169,16 +153,8 @@
       "desc": "跟踪器域名（建议 realip）",
       "behavior": "classical",
       "policy": "N/A",
-      "source": "DustinWin",
+      "source": "appshubcc/bett-rules",
       "dnsOnly": true
-    },
-    {
-      "name": "ads-lite",
-      "desc": "广告拦截（精简版，低配设备/移动端）",
-      "behavior": "classical",
-      "policy": "REJECT",
-      "source": "Repcz / ACL4SSR",
-      "optional": true
     }
   ],
   "rules": [
@@ -198,9 +174,9 @@
       "why": "成人内容默认拒绝"
     },
     {
-      "provider": "networktest",
-      "policy": "DIRECT",
-      "why": "测速站点直连，避免消耗代理流量"
+      "provider": "ipcheck",
+      "policy": "Proxy",
+      "why": "查 IP / 归属地探测站点走代理：旧 networktest 把这些域名直连，客户端「获取的 IP」会显示本地出口 IP；必须排在 cn / cnip / GEOIP,CN 之前"
     },
     {
       "raw": "DOMAIN,self.events.data.microsoft.com,DIRECT",
@@ -254,12 +230,12 @@
     {
       "provider": "cn",
       "policy": "DIRECT",
-      "why": "国内域名直连（合并阶段已与专用分组做过冲突消解）"
+      "why": "国内域名直连（bett geolocation-cn；合并阶段已与专用分组做过冲突消解）"
     },
     {
       "provider": "proxy",
       "policy": "Proxy",
-      "why": "GFW 封锁清单 → 代理兜底（放在 cn 之后，命中即代理）"
+      "why": "境外域名兜底代理（bett geolocation-!cn；放在 cn 之后、cnip 之前，命中即代理）"
     },
     {
       "provider": "cnip",

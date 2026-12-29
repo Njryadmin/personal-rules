@@ -47,6 +47,9 @@ $ClassicalTypes = @(
 )
 $TypePattern = '^(' + (($ClassicalTypes | ForEach-Object { [regex]::Escape($_) }) -join '|') + '),'
 $DomainPattern = '^(?i)[a-z0-9]([a-z0-9\-_]*[a-z0-9])?(\.[a-z0-9]([a-z0-9\-_]*[a-z0-9])?)+$'
+# 单标签（TLD 级）后缀：bett-rules 的 geolocation-!cn / geolocation-cn 等集合里有 `+.ac`、`+.apple` 这类
+# 顶级域级别的条目，没有点号；如果按 $DomainPattern 判断会被静默丢掉，所以单独给一条只接受 +. / *. 前缀的模式
+$LabelPattern = '^(?i)[a-z0-9]([a-z0-9\-_]*[a-z0-9])?$'
 $Cidr4Pattern = '^(\d{1,3}\.){3}\d{1,3}/\d{1,2}$'
 $Cidr6Pattern = '^[0-9a-fA-F:]+(/\d{1,3})?$'
 
@@ -86,9 +89,12 @@ function Convert-LineToCanonical {
 
     # 4) 裸域名（支持 +. / *. 前缀）
     $d = $s
-    if ($d.StartsWith('+.')) { $d = $d.Substring(2) }
-    elseif ($d.StartsWith('*.')) { $d = $d.Substring(2) }
+    $hadPrefix = $false
+    if ($d.StartsWith('+.')) { $d = $d.Substring(2); $hadPrefix = $true }
+    elseif ($d.StartsWith('*.')) { $d = $d.Substring(2); $hadPrefix = $true }
     if ($d -match $DomainPattern) { return 'DOMAIN-SUFFIX,' + $d.ToLower() }
+    # 4b) TLD 级后缀（+.ac / *.apple）：只有显式带前缀时才接受，避免把任意裸单词当成域名后缀
+    if ($hadPrefix -and $d -match $LabelPattern) { return 'DOMAIN-SUFFIX,' + $d.ToLower() }
 
     return $null
 }
@@ -540,7 +546,7 @@ New-Item -ItemType Directory -Force -Path $mihomoPath | Out-Null
 $srAds = if ($repoCfg.shadowrocketAds) { $repoCfg.shadowrocketAds } else { 'ads' }
 $sr = New-Object 'System.Collections.Generic.List[string]'
 $sr.Add('#!name=' + $owner + ' 个人分流规则集')
-$sr.Add('#!desc=中国大陆用户优化 · 规则整合自 6 个上游 · 每日自动同步')
+$sr.Add('#!desc=中国大陆用户优化 · 上游 appshubcc/bett-rules（+ DustinWin fakeip-filter）· 每日自动同步')
 $sr.Add('#!author=' + $owner)
 $sr.Add('#!homepage=https://github.com/' + $owner + '/' + $repo)
 $sr.Add('#!version=' + (Get-Date).ToString('yyyy.MM.dd'))

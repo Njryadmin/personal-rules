@@ -45,12 +45,12 @@
       "id": "PWS_Ads",
       "remarks": "PWS·广告拦截",
       "target": "_blackhole",
-      "mirror": "ads-lite",
+      "mirror": "ads",
       "domain_list": [
         "geosite:category-ads-all",
         "geosite:category-ads-and-telemetry"
       ],
-      "why": "广告与遥测域名拦截；MetaCubeX 的广告类目只有约 1 千条，覆盖远小于 Mihomo 版 ads-lite（1.5 万条），见 README 说明"
+      "why": "广告与遥测域名拦截；MetaCubeX 的 category-ads-all / category-ads-and-telemetry 与 Mihomo 版 ads（bett-rules category-ads-all）同为约 1 千余条，两边覆盖一致"
     },
     {
       "id": "PWS_Adult",
@@ -63,20 +63,28 @@
       "why": "成人内容默认拒绝"
     },
     {
+      "id": "PWS_IPGeoDetect",
+      "remarks": "PWS·查 IP 走代理",
+      "target": "_default",
+      "mirror": "ipcheck",
+      "domain_list": [
+        "geosite:category-ip-geo-detect",
+        "geosite:test-ipv6"
+      ],
+      "why": "查 IP / 归属地探测站点走代理：直连会让客户端「获取的 IP」显示本地出口 IP；必须排在 PWS_CN / PWS_CNIP 之前"
+    },
+    {
       "id": "PWS_NetworkTest",
       "remarks": "PWS·测速直连",
       "target": "_direct",
-      "mirror": "networktest",
       "domain_list": [
         "geosite:category-speedtest",
         "geosite:ookla-speedtest",
         "geosite:speedtest",
         "geosite:openspeedtest",
-        "geosite:test-ipv6",
-        "geosite:connectivity-check",
-        "geosite:category-ip-geo-detect"
+        "geosite:connectivity-check"
       ],
-      "why": "测速与 IP 归属地检测站点直连，避免消耗代理流量、也避免测出代理出口的延迟"
+      "why": "纯测速与连通性检测站点直连，避免消耗代理流量、也避免测出代理出口的延迟（查 IP 类站点已由 PWS_IPGeoDetect 先接走）"
     },
     {
       "id": "PWS_AI",
@@ -258,11 +266,11 @@
       "target": "_direct",
       "mirror": "cn",
       "domain_list": [
-        "geosite:cn",
+        "geosite:geolocation-cn",
         "geosite:google-cn",
         "geosite:apple-cn"
       ],
-      "why": "国内域名直连（MetaCubeX 的 geosite:cn 来自 ChinaMax_Domain，约 11 万条）"
+      "why": "国内域名直连（MetaCubeX 的 geolocation-cn，与 Mihomo 版 cn = bett geolocation-cn 对齐；不再用会把 .cn 顶级后缀整体放行的 geosite:cn）"
     },
     {
       "id": "PWS_Proxy",
@@ -270,20 +278,9 @@
       "target": "_default",
       "mirror": "proxy",
       "domain_list": [
-        "geosite:gfw"
-      ],
-      "why": "GFW 封锁清单兜底代理；放在 cn 之后，命中即走代理"
-    },
-    {
-      "id": "PWS_ProxyExtra",
-      "remarks": "PWS·境外全量（可选）",
-      "target": "_default",
-      "optional": true,
-      "mirror": "proxy-extra",
-      "domain_list": [
         "geosite:geolocation-!cn"
       ],
-      "why": "相当于 Mihomo 版 proxy-extra。默认不启用：生成的节点模板不给它设目标；需要时在分流节点里给它选节点即可"
+      "why": "境外域名兜底代理（geolocation-!cn，与 Mihomo 版 proxy 对齐，已含 gfw 清单）；放在 cn 之后，命中即走代理"
     },
     {
       "id": "PWS_CNIP",
