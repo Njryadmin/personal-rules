@@ -1,8 +1,8 @@
 # 🛡️ personal-rules
 
-面向**中国大陆用户**的个人分流规则集：把 GitHub 上 6 个上游规则仓库（162 个源文件）**归一化、跨源冲突消解**，产出可直接订阅的 Mihomo 配置、Shadowrocket 模块，以及 OpenWrt **PassWall / PassWall2** 分流规则（Geo 数据源为 MetaCubeX）。
+面向**中国大陆用户**的个人分流规则集：以 [appshubcc/bett-rules](https://github.com/appshubcc/bett-rules) 的 `meta` 分支规则集为主体上游（69 个源文件，另保留 1 个 DustinWin 的 fakeip-filter），**归一化、跨源冲突消解**后产出可直接订阅的 Mihomo 配置、Shadowrocket 模块，以及 OpenWrt **PassWall / PassWall2** 分流规则（PassWall 侧的 Geo 数据源为 MetaCubeX）。
 
-> 📊 **21 个规则集 · 464,180 条规则 · 162 个上游源 0 失败**　|　🧱 **PassWall 19 条**（规则组 `PWS`）　|　📄 上游调研与选型：[docs/research.md](docs/research.md)　|　📦 多格式产物（.list / .yaml / .mrs / .json / .srs）：[Release latest](https://github.com/Njryadmin/personal-rules/releases/latest)
+> 📊 **18 个规则集 · 72,692 条规则 · 69 个上游源 0 失败**　|　🧱 **PassWall 19 条**（规则组 `PWS`）　|　📄 上游调研与选型：[docs/research.md](docs/research.md)　|　📦 多格式产物（.list / .yaml / .mrs / .json / .srs）：[Release latest](https://github.com/Njryadmin/personal-rules/releases/latest)
 
 **✅ 校验状态**：**mihomo v1.19.35** `mihomo -t` 三份模板（主模板 / full / fallback）全部通过；PassWall 规则用 **Xray 26.12.22** 对 MetaCubeX geo 数据校验通过，并在 **iStoreOS 24.10.8**（luci-app-passwall 26.12.13 / sing-box 1.14.9）实机跑通。
 
@@ -39,10 +39,10 @@ git add -A && git commit -m "init" && git push
 
 **4️⃣ Shadowrocket 说明**
 
-- 模块只定义规则、不定义策略组：先在客户端自建同名组 **AI / Telegram / Streaming / Social / Game / Payment / Google / Microsoft / Apple / Proxy / Proxies**（`Proxy` 用于 GFW 清单，`Proxies` 用于 `FINAL` 兜底，两者不要混用；模块头部的 `#!notice` 也列出这份清单）。
+- 模块只定义规则、不定义策略组：先在客户端自建同名组 **AI / Telegram / Streaming / Social / Game / Payment / Google / Microsoft / Apple / Proxy / Proxies**（`Proxy` 用于境外域名兜底，`Proxies` 用于 `FINAL` 兜底，两者不要混用；模块头部的 `#!notice` 也列出这份清单）。
 - Mihomo 的兜底组叫 `Proxies`，所以模块收尾规则是 `FINAL,Proxies`；以前建过 `Final` 组的请改名或新建为 `Proxies`。
-- 与 Mihomo 同源但不完全等价：广告用 `ads-lite`（不是全量 `ads`）、规则只走 `raw.githubusercontent.com`、不含 QUIC 拦截、`GEOIP,CN` 使用 Shadowrocket 自带的 GeoIP 数据库。
-- 精简版 `mozzie-Rules-mini.sgmodule`：只含 `ads-lite` / `cn` / `proxy` / `cnip` + `GEOIP,CN` + `FINAL`，同样需要自建 `Proxy` 与 `Proxies` 两个策略组。
+- 与 Mihomo 同源但不完全等价：规则只走 `raw.githubusercontent.com`、不含 QUIC 拦截、`GEOIP,CN` 使用 Shadowrocket 自带的 GeoIP 数据库。
+- 精简版 `mozzie-Rules-mini.sgmodule`：只含 `ads` / `cn` / `proxy` / `cnip` + `GEOIP,CN` + `FINAL`，同样需要自建 `Proxy` 与 `Proxies` 两个策略组。
 
 ---
 
@@ -50,27 +50,24 @@ git add -A && git commit -m "init" && git push
 
 | 规则集 | 条目 | 体积 | 走哪 | 说明 |
 |---|---:|---:|---|---|
-| `ads` | 257,241 | 8.7 MB | REJECT | 🚫 广告全量（Mihomo 默认） |
-| `ads-lite` | 15,132 | 448 KB | REJECT | 🚫 广告精简版（Shadowrocket 默认） |
-| `cn` | 115,501 | 3.1 MB | DIRECT | 🇨🇳 国内域名 |
-| `cn-lite` | 6,687 | 189 KB | DIRECT | 🇨🇳 国内域名精简版（低配设备替换 cn） |
-| `cnip` | 21,035 | 497 KB | DIRECT | 🇨🇳 国内 IP 段 |
-| `proxy` | 8,090 | 225 KB | Proxy | 🌐 GFW 封锁清单 |
-| `proxy-extra` | 31,939 | 922 KB | Proxy | 🌐 境外全量域名（默认不启用） |
-| `media` | 2,244 | 71 KB | Streaming | 🎬 Netflix / Disney+ / HBO / YouTube / Spotify |
-| `networktest` | 1,928 | 54 KB | DIRECT | ⚡ 测速与连通性检测 |
-| `games` | 1,026 | 32 KB | Game | 🎮 Steam / Epic / 暴雪 / 任天堂 |
-| `social` | 703 | 21 KB | Social | 💬 X / FB / IG / Reddit / TikTok |
-| `microsoft` | 661 | 21 KB | Microsoft | 🪟 微软服务 |
-| `payment` | 494 | 15 KB | Payment | 💳 PayPal / Binance |
-| `fakeip-filter` | 545 | 17 KB | DNS | 🏷️ fake-ip 排除 |
-| `ai` | 310 | 10 KB | AI | 🤖 ChatGPT / Claude / Gemini / Grok |
-| `apple` | 178 | 6 KB | Apple | 🍎 Apple TV+ / 部分需代理接口 |
-| `google` | 89 | 3 KB | Google | 🔍 Google 全站服务 |
-| `private` | 176 | 6 KB | DIRECT | 🏠 局域网与私有网络 |
-| `trackers` | 118 | 4 KB | DNS | 📡 跟踪器（走 realip） |
-| `telegram` | 59 | 2 KB | Telegram | ✈️ Telegram 域名 + 机房 IP 段 |
-| `adult` | 24 | 1 KB | REJECT | 🔞 成人内容 |
+| `proxy` | 34,978 | 977 KB | Proxy | 🌐 境外域名兜底（bett `geolocation-!cn`，含 GFW 清单与 841 条国家/地区级 TLD 后缀） |
+| `cnip` | 9,391 | 232 KB | DIRECT | 🇨🇳 国内 IP 段（bett `geoip/cn`） |
+| `cn` | 8,179 | 222 KB | DIRECT | 🇨🇳 国内域名直连（bett `geolocation-cn`，**不含 `.cn` 顶级后缀**） |
+| `adult` | 6,518 | 188 KB | REJECT | 🔞 成人内容（bett `category-porn`） |
+| `google` | 2,052 | 56 KB | Google | 🔍 Google 全站服务（域名 + IP 段） |
+| `microsoft` | 1,907 | 52 KB | Microsoft | 🪟 微软全站（含 Bing / Azure / OneDrive + IP 段） |
+| `games` | 1,757 | 59 KB | Game | 🎮 Steam / Epic / 暴雪 / 任天堂（含国内 CDN 与 Steam IP 段） |
+| `apple` | 1,713 | 57 KB | Apple | 🍎 Apple 全站（含 TV+ / Music / iCloud 专用代理 + IP 段） |
+| `ipcheck` | 1,704 | 46 KB | Proxy | 🔎 查 IP / 归属地探测站点（bett `category-ip-geo-detect`，**必须走代理**） |
+| `ads` | 1,337 | 44 KB | REJECT | 🚫 广告与追踪拦截（bett `category-ads-all`） |
+| `media` | 792 | 24 KB | Streaming | 🎬 Netflix / Disney+ / HBO / YouTube / Spotify 等 |
+| `social` | 623 | 19 KB | Social | 💬 X / FB / IG / Reddit / TikTok |
+| `payment` | 491 | 15 KB | Payment | 💳 PayPal / Binance / 交易所 |
+| `fakeip-filter` | 554 | 18 KB | DNS | 🏷️ fake-ip 排除（仍用 DustinWin 源） |
+| `trackers` | 258 | 8 KB | DNS | 📡 跟踪器（走 realip） |
+| `ai` | 254 | 8 KB | AI | 🤖 ChatGPT / Claude / Gemini / Grok（+ OpenAI IP 段） |
+| `private` | 150 | 5 KB | DIRECT | 🏠 局域网与私有网络 |
+| `telegram` | 34 | 1 KB | Telegram | ✈️ Telegram 域名 + 机房 IP 段 |
 
 ---
 
@@ -80,18 +77,18 @@ git add -A && git commit -m "init" && git push
 
 | 文件 | 行为 / 格式 | 范围 | 说明 |
 |---|---|---|---|
-| `<name>.list` | classical / text | 全部 21 集 | 默认格式，`profile.yaml` 使用 |
-| `<name>.yaml` | classical / yaml | 全部 21 集 | `payload:` 列表，条目与 `.list` 一一对应 |
-| `<name>.mrs` | domain / mrs | 仅纯域名集：`cn-lite`、`fakeip-filter`、`microsoft`、`networktest`、`trackers` | 二进制，由 mihomo `convert-ruleset domain text` 生成 |
-| `<name>.json` | sing-box / source | 全部 21 集 | sing-box rule-set 源格式（`"version": 2`，sing-box ≥ 1.10），由 `.list` 逐条映射 |
-| `<name>.srs` | sing-box / binary | 全部 21 集 | 由 `sing-box rule-set compile` 把同名 `.json` 编译出的二进制 |
-| `parts/<name>.domain.mrs` | domain / mrs | 16 个混合集 | 拆分产物：域名部分 |
-| `parts/<name>.ipcidr.mrs` | ipcidr / mrs | 含网段的混合集 | 拆分产物：网段部分（匹配前解析目的 IP） |
-| `parts/<name>.ipcidr-nr.mrs` | ipcidr / mrs | 含网段的混合集 | 拆分产物：网段部分（只按已知目的 IP 匹配） |
-| `parts/<name>.rest.list` | classical / text | 16 个混合集 | 拆分产物：其余条目 |
+| `<name>.list` | classical / text | 全部 18 集 | 默认格式，`profile.yaml` 使用 |
+| `<name>.yaml` | classical / yaml | 全部 18 集 | `payload:` 列表，条目与 `.list` 一一对应 |
+| `<name>.mrs` | domain / mrs | 9 个纯域名集：`ads`、`adult`、`cn`、`fakeip-filter`、`ipcheck`、`payment`、`proxy`、`social`、`trackers` | 二进制，由 mihomo `convert-ruleset domain text` 生成 |
+| `<name>.json` | sing-box / source | 全部 18 集 | sing-box rule-set 源格式（`"version": 2`，sing-box ≥ 1.10），由 `.list` 逐条映射 |
+| `<name>.srs` | sing-box / binary | 全部 18 集 | 由 `sing-box rule-set compile` 把同名 `.json` 编译出的二进制 |
+| `parts/<name>.domain.mrs` | domain / mrs | 8 个含域名的混合集 | 拆分产物：域名部分 |
+| `parts/<name>.ipcidr.mrs` | ipcidr / mrs | 9 个含网段的混合集 | 拆分产物：网段部分（匹配前解析目的 IP） |
+| `parts/<name>.ipcidr-nr.mrs` | ipcidr / mrs | 含 `no-resolve` 网段的混合集 | 拆分产物：网段部分（只按已知目的 IP 匹配；切换 bett 上游后当前没有 `no-resolve` 条目，故暂未生成） |
+| `parts/<name>.rest.list` | classical / text | 混合集（仅当有 MRS 表达不了的条目时生成） | 拆分产物：其余条目（当前 18 个集合的条目都能用 domain / ipcidr 表达，未生成） |
 | `SHA256SUMS` | — | 以上全部文件 | `sha256sum -c SHA256SUMS` 校验（`.list`/`.yaml`/`.json` 按 LF 归一后的哈希）；Release 里资产是平铺的，用 `sha256sum -c --ignore-missing SHA256SUMS` 可跳过未下载的文件 |
 
-- ⚠️ **MRS 只支持 `domain` / `ipcidr` 两种行为**（mihomo `convert-ruleset` 对 classical 会 panic）。21 个集里只有 5 个纯域名集能整集转 `.mrs`；其余 16 个含 `DOMAIN-KEYWORD` / `IP-ASN` / `PROCESS-NAME` 等混合条目，整集只能给 `.list` / `.yaml` / `.json` / `.srs`。
+- ⚠️ **MRS 只支持 `domain` / `ipcidr` 两种行为**（mihomo `convert-ruleset` 对 classical 会 panic）。18 个集里 9 个是纯域名集（`ads` / `adult` / `cn` / `fakeip-filter` / `ipcheck` / `payment` / `proxy` / `social` / `trackers`），能整集转 `.mrs`；其余 9 个混合集（`private` / `ai` / `telegram` / `media` / `games` / `google` / `microsoft` / `apple` / `cnip`）含 `IP-CIDR` 网段，整集只能给 `.list` / `.yaml` / `.json` / `.srs`，mihomo 侧走下面的拆分产物。
 
 - 🧩 **混合集的拆分产物**（`dist/rules/parts/`，mihomo 专用）：把一个混合规则集按语义拆成几份，让 mihomo 直接吃二进制，避免整集 classical 文本的下载体积与逐条扫描开销。
 
@@ -105,7 +102,7 @@ git add -A && git commit -m "init" && git push
   - **拆分不改变路由结果**：几个 part 用的是同一个 target，classical 里「命中集合内任意一条就命中」等价于「命中任意一个 part」。
   - **`ipcidr` 与 `ipcidr-nr` 不能混用**：mihomo 匹配 ipcidr 规则集前会解析目的 IP，除非 RULE-SET 带 `no-resolve`。classical 的 `IP-CIDR,…,no-resolve` 因此必须配 `no-resolve` 的 RULE-SET，否则语义从「只看已知 IP」变成「解析后比对」。
   - **条目数守恒**：四个 part 的条目数之和恒等于 `.list` 的条目数；表达不了的条目（例如带通配符的 `DOMAIN-SUFFIX,a*.x.com`）退回 `rest.list`，不会被丢弃。
-  - **体积**：`ads` 从 9,174,759 B 的 classical 文本降到 2,383,787 B（-74%）；`cn` 从 3,205,923 B 降到 566,843 B（-82%）；`cnip` 从 517,445 B 降到 119,299 B（-77%）。
+  - **体积**（切换 bett 上游后的实测）：`cnip` 从 237,410 B 的 classical 文本降到 42,931 B 的 ipcidr MRS（-82%）；`google` 从 57,330 B 降到 14,375 B（domain 9,123 B + ipcidr 5,252 B，-75%）；`microsoft` 从 53,718 B 降到 14,349 B（-73%）；纯域名集直接整集 `.mrs`：`cn` 227,655 B → 53,035 B、`proxy` 999,598 B → 226,990 B、`ads` 44,896 B → 12,772 B。
 
 🔁 **sing-box 映射**（`.list` → headless rule 字段；同一字段内多值 OR，不同字段分属不同 rule 也是 OR）：
 
@@ -117,11 +114,11 @@ git add -A && git commit -m "init" && git push
 | `IP-CIDR` / `IP-CIDR6` | `ip_cidr` | 第 3 列 `no-resolve` 不适用，已丢弃（rule-set 的 `ip_cidr` 只匹配目标 IP） |
 | `PROCESS-NAME` | `process_name` | 原值保留；Android 上 sing-box 用 `package_name` 匹配包名，本仓库不做自动改写 |
 | `IP-ASN` | `ip_cidr`（展开） | 由 `config/asn-prefixes.json` 把 ASN 展开为其 BGP 公告前缀（数据源 [IPtoASN](https://iptoasn.com/)，PDDL 公有领域；`sync.yml` 每日刷新）；ASN 当前没有 BGP 公告时展开为空（`cnip` 的 5,076 个 ASN 里有 395 个属于这种情况） |
-| `GEOIP` | — | **rule-set 没有对应字段**，仅 `proxy-extra` 的 1 条 `GEOIP,CN` 被跳过 |
+| `GEOIP` | — | **rule-set 没有对应字段**；当前 18 个集合均不含 `GEOIP` 条目 |
 
-- 🧮 **`ip_cidr` 合并**：sing-box 的 `.json` / `.srs` 会把 `IP-CIDR` / `IP-CIDR6` 与 ASN 展开的前缀规范化（主机位按掩码、IPv6 小写）并合并相邻/重叠前缀（与 sing-box 对 `ip_cidr` 的匹配语义一致），因此条目数通常少于 `.list`（例如 `cnip`：16,301 条 IP-CIDR + 5,076 个 ASN → 合并后 10,426 条）；覆盖的 IP 集合不变，含 ASN 的集只增不减。
+- 🧮 **`ip_cidr` 合并**：sing-box 的 `.json` / `.srs` 会把 `IP-CIDR` / `IP-CIDR6` 规范化（主机位按掩码、IPv6 小写）并合并相邻/重叠前缀（与 sing-box 对 `ip_cidr` 的匹配语义一致），因此条目数通常少于 `.list`（例如 `cnip` 9,391 条 IP-CIDR → 合并后更少）；覆盖的 IP 集合不变。bett 的 geoip 已经是纯 CIDR，集合里不再有 `IP-ASN` 条目，`config/asn-prefixes.json` 的 ASN 展开流程保留但当前用不到（`make_asn_prefixes.py` 会提示无需生成）。
 
-- 📦 **Release**：`https://github.com/Njryadmin/personal-rules/releases/latest`（`latest` 标签，每次同步重建；资产即上面的 `.list` / `.yaml` / `.mrs` / `.json` / `.srs` / `parts/` 下的拆分产物 / `SHA256SUMS`，共 141 个文件）。同样的文件也可以走 `raw.githubusercontent.com` 或 `cdn.jsdelivr.net`。
+- 📦 **Release**：`https://github.com/Njryadmin/personal-rules/releases/latest`（`latest` 标签，每次同步重建；资产即上面的 `.list` / `.yaml` / `.mrs` / `.json` / `.srs` / `parts/` 下的拆分产物 / `SHA256SUMS`，共 99 个文件）。同样的文件也可以走 `raw.githubusercontent.com` 或 `cdn.jsdelivr.net`。
 
 Mihomo 用法示例（把 `profile.yaml` 里对应 provider 换掉即可）：
 
@@ -133,40 +130,33 @@ rule-providers:
     format: yaml
     path: ./ruleset/cn.yaml
     url: "https://raw.githubusercontent.com/Njryadmin/personal-rules/main/dist/rules/cn.yaml"
-  cn-lite-mrs:
+  ipcheck-mrs:
     type: http
     behavior: domain
     format: mrs
-    path: ./ruleset/cn-lite.mrs
-    url: "https://raw.githubusercontent.com/Njryadmin/personal-rules/main/dist/rules/cn-lite.mrs"
+    path: ./ruleset/ipcheck.mrs
+    url: "https://raw.githubusercontent.com/Njryadmin/personal-rules/main/dist/rules/ipcheck.mrs"
 ```
 
-混合集的拆分用法（`ads` 为例：三个 part 用同一个 target，`ipcidr-nr` 必须带 `no-resolve`）：
+混合集的拆分用法（`games` 为例：每个 part 用同一个 target；若某集出现 `ipcidr-nr` part，对应 `RULE-SET` 必须带 `no-resolve`）：
 
 ```yaml
 rule-providers:
-  ads-domain:
+  games-domain:
     type: http
     behavior: domain
     format: mrs
-    path: ./ruleset/ads-domain.mrs
-    url: "https://raw.githubusercontent.com/Njryadmin/personal-rules/main/dist/rules/parts/ads.domain.mrs"
-  ads-ipcidr-nr:
+    path: ./ruleset/games-domain.mrs
+    url: "https://raw.githubusercontent.com/Njryadmin/personal-rules/main/dist/rules/parts/games.domain.mrs"
+  games-ipcidr:
     type: http
     behavior: ipcidr
     format: mrs
-    path: ./ruleset/ads-ipcidr-nr.mrs
-    url: "https://raw.githubusercontent.com/Njryadmin/personal-rules/main/dist/rules/parts/ads.ipcidr-nr.mrs"
-  ads-rest:
-    type: http
-    behavior: classical
-    format: text
-    path: ./ruleset/ads-rest.list
-    url: "https://raw.githubusercontent.com/Njryadmin/personal-rules/main/dist/rules/parts/ads.rest.list"
+    path: ./ruleset/games-ipcidr.mrs
+    url: "https://raw.githubusercontent.com/Njryadmin/personal-rules/main/dist/rules/parts/games.ipcidr.mrs"
 rules:
-  - RULE-SET,ads-domain,REJECT
-  - RULE-SET,ads-ipcidr-nr,REJECT,no-resolve
-  - RULE-SET,ads-rest,REJECT
+  - RULE-SET,games-domain,Game
+  - RULE-SET,games-ipcidr,Game
 ```
 
 sing-box 用法示例（`route` 片段；`.srs` 用 `"format": "binary"`，`.json` 用 `"format": "source"`，二选一。建议同时开启 `experimental.cache_file` 缓存下载的规则集）：
@@ -193,14 +183,15 @@ sing-box 用法示例（`route` 片段；`.srs` 用 `"format": "binary"`，`.jso
 ## 🧭 分流顺序
 
 ```text
-private(局域网) → ads(广告) → adult → networktest(测速)
+private(局域网) → ads(广告) → adult → ipcheck(查IP_探测,走代理)
   → ai → telegram → media → social → games → payment
   → google → microsoft → apple
-  → cn(国内域名,直连) → proxy(GFW清单,代理) → cnip(国内IP,直连)
+  → cn(国内域名,直连) → proxy(境外域名,代理) → cnip(国内IP,直连)
   → GEOIP,CN → 屏蔽 QUIC → MATCH(兜底)
 ```
 
 - **广告排最前**：被后面规则先命中就变成「能显示但带追踪」。
+- **`ipcheck` 必须排在 `cn` / `cnip` / `GEOIP,CN` 之前**：它收的是查 IP / 归属地探测站点（ip-api.com、ip.sb、ipinfo.io、ipify.org、whatismyip.*、ifconfig.*、ip.skk.moe 等）。上一版把它们放在 `networktest → DIRECT`，所以客户端「获取的 IP」显示的是本地出口 IP、而不是节点出口 IP；现在这些域名走 `Proxy` 组（bett 的 `category-ip-geo-detect`）。
 - **AI 排在国内直连之前**：AI 服务的 CDN 有一部分落在国内段，先直连会掉线。
 - **`self.events.data.microsoft.com` 直连例外**：该域名被上游收进 `ai.list`，规则里在 AI 之前显式加了一条 `DOMAIN,self.events.data.microsoft.com,DIRECT`（Teams/Outlook 事件上报落 AI 组走代理会失败）。Shadowrocket `.sgmodule` 不输出 raw 规则，用完整配置才会带上这条。
 - **cnip 排在 proxy 之后**：反过来会把「被墙但解析到国内 IP」的域名劫持成直连。
@@ -222,11 +213,12 @@ private(局域网) → ads(广告) → adult → networktest(测速)
 
 ## 🧱 PassWall / PassWall2 分流规则
 
-面向 OpenWrt **PassWall / PassWall2**（Sing-Box / Xray 核心）的 `config shunt_rules`：**19 条**（启用 18 条 + 可选 1 条），挂在独立规则组 `PWS` 下，不与自带规则组冲突。匹配引用 **[MetaCubeX/meta-rules-dat](https://github.com/MetaCubeX/meta-rules-dat)** 的 `geosite:` / `geoip:` 分类，Geo 数据下载地址同样指向 MetaCubeX（release 最新版，带 `.sha256sum` 校验）。
+面向 OpenWrt **PassWall / PassWall2**（Sing-Box / Xray 核心）的 `config shunt_rules`：**19 条**（全部启用），挂在独立规则组 `PWS` 下，不与自带规则组冲突。匹配引用 **[MetaCubeX/meta-rules-dat](https://github.com/MetaCubeX/meta-rules-dat)** 的 `geosite:` / `geoip:` 分类，Geo 数据下载地址同样指向 MetaCubeX（release 最新版，带 `.sha256sum` 校验）。
 
 - 📁 配置源 `config/passwall.json` → 生成器 `scripts/make_passwall.py` → 产物 `dist/passwall/`（`install.sh` / `shunt-rules.uci` / `shunt-node.template.uci` / `README.md` / `MANIFEST.json`）→ 校验 `scripts/validate_passwall.py`
-- 📐 顺序与 Mihomo 版对应：`Private → Ads → Adult → NetworkTest → AI → Telegram → Media → Social → GamesCN → Games → Payment → Google → Microsoft → Apple → CN → Proxy →（ProxyExtra 可选）→ CNIP → BlockQUIC`
-- 🎯 落点：直连类（Private / NetworkTest / GamesCN / CN / CNIP）→ `_direct`；拦截类（Ads / Adult / BlockQUIC）→ `_blackhole`；代理类 → `_default`（跟随分流节点 `default_node`，等价 Mihomo 的 `MATCH → Proxies`）
+- 📐 顺序与 Mihomo 版对应：`Private → Ads → Adult → IPGeoDetect → NetworkTest → AI → Telegram → Media → Social → GamesCN → Games → Payment → Google → Microsoft → Apple → CN → Proxy → CNIP → BlockQUIC`
+- 🎯 落点：直连类（Private / NetworkTest / GamesCN / CN / CNIP）→ `_direct`；拦截类（Ads / Adult / BlockQUIC）→ `_blackhole`；代理类（IPGeoDetect / AI / … / Proxy）→ `_default`（跟随分流节点 `default_node`，等价 Mihomo 的 `MATCH → Proxies`）
+- 🔎 `PWS_IPGeoDetect`（`geosite:category-ip-geo-detect` + `geosite:test-ipv6` → `_default`）与 Mihomo 版 `ipcheck` 对应，查 IP 走代理；`PWS_NetworkTest` 只留纯测速与连通性检测（`category-speedtest` / `ookla-speedtest` / `speedtest` / `openspeedtest` / `connectivity-check`）走 `_direct`
 - 🎮 游戏分国内 / 海外两条：`PWS_GamesCN`（直连）= `geosite:steam@cn` + `geosite:category-games@cn` + `geosite:category-games-cn` + `geosite:category-game-platforms-download@cn` + `geosite:category-game-accelerator-cn` + 23 个 Steam 下载/对局网段；`PWS_Games`（代理）= `geosite:steam` + `geosite:category-games-!cn` + `geosite:category-game-platforms-download`。`@cn` 先接走 Steam 国内 CDN / 蒸汽平台 / 国服游戏，商店、社区、API 与 Epic、暴雪等海外平台落到后一条走代理。
 
 **一键安装**（路由器 SSH，root）：
@@ -244,9 +236,9 @@ sh /tmp/pws-install.sh                        # 默认 --core xray；节点全�
 
 **与 Mihomo 版的差异**
 
-- 广告拦截弱一些：MetaCubeX 的 `category-ads-all` + `category-ads-and-telemetry` 约 1 千条，远小于 `ads-lite` 的 1.5 万条；要更强拦截用 PassWall 自带广告拦截。
+- 广告拦截两边已对齐：MetaCubeX 的 `category-ads-all` + `category-ads-and-telemetry` 与 Mihomo 版 `ads`（bett `category-ads-all`）同为约 1 千余条。
 - `geosite:google` / `geosite:apple` 含国内可直连域名（`google.cn`、`apple.com.cn` 等），排在 `cn` 之前，与 Mihomo 版一致。
-- `proxy-extra`（`PWS_ProxyExtra`，`geosite:geolocation-!cn`）默认不启用，需要时在分流节点里给它选节点即可生效。
+- `PWS_CN` 用 `geosite:geolocation-cn`（不是 `geosite:cn`，后者会把整个 `.cn` 顶级后缀放行）、`PWS_Proxy` 用 `geosite:geolocation-!cn`（已含 gfw 清单），与 Mihomo 版的 `cn` / `proxy` 对齐。
 - 游戏落点不同：Mihomo 的 `games → Game` 组首项是 `DIRECT`（全部游戏直连，可手动切代理）；PassWall 侧 `PWS_GamesCN → _direct`、`PWS_Games → _default`（跟随分流节点，默认走代理）。
 
 ---
@@ -266,7 +258,7 @@ sh /tmp/pws-install.sh                        # 默认 --core xray；节点全�
 .
 ├── config/
 │   ├── repo.json          # 仓库信息、CDN 策略、代理提供器名
-│   ├── sources.json       # 上游源登记表（162 个文件：URL / 解析方式 / 归属规则集）
+│   ├── sources.json       # 上游源登记表（69 个文件，appshubcc/bett-rules meta 分支：URL / 解析方式 / 归属规则集）
 │   ├── policy.json        # 规则集定义、规则顺序、策略组、冲突消解优先级
 │   ├── passwall.json      # PassWall 规则顺序、落点与 MetaCubeX Geo 地址
 │   └── asn-prefixes.json  # IP-ASN 展开用的 ASN→CIDR 表（由 make_asn_prefixes.py 生成）
@@ -282,12 +274,12 @@ sh /tmp/pws-install.sh                        # 默认 --core xray；节点全�
 │   ├── make_test_config.py# 生成离线校验用的测试配置
 │   └── summary.py         # 生成 Actions 摘要
 ├── dist/
-│   ├── rules/*.list                 # 21 个规则集（classical 文本，默认）
-│   ├── rules/*.yaml                 # 21 个规则集的 classical YAML 版
-│   ├── rules/*.mrs                  # 纯域名集（5 个）的 domain 行为 MRS
-│   ├── rules/parts/                 # 混合集（16 个）的拆分产物：domain / ipcidr / ipcidr-nr / rest
-│   ├── rules/*.json                 # 21 个规则集的 sing-box 源格式（version 2）
-│   ├── rules/*.srs                  # 21 个规则集的 sing-box 二进制 rule-set
+│   ├── rules/*.list                 # 18 个规则集（classical 文本，默认）
+│   ├── rules/*.yaml                 # 18 个规则集的 classical YAML 版
+│   ├── rules/*.mrs                  # 纯域名集（9 个）的 domain 行为 MRS
+│   ├── rules/parts/                 # 混合集（9 个）的拆分产物：domain / ipcidr（按需 ipcidr-nr / rest）
+│   ├── rules/*.json                 # 18 个规则集的 sing-box 源格式（version 2）
+│   ├── rules/*.srs                  # 18 个规则集的 sing-box 二进制 rule-set
 │   ├── rules/SHA256SUMS             # 多格式产物的 SHA256 清单
 │   ├── mihomo/profile.yaml          # 主模板（22 组）
 │   ├── mihomo/profile.full.yaml     # 全量地区版（29 组）
@@ -340,7 +332,7 @@ python scripts/validate_passwall.py --coverage --offline   # 顺带看每个规�
 
 | 工作流 | 触发 | 作用 |
 |---|---|---|
-| `sync.yml` | 每天 03:17 UTC+8 / 手动 | 拉取 162 个上游 → 归一化 → 消解 → 生成 dist → 刷新 `config/asn-prefixes.json`（IPtoASN）→ 用 mihomo 生成 `.yaml` / `.mrs`、用 sing-box 生成 `.json` / `.srs` 与 `SHA256SUMS` → 派生两份变体 → 校验产物 → PassWall 按需重生 → 自动提交（含 ASN 表）→ 重建 `latest` Release（多格式资产） |
+| `sync.yml` | 每天 03:17 UTC+8 / 手动 | 拉取 69 个上游 → 归一化 → 消解 → 生成 dist → 刷新 `config/asn-prefixes.json`（IPtoASN）→ 用 mihomo 生成 `.yaml` / `.mrs`、用 sing-box 生成 `.json` / `.srs` 与 `SHA256SUMS` → 派生两份变体 → 校验产物 → PassWall 按需重生 → 自动提交（含 ASN 表）→ 重建 `latest` Release（多格式资产） |
 | `validate.yml` | 每次 PR / 手动 | 离线校验产物（含两份变体、多格式文件与 ASN 表覆盖）与 config 一致，再重跑同步与 `make_templates.py`，刷新 ASN 表并下载 mihomo 与 sing-box 内核重建多格式规则集，用 `make_formats.py --check` + `validate_mihomo.py` 复核，再对三份模板各跑一次 `mihomo -t`；另有 job 用 MetaCubeX 最新 dat 校验 PassWall 标签全部存在、产物与配置同步 |
 
 同步失败不会覆盖上一份可用产物：脚本按 URL 缓存到 `.cache/`，单源失败回退缓存，只要有内容就继续。
@@ -350,18 +342,18 @@ python scripts/validate_passwall.py --coverage --offline   # 顺带看每个规�
 ## ❓ 常见问题
 
 - **某个网站没走代理？** 先看它落在哪个规则集：改 `config/policy.json` 的 `rules` 顺序，或往对应 `out` 加源后重跑脚本。
-- **广告规则太大，Shadowrocket 卡？** 模块默认已用 `ads-lite`；想更小就改 `config/repo.json` 的 `"shadowrocketAds"`。
-- **想加新的流媒体 / AI 服务？** 在 `config/sources.json` 里加对应细分规则（blackmatrix7 目录最全，仓库已归档但内容稳定），归到 `media` / `ai`。
-- **`proxy-extra` 是什么，要不要开？** 境外全量域名（GFW 清单之外）；开了命中更全，但会多出些「看起来像国内」的境外站点走代理。默认关闭，需要时取消 `profile.yaml` 对应注释。
+- **广告规则太大，Shadowrocket 卡？** 模块默认用 `ads`（bett `category-ads-all`，仅 1,337 条 / 44 KB，已比旧版的 1.5 万条小很多）；想换成别的集合改 `config/repo.json` 的 `"shadowrocketAds"`。
+- **想加新的流媒体 / AI 服务？** 在 `config/sources.json` 里加 bett-rules 的 geosite 集（`https://raw.githubusercontent.com/appshubcc/bett-rules/meta/geo/geosite/<name>.list`，`parse: domain`），归到对应 `media` / `ai`。
+- **为什么查 IP 站点现在显示的是节点出口 IP？** 规则里 `ipcheck`（bett `category-ip-geo-detect`）排在 `cn` / `cnip` / `GEOIP,CN` 之前走 `Proxy`；旧版把它们放在 `networktest → DIRECT`，所以显示本地出口 IP。想让查 IP 直连就把这条规则改成 `DIRECT`。
 - **规则什么时候更新？** 上游每日构建、仓库每天 03:17 UTC+8 自动同步、客户端侧 `interval: 86400` 每天拉一次。
-- **为什么只有部分规则集有 `.mrs`？** MRS 只支持 `domain` / `ipcidr` 两种行为（`mihomo convert-ruleset` 对 classical 会报错）；只有 5 个纯域名集（`cn-lite` / `fakeip-filter` / `microsoft` / `networktest` / `trackers`）能整集转，其余混合集用 `.yaml` 或默认的 `.list`。
+- **为什么只有部分规则集有 `.mrs`？** MRS 只支持 `domain` / `ipcidr` 两种行为（`mihomo convert-ruleset` 对 classical 会报错）；9 个纯域名集（`ads` / `adult` / `cn` / `fakeip-filter` / `ipcheck` / `payment` / `proxy` / `social` / `trackers`）能整集转，其余混合集走 `.yaml` / `.list` 或拆分产物。
 - **混合集怎么用二进制？** 用 `dist/rules/parts/` 下的拆分产物：域名部分转成 `domain` 行为 MRS，网段按「解析 / 不解析」拆成两份 `ipcidr` MRS，其余条目留在 classical 文本。几个 part 用同一个 target，路由结果与整集 classical 一致，下载体积能降到 1/4 左右。
-- **为什么 sing-box 的 `.json` / `.srs` 条目数和 `.list` 对不上？** 两个原因：① `IP-ASN` 会被展开成 `ip_cidr`（见表 `config/asn-prefixes.json`，数据源 IPtoASN；ASN 当前没有 BGP 公告时展开为空，`cnip` 里 395 个 ASN 属于这种情况）；② 所有 `ip_cidr` 会合并相邻/重叠前缀，条目变少但覆盖不变。唯一无法表达的是 `proxy-extra` 的 1 条 `GEOIP,CN`，需要时配合 sing-box 的 `geoip-cn` 规则集。
+- **为什么 sing-box 的 `.json` / `.srs` 条目数和 `.list` 对不上？** 因为 `ip_cidr` 会合并相邻/重叠前缀（条目变少但覆盖不变）；当前 18 个集合已没有 `IP-ASN` 与 `GEOIP` 条目（旧版 `cnip` 的 ASN 展开逻辑保留但用不到了）。
 
 ---
 
 ## 📜 上游与许可
 
-上游：DustinWin/ruleset_geodata、Loyalsoldier/clash-rules、Repcz/Tool、ACL4SSR/ACL4SSR、Aethersailor/Custom_OpenClash_Rules、blackmatrix7/ios_rule_script（经 SukkaW/Surge）；PassWall 规则的 GeoIP/GeoSite 分类来自 **MetaCubeX/meta-rules-dat**（GPL-3.0）；`config/asn-prefixes.json` 的 ASN→CIDR 数据来自 **IPtoASN**（iptoasn.com，PDDL v1.0 公有领域）。
+上游主体：**[appshubcc/bett-rules](https://github.com/appshubcc/bett-rules)**（`meta` 分支的 geosite / geoip 规则集；GPL-3.0，fork 自 MetaCubeX/meta-rules-dat，源头 Loyalsoldier/v2ray-rules-dat）；`fakeip-filter` 仍来自 **DustinWin/ruleset_geodata**（bett 的同名集合首行是 `*`，等于关掉 fake-ip，不能直接当排除清单用）。PassWall 规则的 GeoIP/GeoSite 分类来自 **MetaCubeX/meta-rules-dat**（GPL-3.0）；`config/asn-prefixes.json` 的 ASN→CIDR 数据来自 **IPtoASN**（iptoasn.com，PDDL v1.0 公有领域），当前集合已无 `IP-ASN` 条目。
 
-本仓库脚本与配置为 MIT；`dist/` 产物由上游派生，**受各自许可约束**（GPL-2.0 / GPL-3.0 / MIT / CC-BY-SA-4.0 / AGPL-3.0）。详见 [docs/research.md](docs/research.md) 第八、九节。
+本仓库脚本与配置为 MIT；`dist/` 产物由上游派生，**受各自许可约束**（bett-rules 与 MetaCubeX/meta-rules-dat 为 GPL-3.0）。`docs/research.md` 是切到 bett 上游前对旧 6 个社区上游的调研记录，仅作历史参考。

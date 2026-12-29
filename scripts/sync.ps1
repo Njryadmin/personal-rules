@@ -527,12 +527,11 @@ foreach ($r in $polCfg.rules) {
         Y ('  - RULE-SET,' + $r.provider + '-cdn,' + $r.policy)
     }
 }
-Y ''
-Y '# ---------- 可选规则集（按需取消注释）----------'
-Y '#   cn-lite      国内域名精简版，内存/流量受限时用它替换 cn'
-Y '#   proxy-extra  境外全量域名（GFW 清单之外的宽松兜底，命中量大）'
-foreach ($p in $polCfg.providers) {
-    if ($p.optional) {
+$optionalProviders = @($polCfg.providers | Where-Object { $_.optional })
+if ($optionalProviders.Count -gt 0) {
+    Y ''
+    Y '# ---------- 可选规则集（按需取消注释）----------'
+    foreach ($p in $optionalProviders) {
         Y ('# ' + $p.name + ': { type: http, behavior: classical, format: text, interval: 86400, url: "' + (Get-ProviderUrl -Name $p.name -Cdn 'raw') + '" }')
     }
 }

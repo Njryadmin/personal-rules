@@ -274,7 +274,7 @@
     },
     {
       "id": "PWS_Proxy",
-      "remarks": "PWS·GFW 代理",
+      "remarks": "PWS·境外兜底代理",
       "target": "_default",
       "mirror": "proxy",
       "domain_list": [
