@@ -1,7 +1,7 @@
 # PassWall / PassWall2 分流规则（MetaCubeX Geo 数据源）
 
 > 由 `scripts/make_passwall.py` 从 `config/passwall.json` 生成，勿手改。
-> 生成时间（UTC）：2026-12-29 06:39 UTC
+> 生成时间（UTC）：2026-12-29 06:43 UTC
 
 面向 OpenWrt **PassWall / PassWall2** 的 Sing-Box / Xray 分流规则：19 条 `config shunt_rules`（启用 19 条，可选 0 条），全部挂在规则组 `PWS` 下；匹配内容引用 **MetaCubeX/meta-rules-dat** 维护的 `geosite:` / `geoip:` 分类。
 
@@ -86,7 +86,7 @@ sh /tmp/pws-install.sh                        # 默认 --core xray；节点全�
 | 14 | `PWS_Microsoft` | PWS·Microsoft | `geosite:microsoft`<br>`geosite:microsoft-dev`<br>`geosite:bing`<br>`geosite:azure`<br>`geosite:onedrive` | `_default` | `microsoft` |
 | 15 | `PWS_Apple` | PWS·Apple | `geosite:apple`<br>`geosite:apple-tvplus`<br>`geosite:apple-music`<br>`geosite:apple-intelligence`<br>`geosite:icloudprivaterelay` | `_default` | `apple` |
 | 16 | `PWS_CN` | PWS·国内直连 | `geosite:geolocation-cn`<br>`geosite:google-cn`<br>`geosite:apple-cn` | `_direct` | `cn` |
-| 17 | `PWS_Proxy` | PWS·GFW 代理 | `geosite:geolocation-!cn` | `_default` | `proxy` |
+| 17 | `PWS_Proxy` | PWS·境外兜底代理 | `geosite:geolocation-!cn` | `_default` | `proxy` |
 | 18 | `PWS_CNIP` | PWS·国内 IP 直连 | `geoip:cn` | `_direct` | `cnip` |
 | 19 | `PWS_BlockQUIC` | PWS·屏蔽 QUIC | `protocol=quic, udp/443` | `_blackhole` | `-` |
 
