@@ -1,6 +1,6 @@
 # ============================================================
 # 个人分流规则集 · Njryadmin/personal-rules
-# 生成时间: 2026-12-25 20:06:15 UTC
+# 生成时间: 2026-12-29 06:39:25 UTC
 # 上游同步: scripts/sync.ps1  (config/sources.json -> dist/)
 # 使用方法: 把本文件作为 mihomo 配置模板，填入 proxy-providers 即可
 # ============================================================
@@ -263,20 +263,20 @@ rule-providers:
     interval: 86400
     path: ./ruleset/adult-cdn.list
     url: "https://cdn.jsdelivr.net/gh/Njryadmin/personal-rules@main/dist/rules/adult.list"
-  networktest:
+  ipcheck:
     type: http
     behavior: classical
     format: text
     interval: 86400
-    path: ./ruleset/networktest.list
-    url: "https://raw.githubusercontent.com/Njryadmin/personal-rules/main/dist/rules/networktest.list"
-  networktest-cdn:
+    path: ./ruleset/ipcheck.list
+    url: "https://raw.githubusercontent.com/Njryadmin/personal-rules/main/dist/rules/ipcheck.list"
+  ipcheck-cdn:
     type: http
     behavior: classical
     format: text
     interval: 86400
-    path: ./ruleset/networktest-cdn.list
-    url: "https://cdn.jsdelivr.net/gh/Njryadmin/personal-rules@main/dist/rules/networktest.list"
+    path: ./ruleset/ipcheck-cdn.list
+    url: "https://cdn.jsdelivr.net/gh/Njryadmin/personal-rules@main/dist/rules/ipcheck.list"
   ai:
     type: http
     behavior: classical
@@ -482,8 +482,8 @@ rules:
   - RULE-SET,ads-cdn,REJECT
   - RULE-SET,adult,REJECT   # 成人内容默认拒绝
   - RULE-SET,adult-cdn,REJECT
-  - RULE-SET,networktest,DIRECT   # 测速站点直连，避免消耗代理流量
-  - RULE-SET,networktest-cdn,DIRECT
+  - RULE-SET,ipcheck,Proxy   # 查 IP / 归属地探测站点走代理：旧 networktest 把这些域名直连，客户端「获取的 IP」会显示本地出口 IP；必须排在 cn / cnip / GEOIP,CN 之前
+  - RULE-SET,ipcheck-cdn,Proxy
   - DOMAIN,self.events.data.microsoft.com,DIRECT   # Teams/Outlook 事件上报直连（被 ai.list 误收，落 AI 组走代理会失败）
   - RULE-SET,ai,AI   # AI 服务必须走代理（大陆直连会被风控/封号）
   - RULE-SET,ai-cdn,AI
@@ -503,9 +503,9 @@ rules:
   - RULE-SET,microsoft-cdn,Microsoft
   - RULE-SET,apple,Apple   # Apple 需代理部分（Apple 中国服务已在 cn 内）
   - RULE-SET,apple-cdn,Apple
-  - RULE-SET,cn,DIRECT   # 国内域名直连（合并阶段已与专用分组做过冲突消解）
+  - RULE-SET,cn,DIRECT   # 国内域名直连（bett geolocation-cn；合并阶段已与专用分组做过冲突消解）
   - RULE-SET,cn-cdn,DIRECT
-  - RULE-SET,proxy,Proxy   # GFW 封锁清单 → 代理兜底（放在 cn 之后，命中即代理）
+  - RULE-SET,proxy,Proxy   # 境外域名兜底代理（bett geolocation-!cn；放在 cn 之后、cnip 之前，命中即代理）
   - RULE-SET,proxy-cdn,Proxy
   - RULE-SET,cnip,DIRECT   # 国内 IP 段直连（放在 proxy 之后，避免劫持 GFW 域名的解析结果）
   - RULE-SET,cnip-cdn,DIRECT
@@ -519,7 +519,4 @@ rules:
 # ---------- 可选规则集（按需取消注释）----------
 #   cn-lite      国内域名精简版，内存/流量受限时用它替换 cn
 #   proxy-extra  境外全量域名（GFW 清单之外的宽松兜底，命中量大）
-# cn-lite: { type: http, behavior: classical, format: text, interval: 86400, url: "https://raw.githubusercontent.com/Njryadmin/personal-rules/main/dist/rules/cn-lite.list" }
-# proxy-extra: { type: http, behavior: classical, format: text, interval: 86400, url: "https://raw.githubusercontent.com/Njryadmin/personal-rules/main/dist/rules/proxy-extra.list" }
-# ads-lite: { type: http, behavior: classical, format: text, interval: 86400, url: "https://raw.githubusercontent.com/Njryadmin/personal-rules/main/dist/rules/ads-lite.list" }
 

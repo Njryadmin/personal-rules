@@ -1,10 +1,10 @@
 # fake-ip 排除（DNS 段使用）
 # ruleset: fakeip-filter
 # upstream: DustinWin/ruleset_geodata
-# entries: 546
+# entries: 554
 # format: classical (DOMAIN-SUFFIX / DOMAIN / DOMAIN-KEYWORD / IP-CIDR / IP-CIDR6 / IP-ASN ...)
-# generated: 2026-12-25 20:06:15 UTC
-# note: DustinWin
+# generated: 2026-12-29 06:39:25 UTC
+# note: DustinWin/ruleset_geodata
 DOMAIN-SUFFIX,126.net
 DOMAIN-SUFFIX,3gppnetwork.org
 DOMAIN-SUFFIX,adguardteam.github.io
@@ -21,8 +21,10 @@ DOMAIN-SUFFIX,cdn.nintendo.net
 DOMAIN-SUFFIX,clock.isc.org
 DOMAIN-SUFFIX,cmbchina.com
 DOMAIN-SUFFIX,cmbimg.com
+DOMAIN-SUFFIX,direct
 DOMAIN-SUFFIX,dl.stream.qqmusic.qq.com
 DOMAIN-SUFFIX,dynv6.net
+DOMAIN-SUFFIX,example
 DOMAIN-SUFFIX,ff.dorado.sdo.com
 DOMAIN-SUFFIX,ff14.sdo.com
 DOMAIN-SUFFIX,ffxiv.com
@@ -31,16 +33,21 @@ DOMAIN-SUFFIX,gcloudcs.com
 DOMAIN-SUFFIX,gcloudsdk.com
 DOMAIN-SUFFIX,heartbeat.belkin.com
 DOMAIN-SUFFIX,home.arpa
+DOMAIN-SUFFIX,invalid
 DOMAIN-SUFFIX,iphone-stun.strato-iphone.de
 DOMAIN-SUFFIX,isure.stream.qqmusic.qq.com
 DOMAIN-SUFFIX,izattime.qcomgeo2.com
 DOMAIN-SUFFIX,joox.com
 DOMAIN-SUFFIX,kk-rays.com
 DOMAIN-SUFFIX,kuwo.cn
+DOMAIN-SUFFIX,lan
 DOMAIN-SUFFIX,lens.l.google.com
 DOMAIN-SUFFIX,linksys.com
 DOMAIN-SUFFIX,linksyssmartwifi.com
+DOMAIN-SUFFIX,local
 DOMAIN-SUFFIX,local.adguard.org
+DOMAIN-SUFFIX,localdomain
+DOMAIN-SUFFIX,localhost
 DOMAIN-SUFFIX,localhost.ptlogin2.qq.com
 DOMAIN-SUFFIX,localhost.sec.qq.com
 DOMAIN-SUFFIX,market.xiaomi.com
@@ -498,6 +505,7 @@ DOMAIN-SUFFIX,swdist.apple.com
 DOMAIN-SUFFIX,swdownload.apple.com
 DOMAIN-SUFFIX,swquery.apple.com
 DOMAIN-SUFFIX,swscan.apple.com
+DOMAIN-SUFFIX,test
 DOMAIN-SUFFIX,time-a-b.nist.gov
 DOMAIN-SUFFIX,time-a-g.nist.gov
 DOMAIN-SUFFIX,time-a-wwv.nist.gov

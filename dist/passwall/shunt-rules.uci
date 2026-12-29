@@ -1,10 +1,10 @@
 # ============================================================
 # personal-rules · OpenWrt PassWall / PassWall2 分流规则（Sing-Box / Xray）
-# 规则组(group): PWS    规则数: 19（启用 18，可选 1）
+# 规则组(group): PWS    规则数: 19（启用 19，可选 0）
 # GeoIP / GeoSite 上游: MetaCubeX/meta-rules-dat
 #   geoip_url   : https://github.com/MetaCubeX/meta-rules-dat/releases/latest/download/geoip.dat
 #   geosite_url : https://github.com/MetaCubeX/meta-rules-dat/releases/latest/download/geosite.dat
-# 生成: scripts/make_passwall.py ← config/passwall.json    2026-12-25 20:06 UTC
+# 生成: scripts/make_passwall.py ← config/passwall.json    2026-12-29 06:39 UTC
 # 用法: 安装脚本 dist/passwall/install.sh（推荐），或把本文件追加到 /etc/config/passwall(2) 后 uci commit
 # 规则顺序即优先级：越靠前越先匹配（与 Mihomo profile.yaml 的 rules 顺序一致）
 # ============================================================
@@ -19,7 +19,7 @@ config shunt_rules 'PWS_Private'
 	option ip_list 'geoip:private'
 
 # [02] PWS·广告拦截  →  _blackhole
-# 广告与遥测域名拦截；MetaCubeX 的广告类目只有约 1 千条，覆盖远小于 Mihomo 版 ads-lite（1.5 万条），见 README 说明
+# 广告与遥测域名拦截；MetaCubeX 的 category-ads-all / category-ads-and-telemetry 与 Mihomo 版 ads（bett-rules category-ads-all）同为约 1 千余条，两边覆盖一致
 config shunt_rules 'PWS_Ads'
 	option remarks 'PWS·广告拦截'
 	option group 'PWS'
@@ -35,8 +35,17 @@ config shunt_rules 'PWS_Adult'
 	option network 'tcp,udp'
 	option domain_list 'geosite:category-porn'
 
-# [04] PWS·测速直连  →  _direct
-# 测速与 IP 归属地检测站点直连，避免消耗代理流量、也避免测出代理出口的延迟
+# [04] PWS·查 IP 走代理  →  _default
+# 查 IP / 归属地探测站点走代理：直连会让客户端「获取的 IP」显示本地出口 IP；必须排在 PWS_CN / PWS_CNIP 之前
+config shunt_rules 'PWS_IPGeoDetect'
+	option remarks 'PWS·查 IP 走代理'
+	option group 'PWS'
+	option network 'tcp,udp'
+	option domain_list 'geosite:category-ip-geo-detect
+geosite:test-ipv6'
+
+# [05] PWS·测速直连  →  _direct
+# 纯测速与连通性检测站点直连，避免消耗代理流量、也避免测出代理出口的延迟（查 IP 类站点已由 PWS_IPGeoDetect 先接走）
 config shunt_rules 'PWS_NetworkTest'
 	option remarks 'PWS·测速直连'
 	option group 'PWS'
@@ -45,11 +54,9 @@ config shunt_rules 'PWS_NetworkTest'
 geosite:ookla-speedtest
 geosite:speedtest
 geosite:openspeedtest
-geosite:test-ipv6
-geosite:connectivity-check
-geosite:category-ip-geo-detect'
+geosite:connectivity-check'
 
-# [05] PWS·AI 服务  →  _default
+# [06] PWS·AI 服务  →  _default
 # AI 服务必须走代理（大陆直连会被风控/封号）；category-ai-!cn 覆盖长尾，四个厂商标签兜底
 config shunt_rules 'PWS_AI'
 	option remarks 'PWS·AI 服务'
@@ -62,7 +69,7 @@ geosite:google-gemini
 geosite:google-deepmind
 geosite:xai'
 
-# [06] PWS·Telegram  →  _default
+# [07] PWS·Telegram  →  _default
 # Telegram 域名 + 机房 IP 段
 config shunt_rules 'PWS_Telegram'
 	option remarks 'PWS·Telegram'
@@ -71,7 +78,7 @@ config shunt_rules 'PWS_Telegram'
 	option domain_list 'geosite:telegram'
 	option ip_list 'geoip:telegram'
 
-# [07] PWS·流媒体  →  _default
+# [08] PWS·流媒体  →  _default
 # 流媒体独立规则，方便在分流节点里单独指定解锁地区节点；排在 Google/Apple 之前，YouTube / Apple TV+ 先归到这里
 config shunt_rules 'PWS_Media'
 	option remarks 'PWS·流媒体'
@@ -101,7 +108,7 @@ geosite:bahamut
 geosite:tvb
 geosite:kktv'
 
-# [08] PWS·社交平台  →  _default
+# [09] PWS·社交平台  →  _default
 # X / Facebook / Instagram / Reddit / TikTok（meta 含 FB/IG/WhatsApp/Threads；用 twitter 而不是 x，避免把 x.ai 从 AI 规则里抢走）
 config shunt_rules 'PWS_Social'
 	option remarks 'PWS·社交平台'
@@ -112,7 +119,7 @@ geosite:twitter
 geosite:reddit
 geosite:tiktok'
 
-# [09] PWS·国内游戏平台  →  _direct
+# [10] PWS·国内游戏平台  →  _direct
 # 国内游戏平台直连：Steam 国内 CDN / 蒸汽平台 / 国服游戏 / 国内加速器（@cn 属性行 + category-games-cn）；ip_list 沿用原 DirectGame 的 23 个 Steam 下载/对局网段（sing-box 与 Xray 的单条规则里域名与 IP 是「或」关系：域名命中或 IP 落在任一段都直连；Steam 商店/社区域名解析到的 Akamai IP 不在这 23 段里）。必须排在 PWS_Games 之前，否则 @cn 域名会先被海外规则接走
 config shunt_rules 'PWS_GamesCN'
 	option remarks 'PWS·国内游戏平台'
@@ -147,7 +154,7 @@ geosite:category-game-accelerator-cn'
 208.78.164.0/22
 205.185.194.0/24'
 
-# [10] PWS·海外游戏平台  →  _default
+# [11] PWS·海外游戏平台  →  _default
 # 海外游戏平台走代理：Steam 商店/社区/API 等 Steam 全量标签、category-games-!cn（实测为 EPICGAMES / BLIZZARD / NINTENDO / PLAYSTATION / XBOX / RIOT / EA / UBISOFT / GOG / ROCKSTAR / ACTIVISION-BLIZZARD 的超集）、category-game-platforms-download（Steam cache*.steamcontent.com、Riot CDN、Xbox 等下载域名）。国内部分已由前一条 PWS_GamesCN 先接走
 config shunt_rules 'PWS_Games'
 	option remarks 'PWS·海外游戏平台'
@@ -157,7 +164,7 @@ config shunt_rules 'PWS_Games'
 geosite:category-games-!cn
 geosite:category-game-platforms-download'
 
-# [11] PWS·支付/加密  →  _default
+# [12] PWS·支付/加密  →  _default
 # PayPal / Binance 及加密交易所，需要固定地区出口
 config shunt_rules 'PWS_Payment'
 	option remarks 'PWS·支付/加密'
@@ -167,7 +174,7 @@ config shunt_rules 'PWS_Payment'
 geosite:binance
 geosite:category-cryptocurrency'
 
-# [12] PWS·Google  →  _default
+# [13] PWS·Google  →  _default
 # Google 全站服务；注意 MetaCubeX 的 geosite:google 含 google.cn / googleapis.cn / gstatic.cn / google.com.hk，与 Mihomo 版一样排在 cn 之前（google 走 Google 组）
 config shunt_rules 'PWS_Google'
 	option remarks 'PWS·Google'
@@ -175,7 +182,7 @@ config shunt_rules 'PWS_Google'
 	option network 'tcp,udp'
 	option domain_list 'geosite:google'
 
-# [13] PWS·Microsoft  →  _default
+# [14] PWS·Microsoft  →  _default
 # Microsoft 全站服务（含 Bing / Azure / OneDrive）
 config shunt_rules 'PWS_Microsoft'
 	option remarks 'PWS·Microsoft'
@@ -187,7 +194,7 @@ geosite:bing
 geosite:azure
 geosite:onedrive'
 
-# [14] PWS·Apple  →  _default
+# [15] PWS·Apple  →  _default
 # Apple 需代理服务（Apple TV+ / Apple Music / Apple Intelligence / iCloud 专用代理）；与 Mihomo 版一致排在 cn 之前
 config shunt_rules 'PWS_Apple'
 	option remarks 'PWS·Apple'
@@ -199,28 +206,20 @@ geosite:apple-music
 geosite:apple-intelligence
 geosite:icloudprivaterelay'
 
-# [15] PWS·国内直连  →  _direct
-# 国内域名直连（MetaCubeX 的 geosite:cn 来自 ChinaMax_Domain，约 11 万条）
+# [16] PWS·国内直连  →  _direct
+# 国内域名直连（MetaCubeX 的 geolocation-cn，与 Mihomo 版 cn = bett geolocation-cn 对齐；不再用会把 .cn 顶级后缀整体放行的 geosite:cn）
 config shunt_rules 'PWS_CN'
 	option remarks 'PWS·国内直连'
 	option group 'PWS'
 	option network 'tcp,udp'
-	option domain_list 'geosite:cn
+	option domain_list 'geosite:geolocation-cn
 geosite:google-cn
 geosite:apple-cn'
 
-# [16] PWS·GFW 代理  →  _default
-# GFW 封锁清单兜底代理；放在 cn 之后，命中即走代理
+# [17] PWS·GFW 代理  →  _default
+# 境外域名兜底代理（geolocation-!cn，与 Mihomo 版 proxy 对齐，已含 gfw 清单）；放在 cn 之后，命中即走代理
 config shunt_rules 'PWS_Proxy'
 	option remarks 'PWS·GFW 代理'
-	option group 'PWS'
-	option network 'tcp,udp'
-	option domain_list 'geosite:gfw'
-
-# [17] PWS·境外全量（可选）  →  _default（可选，默认不启用）
-# 相当于 Mihomo 版 proxy-extra。默认不启用：生成的节点模板不给它设目标；需要时在分流节点里给它选节点即可
-config shunt_rules 'PWS_ProxyExtra'
-	option remarks 'PWS·境外全量（可选）'
 	option group 'PWS'
 	option network 'tcp,udp'
 	option domain_list 'geosite:geolocation-!cn'

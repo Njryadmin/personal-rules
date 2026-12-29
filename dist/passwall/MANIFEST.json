@@ -1,6 +1,6 @@
 {
-  "generated": "2026-12-25T20:06:38Z",
-  "generated_label": "2026-12-25 20:06 UTC",
+  "generated": "2026-12-29T06:39:34Z",
+  "generated_label": "2026-12-29 06:39 UTC",
   "repository": "Njryadmin/personal-rules@main",
   "target": "OpenWrt PassWall / PassWall2 (Sing-Box / Xray shunt_rules)",
   "group": "PWS",
@@ -54,7 +54,7 @@
       "remarks": "PWS·广告拦截",
       "target": "_blackhole",
       "optional": false,
-      "mirror": "ads-lite",
+      "mirror": "ads",
       "domain_list": [
         "geosite:category-ads-all",
         "geosite:category-ads-and-telemetry"
@@ -63,7 +63,7 @@
       "protocol": [],
       "network": "tcp,udp",
       "port": null,
-      "why": "广告与遥测域名拦截；MetaCubeX 的广告类目只有约 1 千条，覆盖远小于 Mihomo 版 ads-lite（1.5 万条），见 README 说明"
+      "why": "广告与遥测域名拦截；MetaCubeX 的 category-ads-all / category-ads-and-telemetry 与 Mihomo 版 ads（bett-rules category-ads-all）同为约 1 千余条，两边覆盖一致"
     },
     {
       "order": 3,
@@ -83,28 +83,43 @@
     },
     {
       "order": 4,
-      "id": "PWS_NetworkTest",
-      "remarks": "PWS·测速直连",
-      "target": "_direct",
+      "id": "PWS_IPGeoDetect",
+      "remarks": "PWS·查 IP 走代理",
+      "target": "_default",
       "optional": false,
-      "mirror": "networktest",
+      "mirror": "ipcheck",
       "domain_list": [
-        "geosite:category-speedtest",
-        "geosite:ookla-speedtest",
-        "geosite:speedtest",
-        "geosite:openspeedtest",
-        "geosite:test-ipv6",
-        "geosite:connectivity-check",
-        "geosite:category-ip-geo-detect"
+        "geosite:category-ip-geo-detect",
+        "geosite:test-ipv6"
       ],
       "ip_list": [],
       "protocol": [],
       "network": "tcp,udp",
       "port": null,
-      "why": "测速与 IP 归属地检测站点直连，避免消耗代理流量、也避免测出代理出口的延迟"
+      "why": "查 IP / 归属地探测站点走代理：直连会让客户端「获取的 IP」显示本地出口 IP；必须排在 PWS_CN / PWS_CNIP 之前"
     },
     {
       "order": 5,
+      "id": "PWS_NetworkTest",
+      "remarks": "PWS·测速直连",
+      "target": "_direct",
+      "optional": false,
+      "mirror": null,
+      "domain_list": [
+        "geosite:category-speedtest",
+        "geosite:ookla-speedtest",
+        "geosite:speedtest",
+        "geosite:openspeedtest",
+        "geosite:connectivity-check"
+      ],
+      "ip_list": [],
+      "protocol": [],
+      "network": "tcp,udp",
+      "port": null,
+      "why": "纯测速与连通性检测站点直连，避免消耗代理流量、也避免测出代理出口的延迟（查 IP 类站点已由 PWS_IPGeoDetect 先接走）"
+    },
+    {
+      "order": 6,
       "id": "PWS_AI",
       "remarks": "PWS·AI 服务",
       "target": "_default",
@@ -125,7 +140,7 @@
       "why": "AI 服务必须走代理（大陆直连会被风控/封号）；category-ai-!cn 覆盖长尾，四个厂商标签兜底"
     },
     {
-      "order": 6,
+      "order": 7,
       "id": "PWS_Telegram",
       "remarks": "PWS·Telegram",
       "target": "_default",
@@ -143,7 +158,7 @@
       "why": "Telegram 域名 + 机房 IP 段"
     },
     {
-      "order": 7,
+      "order": 8,
       "id": "PWS_Media",
       "remarks": "PWS·流媒体",
       "target": "_default",
@@ -181,7 +196,7 @@
       "why": "流媒体独立规则，方便在分流节点里单独指定解锁地区节点；排在 Google/Apple 之前，YouTube / Apple TV+ 先归到这里"
     },
     {
-      "order": 8,
+      "order": 9,
       "id": "PWS_Social",
       "remarks": "PWS·社交平台",
       "target": "_default",
@@ -200,7 +215,7 @@
       "why": "X / Facebook / Instagram / Reddit / TikTok（meta 含 FB/IG/WhatsApp/Threads；用 twitter 而不是 x，避免把 x.ai 从 AI 规则里抢走）"
     },
     {
-      "order": 9,
+      "order": 10,
       "id": "PWS_GamesCN",
       "remarks": "PWS·国内游戏平台",
       "target": "_direct",
@@ -244,7 +259,7 @@
       "why": "国内游戏平台直连：Steam 国内 CDN / 蒸汽平台 / 国服游戏 / 国内加速器（@cn 属性行 + category-games-cn）；ip_list 沿用原 DirectGame 的 23 个 Steam 下载/对局网段（sing-box 与 Xray 的单条规则里域名与 IP 是「或」关系：域名命中或 IP 落在任一段都直连；Steam 商店/社区域名解析到的 Akamai IP 不在这 23 段里）。必须排在 PWS_Games 之前，否则 @cn 域名会先被海外规则接走"
     },
     {
-      "order": 10,
+      "order": 11,
       "id": "PWS_Games",
       "remarks": "PWS·海外游戏平台",
       "target": "_default",
@@ -262,7 +277,7 @@
       "why": "海外游戏平台走代理：Steam 商店/社区/API 等 Steam 全量标签、category-games-!cn（实测为 EPICGAMES / BLIZZARD / NINTENDO / PLAYSTATION / XBOX / RIOT / EA / UBISOFT / GOG / ROCKSTAR / ACTIVISION-BLIZZARD 的超集）、category-game-platforms-download（Steam cache*.steamcontent.com、Riot CDN、Xbox 等下载域名）。国内部分已由前一条 PWS_GamesCN 先接走"
     },
     {
-      "order": 11,
+      "order": 12,
       "id": "PWS_Payment",
       "remarks": "PWS·支付/加密",
       "target": "_default",
@@ -280,7 +295,7 @@
       "why": "PayPal / Binance 及加密交易所，需要固定地区出口"
     },
     {
-      "order": 12,
+      "order": 13,
       "id": "PWS_Google",
       "remarks": "PWS·Google",
       "target": "_default",
@@ -296,7 +311,7 @@
       "why": "Google 全站服务；注意 MetaCubeX 的 geosite:google 含 google.cn / googleapis.cn / gstatic.cn / google.com.hk，与 Mihomo 版一样排在 cn 之前（google 走 Google 组）"
     },
     {
-      "order": 13,
+      "order": 14,
       "id": "PWS_Microsoft",
       "remarks": "PWS·Microsoft",
       "target": "_default",
@@ -316,7 +331,7 @@
       "why": "Microsoft 全站服务（含 Bing / Azure / OneDrive）"
     },
     {
-      "order": 14,
+      "order": 15,
       "id": "PWS_Apple",
       "remarks": "PWS·Apple",
       "target": "_default",
@@ -336,14 +351,14 @@
       "why": "Apple 需代理服务（Apple TV+ / Apple Music / Apple Intelligence / iCloud 专用代理）；与 Mihomo 版一致排在 cn 之前"
     },
     {
-      "order": 15,
+      "order": 16,
       "id": "PWS_CN",
       "remarks": "PWS·国内直连",
       "target": "_direct",
       "optional": false,
       "mirror": "cn",
       "domain_list": [
-        "geosite:cn",
+        "geosite:geolocation-cn",
         "geosite:google-cn",
         "geosite:apple-cn"
       ],
@@ -351,31 +366,15 @@
       "protocol": [],
       "network": "tcp,udp",
       "port": null,
-      "why": "国内域名直连（MetaCubeX 的 geosite:cn 来自 ChinaMax_Domain，约 11 万条）"
+      "why": "国内域名直连（MetaCubeX 的 geolocation-cn，与 Mihomo 版 cn = bett geolocation-cn 对齐；不再用会把 .cn 顶级后缀整体放行的 geosite:cn）"
     },
     {
-      "order": 16,
+      "order": 17,
       "id": "PWS_Proxy",
       "remarks": "PWS·GFW 代理",
       "target": "_default",
       "optional": false,
       "mirror": "proxy",
-      "domain_list": [
-        "geosite:gfw"
-      ],
-      "ip_list": [],
-      "protocol": [],
-      "network": "tcp,udp",
-      "port": null,
-      "why": "GFW 封锁清单兜底代理；放在 cn 之后，命中即走代理"
-    },
-    {
-      "order": 17,
-      "id": "PWS_ProxyExtra",
-      "remarks": "PWS·境外全量（可选）",
-      "target": "_default",
-      "optional": true,
-      "mirror": "proxy-extra",
       "domain_list": [
         "geosite:geolocation-!cn"
       ],
@@ -383,7 +382,7 @@
       "protocol": [],
       "network": "tcp,udp",
       "port": null,
-      "why": "相当于 Mihomo 版 proxy-extra。默认不启用：生成的节点模板不给它设目标；需要时在分流节点里给它选节点即可"
+      "why": "境外域名兜底代理（geolocation-!cn，与 Mihomo 版 proxy 对齐，已含 gfw 清单）；放在 cn 之后，命中即走代理"
     },
     {
       "order": 18,
@@ -420,9 +419,9 @@
   ],
   "totals": {
     "rules": 19,
-    "active_rules": 18,
-    "optional_rules": 1,
-    "geosite_tags": 70,
+    "active_rules": 19,
+    "optional_rules": 0,
+    "geosite_tags": 69,
     "geoip_tags": 3
   },
   "tags": {
@@ -431,13 +430,13 @@
       "category-ads-all",
       "category-ads-and-telemetry",
       "category-porn",
+      "category-ip-geo-detect",
+      "test-ipv6",
       "category-speedtest",
       "ookla-speedtest",
       "speedtest",
       "openspeedtest",
-      "test-ipv6",
       "connectivity-check",
-      "category-ip-geo-detect",
       "category-ai-!cn",
       "openai",
       "anthropic",
@@ -492,10 +491,9 @@
       "apple",
       "apple-intelligence",
       "icloudprivaterelay",
-      "cn",
+      "geolocation-cn",
       "google-cn",
       "apple-cn",
-      "gfw",
       "geolocation-!cn"
     ],
     "geoip": [

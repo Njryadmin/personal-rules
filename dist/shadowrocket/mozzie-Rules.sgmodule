@@ -1,17 +1,17 @@
 #!name=Njryadmin 个人分流规则集
-#!desc=中国大陆用户优化 · 规则整合自 6 个上游 · 每日自动同步
+#!desc=中国大陆用户优化 · 上游 appshubcc/bett-rules（+ DustinWin fakeip-filter）· 每日自动同步
 #!author=Njryadmin
 #!homepage=https://github.com/Njryadmin/personal-rules
-#!version=2026.12.25
-#!notice=需要自行创建同名策略组：AI / Telegram / Streaming / Social / Game / Payment / Google / Microsoft / Apple / Proxy / Proxies
+#!version=2026.12.29
+#!notice=需要自行创建同名策略组：Proxy / AI / Telegram / Streaming / Social / Game / Payment / Google / Microsoft / Apple / Proxies
 [General]
 skip-proxy = 127.0.0.1, 192.168.0.0/16, 10.0.0.0/8, 172.16.0.0/12, 100.64.0.0/10, 17.0.0.0/8, localhost, *.local
 bypass-system = true
 [Rule]
 RULE-SET,https://raw.githubusercontent.com/Njryadmin/personal-rules/main/dist/rules/private.list,DIRECT
-RULE-SET,https://raw.githubusercontent.com/Njryadmin/personal-rules/main/dist/rules/ads-lite.list,REJECT
+RULE-SET,https://raw.githubusercontent.com/Njryadmin/personal-rules/main/dist/rules/ads.list,REJECT
 RULE-SET,https://raw.githubusercontent.com/Njryadmin/personal-rules/main/dist/rules/adult.list,REJECT
-RULE-SET,https://raw.githubusercontent.com/Njryadmin/personal-rules/main/dist/rules/networktest.list,DIRECT
+RULE-SET,https://raw.githubusercontent.com/Njryadmin/personal-rules/main/dist/rules/ipcheck.list,Proxy
 RULE-SET,https://raw.githubusercontent.com/Njryadmin/personal-rules/main/dist/rules/ai.list,AI
 RULE-SET,https://raw.githubusercontent.com/Njryadmin/personal-rules/main/dist/rules/telegram.list,Telegram
 RULE-SET,https://raw.githubusercontent.com/Njryadmin/personal-rules/main/dist/rules/media.list,Streaming

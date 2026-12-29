@@ -1,9 +1,9 @@
 # PassWall / PassWall2 分流规则（MetaCubeX Geo 数据源）
 
 > 由 `scripts/make_passwall.py` 从 `config/passwall.json` 生成，勿手改。
-> 生成时间（UTC）：2026-12-25 20:06 UTC
+> 生成时间（UTC）：2026-12-29 06:39 UTC
 
-面向 OpenWrt **PassWall / PassWall2** 的 Sing-Box / Xray 分流规则：19 条 `config shunt_rules`（启用 18 条，可选 1 条），全部挂在规则组 `PWS` 下；匹配内容引用 **MetaCubeX/meta-rules-dat** 维护的 `geosite:` / `geoip:` 分类。
+面向 OpenWrt **PassWall / PassWall2** 的 Sing-Box / Xray 分流规则：19 条 `config shunt_rules`（启用 19 条，可选 0 条），全部挂在规则组 `PWS` 下；匹配内容引用 **MetaCubeX/meta-rules-dat** 维护的 `geosite:` / `geoip:` 分类。
 
 ## 文件
 
@@ -71,22 +71,22 @@ sh /tmp/pws-install.sh                        # 默认 --core xray；节点全�
 | # | 规则 ID | 说明 | 匹配（MetaCubeX 标签） | 默认落点 | 对应 Mihomo 规则集 |
 |---:|---|---|---|---|---|
 | 1 | `PWS_Private` | PWS·局域网直连 | `geosite:private`<br>`geoip:private` | `_direct` | `private` |
-| 2 | `PWS_Ads` | PWS·广告拦截 | `geosite:category-ads-all`<br>`geosite:category-ads-and-telemetry` | `_blackhole` | `ads-lite` |
+| 2 | `PWS_Ads` | PWS·广告拦截 | `geosite:category-ads-all`<br>`geosite:category-ads-and-telemetry` | `_blackhole` | `ads` |
 | 3 | `PWS_Adult` | PWS·成人内容 | `geosite:category-porn` | `_blackhole` | `adult` |
-| 4 | `PWS_NetworkTest` | PWS·测速直连 | `geosite:category-speedtest`<br>`geosite:ookla-speedtest`<br>`geosite:speedtest`<br>`geosite:openspeedtest`<br>`geosite:test-ipv6`<br>`geosite:connectivity-check`<br>`geosite:category-ip-geo-detect` | `_direct` | `networktest` |
-| 5 | `PWS_AI` | PWS·AI 服务 | `geosite:category-ai-!cn`<br>`geosite:openai`<br>`geosite:anthropic`<br>`geosite:google-gemini`<br>`geosite:google-deepmind`<br>`geosite:xai` | `_default` | `ai` |
-| 6 | `PWS_Telegram` | PWS·Telegram | `geosite:telegram`<br>`geoip:telegram` | `_default` | `telegram` |
-| 7 | `PWS_Media` | PWS·流媒体 | `geosite:netflix`<br>`geosite:disney`<br>`geosite:hbo`<br>`geosite:hulu`<br>`geosite:primevideo`<br>`geosite:youtube`<br>`geosite:spotify`<br>`geosite:twitch`<br>`geosite:apple-tvplus`<br>`geosite:apple-music`<br>`geosite:biliintl`<br>`geosite:abema`<br>`geosite:dailymotion`<br>`geosite:viu`<br>`geosite:tidal`<br>`geosite:soundcloud`<br>`geosite:deezer`<br>`geosite:bbc`<br>`geosite:iqiyi`<br>`geosite:hotstar`<br>`geosite:bahamut`<br>`geosite:tvb`<br>`geosite:kktv` | `_default` | `media` |
-| 8 | `PWS_Social` | PWS·社交平台 | `geosite:meta`<br>`geosite:twitter`<br>`geosite:reddit`<br>`geosite:tiktok` | `_default` | `social` |
-| 9 | `PWS_GamesCN` | PWS·国内游戏平台 | `geosite:steam@cn`<br>`geosite:category-games@cn`<br>`geosite:category-games-cn`<br>`geosite:category-game-platforms-download@cn`<br>`geosite:category-game-accelerator-cn`<br>`45.121.184.0/24`<br>`103.10.124.0/23`<br>`103.28.54.0/24`<br>`146.66.152.0/24`<br>`146.66.155.0/24`<br>`153.254.86.0/24`<br>`155.133.224.0/22`<br>`155.133.230.0/24`<br>`155.133.232.0/23`<br>`155.133.234.0/24`<br>`155.133.236.0/22`<br>`155.133.240.0/23`<br>`155.133.244.0/23`<br>`155.133.246.0/24`<br>`155.133.248.0/21`<br>`162.254.192.0/21`<br>`185.25.182.0/23`<br>`190.217.32.0/22`<br>`192.69.96.0/22`<br>`205.196.6.0/24`<br>`208.64.200.0/22`<br>`208.78.164.0/22`<br>`205.185.194.0/24` | `_direct` | `games` |
-| 10 | `PWS_Games` | PWS·海外游戏平台 | `geosite:steam`<br>`geosite:category-games-!cn`<br>`geosite:category-game-platforms-download` | `_default` | `games` |
-| 11 | `PWS_Payment` | PWS·支付/加密 | `geosite:paypal`<br>`geosite:binance`<br>`geosite:category-cryptocurrency` | `_default` | `payment` |
-| 12 | `PWS_Google` | PWS·Google | `geosite:google` | `_default` | `google` |
-| 13 | `PWS_Microsoft` | PWS·Microsoft | `geosite:microsoft`<br>`geosite:microsoft-dev`<br>`geosite:bing`<br>`geosite:azure`<br>`geosite:onedrive` | `_default` | `microsoft` |
-| 14 | `PWS_Apple` | PWS·Apple | `geosite:apple`<br>`geosite:apple-tvplus`<br>`geosite:apple-music`<br>`geosite:apple-intelligence`<br>`geosite:icloudprivaterelay` | `_default` | `apple` |
-| 15 | `PWS_CN` | PWS·国内直连 | `geosite:cn`<br>`geosite:google-cn`<br>`geosite:apple-cn` | `_direct` | `cn` |
-| 16 | `PWS_Proxy` | PWS·GFW 代理 | `geosite:gfw` | `_default` | `proxy` |
-| 17 | `PWS_ProxyExtra` | PWS·境外全量（可选）（可选） | `geosite:geolocation-!cn` | `_default` | `proxy-extra` |
+| 4 | `PWS_IPGeoDetect` | PWS·查 IP 走代理 | `geosite:category-ip-geo-detect`<br>`geosite:test-ipv6` | `_default` | `ipcheck` |
+| 5 | `PWS_NetworkTest` | PWS·测速直连 | `geosite:category-speedtest`<br>`geosite:ookla-speedtest`<br>`geosite:speedtest`<br>`geosite:openspeedtest`<br>`geosite:connectivity-check` | `_direct` | `-` |
+| 6 | `PWS_AI` | PWS·AI 服务 | `geosite:category-ai-!cn`<br>`geosite:openai`<br>`geosite:anthropic`<br>`geosite:google-gemini`<br>`geosite:google-deepmind`<br>`geosite:xai` | `_default` | `ai` |
+| 7 | `PWS_Telegram` | PWS·Telegram | `geosite:telegram`<br>`geoip:telegram` | `_default` | `telegram` |
+| 8 | `PWS_Media` | PWS·流媒体 | `geosite:netflix`<br>`geosite:disney`<br>`geosite:hbo`<br>`geosite:hulu`<br>`geosite:primevideo`<br>`geosite:youtube`<br>`geosite:spotify`<br>`geosite:twitch`<br>`geosite:apple-tvplus`<br>`geosite:apple-music`<br>`geosite:biliintl`<br>`geosite:abema`<br>`geosite:dailymotion`<br>`geosite:viu`<br>`geosite:tidal`<br>`geosite:soundcloud`<br>`geosite:deezer`<br>`geosite:bbc`<br>`geosite:iqiyi`<br>`geosite:hotstar`<br>`geosite:bahamut`<br>`geosite:tvb`<br>`geosite:kktv` | `_default` | `media` |
+| 9 | `PWS_Social` | PWS·社交平台 | `geosite:meta`<br>`geosite:twitter`<br>`geosite:reddit`<br>`geosite:tiktok` | `_default` | `social` |
+| 10 | `PWS_GamesCN` | PWS·国内游戏平台 | `geosite:steam@cn`<br>`geosite:category-games@cn`<br>`geosite:category-games-cn`<br>`geosite:category-game-platforms-download@cn`<br>`geosite:category-game-accelerator-cn`<br>`45.121.184.0/24`<br>`103.10.124.0/23`<br>`103.28.54.0/24`<br>`146.66.152.0/24`<br>`146.66.155.0/24`<br>`153.254.86.0/24`<br>`155.133.224.0/22`<br>`155.133.230.0/24`<br>`155.133.232.0/23`<br>`155.133.234.0/24`<br>`155.133.236.0/22`<br>`155.133.240.0/23`<br>`155.133.244.0/23`<br>`155.133.246.0/24`<br>`155.133.248.0/21`<br>`162.254.192.0/21`<br>`185.25.182.0/23`<br>`190.217.32.0/22`<br>`192.69.96.0/22`<br>`205.196.6.0/24`<br>`208.64.200.0/22`<br>`208.78.164.0/22`<br>`205.185.194.0/24` | `_direct` | `games` |
+| 11 | `PWS_Games` | PWS·海外游戏平台 | `geosite:steam`<br>`geosite:category-games-!cn`<br>`geosite:category-game-platforms-download` | `_default` | `games` |
+| 12 | `PWS_Payment` | PWS·支付/加密 | `geosite:paypal`<br>`geosite:binance`<br>`geosite:category-cryptocurrency` | `_default` | `payment` |
+| 13 | `PWS_Google` | PWS·Google | `geosite:google` | `_default` | `google` |
+| 14 | `PWS_Microsoft` | PWS·Microsoft | `geosite:microsoft`<br>`geosite:microsoft-dev`<br>`geosite:bing`<br>`geosite:azure`<br>`geosite:onedrive` | `_default` | `microsoft` |
+| 15 | `PWS_Apple` | PWS·Apple | `geosite:apple`<br>`geosite:apple-tvplus`<br>`geosite:apple-music`<br>`geosite:apple-intelligence`<br>`geosite:icloudprivaterelay` | `_default` | `apple` |
+| 16 | `PWS_CN` | PWS·国内直连 | `geosite:geolocation-cn`<br>`geosite:google-cn`<br>`geosite:apple-cn` | `_direct` | `cn` |
+| 17 | `PWS_Proxy` | PWS·GFW 代理 | `geosite:geolocation-!cn` | `_default` | `proxy` |
 | 18 | `PWS_CNIP` | PWS·国内 IP 直连 | `geoip:cn` | `_direct` | `cnip` |
 | 19 | `PWS_BlockQUIC` | PWS·屏蔽 QUIC | `protocol=quic, udp/443` | `_blackhole` | `-` |
 

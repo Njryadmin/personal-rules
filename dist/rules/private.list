@@ -1,14 +1,10 @@
 # 局域网与私有网络
 # ruleset: private
-# upstream: ACL4SSR/ACL4SSR, Aethersailor/Custom_OpenClash_Rules, DustinWin/ruleset_geodata, Loyalsoldier/clash-rules, Repcz/Tool
-# entries: 176
+# upstream: appshubcc/bett-rules
+# entries: 150
 # format: classical (DOMAIN-SUFFIX / DOMAIN / DOMAIN-KEYWORD / IP-CIDR / IP-CIDR6 / IP-ASN ...)
-# generated: 2026-12-25 20:06:15 UTC
-# note: DustinWin / Repcz / Loyalsoldier / ACL4SSR
-DOMAIN,instant.arubanetworks.com
-DOMAIN,router.asus.com
-DOMAIN,setmeup.arubanetworks.com
-DOMAIN,www.asusrouter.com
+# generated: 2026-12-29 06:39:25 UTC
+# note: appshubcc/bett-rules
 DOMAIN-SUFFIX,1.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.ip6.arpa
 DOMAIN-SUFFIX,10.in-addr.arpa
 DOMAIN-SUFFIX,100.100.in-addr.arpa
@@ -102,34 +98,29 @@ DOMAIN-SUFFIX,97.100.in-addr.arpa
 DOMAIN-SUFFIX,98.100.in-addr.arpa
 DOMAIN-SUFFIX,99.100.in-addr.arpa
 DOMAIN-SUFFIX,a.e.f.ip6.arpa
-DOMAIN-SUFFIX,acl4.ssr
 DOMAIN-SUFFIX,asusrouter.com
 DOMAIN-SUFFIX,b.e.f.ip6.arpa
 DOMAIN-SUFFIX,d.f.ip6.arpa
-DOMAIN-SUFFIX,dash.sing-box.app
+DOMAIN-SUFFIX,example
 DOMAIN-SUFFIX,hiwifi.com
-DOMAIN-SUFFIX,home
 DOMAIN-SUFFIX,home.arpa
 DOMAIN-SUFFIX,instant.arubanetworks.com
 DOMAIN-SUFFIX,internal
-DOMAIN-SUFFIX,ip6-localhost
-DOMAIN-SUFFIX,ip6-loopback
+DOMAIN-SUFFIX,invalid
 DOMAIN-SUFFIX,kis.v2.scr.kaspersky-labs.com
 DOMAIN-SUFFIX,lan
 DOMAIN-SUFFIX,leike.cc
 DOMAIN-SUFFIX,local
 DOMAIN-SUFFIX,local.adguard.org
+DOMAIN-SUFFIX,localdomain
 DOMAIN-SUFFIX,localhost
 DOMAIN-SUFFIX,localhost.ptlogin2.qq.com
 DOMAIN-SUFFIX,localhost.sec.qq.com
 DOMAIN-SUFFIX,localhost.weixin.qq.com
 DOMAIN-SUFFIX,localhost.work.weixin.qq.com
-DOMAIN-SUFFIX,metacubex.github.io
-DOMAIN-SUFFIX,metacubexd.pages.dev
 DOMAIN-SUFFIX,miwifi.com
 DOMAIN-SUFFIX,my.router
 DOMAIN-SUFFIX,oasisauth.h3c.com
-DOMAIN-SUFFIX,p.to
 DOMAIN-SUFFIX,peiluyou.com
 DOMAIN-SUFFIX,phicomm.me
 DOMAIN-SUFFIX,plex.direct
@@ -137,47 +128,30 @@ DOMAIN-SUFFIX,router.asus.com
 DOMAIN-SUFFIX,router.ctc
 DOMAIN-SUFFIX,routerlogin.com
 DOMAIN-SUFFIX,setmeup.arubanetworks.com
-DOMAIN-SUFFIX,sing-box-dashboard.sagernet.org
 DOMAIN-SUFFIX,tendawifi.com
+DOMAIN-SUFFIX,test
 DOMAIN-SUFFIX,tplinkwifi.net
 DOMAIN-SUFFIX,tplogin.cn
 DOMAIN-SUFFIX,ts.net
-DOMAIN-SUFFIX,wifi.cmcc
 DOMAIN-SUFFIX,www.asusrouter.com
 DOMAIN-SUFFIX,www.miwifi.com
 DOMAIN-SUFFIX,www.routerlogin.com
-DOMAIN-SUFFIX,yacd.metacubex.one
 DOMAIN-SUFFIX,zte.home
-IP-CIDR,0.0.0.0/8,no-resolve
-IP-CIDR,10.0.0.0/8,no-resolve
-IP-CIDR,100.64.0.0/10,no-resolve
-IP-CIDR,127.0.0.0/8,no-resolve
-IP-CIDR,169.254.0.0/16,no-resolve
-IP-CIDR,17.0.0.0/8
-IP-CIDR,172.16.0.0/12,no-resolve
+IP-CIDR,10.0.0.0/8
+IP-CIDR,100.64.0.0/10
+IP-CIDR,127.0.0.0/8
+IP-CIDR,169.254.0.0/16
+IP-CIDR,172.16.0.0/12
 IP-CIDR,192.0.0.0/24
 IP-CIDR,192.0.2.0/24
-IP-CIDR,192.168.0.0/16,no-resolve
-IP-CIDR,192.31.196.0/24
-IP-CIDR,192.52.193.0/24
-IP-CIDR,192.88.99.0/24
+IP-CIDR,192.168.0.0/16
 IP-CIDR,198.18.0.0/15
-IP-CIDR,198.18.0.0/16,no-resolve
 IP-CIDR,198.51.100.0/24
 IP-CIDR,203.0.113.0/24
 IP-CIDR,224.0.0.0/3
-IP-CIDR,224.0.0.0/4,no-resolve
-IP-CIDR6,::/127
-IP-CIDR6,::1/128,no-resolve
+IP-CIDR6,::1/128
 IP-CIDR6,100::/64
-IP-CIDR6,2001::/23
 IP-CIDR6,2001:db8::/32
-IP-CIDR6,2620:4f:8000::/48
-IP-CIDR6,3fff::/20
-IP-CIDR6,5f00::/16
-IP-CIDR6,64:ff9b::/96
-IP-CIDR6,64:ff9b:1::/48
-IP-CIDR6,fc00::/7,no-resolve
-IP-CIDR6,fd00::/8,no-resolve
-IP-CIDR6,fe80::/10,no-resolve
+IP-CIDR6,fc00::/7
+IP-CIDR6,fe80::/10
 IP-CIDR6,ff00::/8
