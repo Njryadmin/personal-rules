@@ -1,9 +1,9 @@
 # 国内域名（直连）
 # ruleset: cn
 # upstream: ACL4SSR/ACL4SSR, Aethersailor/Custom_OpenClash_Rules, DustinWin/ruleset_geodata, Loyalsoldier/clash-rules, Repcz/Tool
-# entries: 115469
+# entries: 115475
 # format: classical (DOMAIN-SUFFIX / DOMAIN / DOMAIN-KEYWORD / IP-CIDR / IP-CIDR6 / IP-ASN ...)
-# generated: 2026-12-27 22:51:58 UTC
+# generated: 2026-12-29 02:23:00 UTC
 # note: DustinWin / Repcz / Loyalsoldier / ACL4SSR / Aethersailor
 DOMAIN,0gr4uqmtt8y41hcjsgrzdrc31.ourdvsss.com
 DOMAIN,0gr4uqmtt8y41hcjsgrzdrc3s.ourdvsss.com
@@ -2062,6 +2062,7 @@ DOMAIN-SUFFIX,123haiwai.com
 DOMAIN-SUFFIX,123hao.com
 DOMAIN-SUFFIX,123huaiyun.com
 DOMAIN-SUFFIX,123juzi.com
+DOMAIN-SUFFIX,123jx.vip
 DOMAIN-SUFFIX,123kanfang.com
 DOMAIN-SUFFIX,123langlang.com
 DOMAIN-SUFFIX,123meiyan.com
@@ -47096,6 +47097,7 @@ DOMAIN-SUFFIX,hnxhyl.com
 DOMAIN-SUFFIX,hnxingda.com
 DOMAIN-SUFFIX,hnxljkj.com
 DOMAIN-SUFFIX,hnxmht.com
+DOMAIN-SUFFIX,hnxsl.top
 DOMAIN-SUFFIX,hnxtkg.com
 DOMAIN-SUFFIX,hnxttv.com
 DOMAIN-SUFFIX,hnxunch.com
@@ -76181,6 +76183,7 @@ DOMAIN-SUFFIX,qibingdaojia.com
 DOMAIN-SUFFIX,qibingwang.com
 DOMAIN-SUFFIX,qibo168.com
 DOMAIN-SUFFIX,qiboleqipai.com
+DOMAIN-SUFFIX,qibook.com
 DOMAIN-SUFFIX,qibookw.com
 DOMAIN-SUFFIX,qibosoft.com
 DOMAIN-SUFFIX,qibox.com
@@ -77436,6 +77439,7 @@ DOMAIN-SUFFIX,quanmin110.com
 DOMAIN-SUFFIX,quanminbagua.com
 DOMAIN-SUFFIX,quanminfu.com
 DOMAIN-SUFFIX,quanoukeji.com
+DOMAIN-SUFFIX,quanpt.com
 DOMAIN-SUFFIX,quanqinet.com
 DOMAIN-SUFFIX,quanqiuwa.com
 DOMAIN-SUFFIX,quanquanapp.net
@@ -84608,6 +84612,7 @@ DOMAIN-SUFFIX,sinochemjiangsu.com
 DOMAIN-SUFFIX,sinochemoilmarketing.com
 DOMAIN-SUFFIX,sinochempharma.com
 DOMAIN-SUFFIX,sinochip.net
+DOMAIN-SUFFIX,sinocld.com
 DOMAIN-SUFFIX,sinoclick.com
 DOMAIN-SUFFIX,sinocoalchem.com
 DOMAIN-SUFFIX,sinocopy.com
@@ -100013,6 +100018,7 @@ DOMAIN-SUFFIX,wwwwqq.com
 DOMAIN-SUFFIX,wwxrmyy.com
 DOMAIN-SUFFIX,wwxxg.com
 DOMAIN-SUFFIX,wx-api.net
+DOMAIN-SUFFIX,wx-gascloud.com
 DOMAIN-SUFFIX,wx-jsj.com
 DOMAIN-SUFFIX,wx-xdxc.com
 DOMAIN-SUFFIX,wx-yn.com

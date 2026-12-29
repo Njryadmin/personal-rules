@@ -277,6 +277,8 @@ payload:
   - "DOMAIN-SUFFIX,sider.ai"
   - "DOMAIN-SUFFIX,sora.com"
   - "DOMAIN-SUFFIX,spicywriter.com"
+  - "DOMAIN-SUFFIX,stitch.google.com"
+  - "DOMAIN-SUFFIX,stitch.googleapis.com"
   - "DOMAIN-SUFFIX,stitch.withgoogle.com"
   - "DOMAIN-SUFFIX,stripe.com"
   - "DOMAIN-SUFFIX,suno.ai"

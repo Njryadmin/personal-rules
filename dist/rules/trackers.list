@@ -1,9 +1,9 @@
 # 跟踪器域名（建议 realip）
 # ruleset: trackers
 # upstream: DustinWin/ruleset_geodata
-# entries: 118
+# entries: 116
 # format: classical (DOMAIN-SUFFIX / DOMAIN / DOMAIN-KEYWORD / IP-CIDR / IP-CIDR6 / IP-ASN ...)
-# generated: 2026-12-27 22:51:58 UTC
+# generated: 2026-12-29 02:23:00 UTC
 # note: DustinWin
 DOMAIN-SUFFIX,004430.xyz
 DOMAIN-SUFFIX,1.tracker.eu.org
@@ -19,7 +19,6 @@ DOMAIN-SUFFIX,edgev.duckdns.org
 DOMAIN-SUFFIX,evan.im
 DOMAIN-SUFFIX,exodus.desync.com
 DOMAIN-SUFFIX,explodie.org
-DOMAIN-SUFFIX,hidden.torrentonline.cc
 DOMAIN-SUFFIX,ht.therarbg.to
 DOMAIN-SUFFIX,ipv4announce.sktorrent.eu
 DOMAIN-SUFFIX,kolankoalastree.newtrackon.co.nz
@@ -50,10 +49,10 @@ DOMAIN-SUFFIX,t1.torrentstream.org
 DOMAIN-SUFFIX,t2.itrus.su
 DOMAIN-SUFFIX,torrentsmd.com
 DOMAIN-SUFFIX,tr.abiir.top
-DOMAIN-SUFFIX,tr.abir.ga
 DOMAIN-SUFFIX,tr.btube3.com
 DOMAIN-SUFFIX,tr.highstar.shop
 DOMAIN-SUFFIX,tr.nyacat.pw
+DOMAIN-SUFFIX,tr3.ysagin.top
 DOMAIN-SUFFIX,tr4ck3r.duckdns.org
 DOMAIN-SUFFIX,track3r.site
 DOMAIN-SUFFIX,tracker-udp.gbitt.info
@@ -120,6 +119,5 @@ DOMAIN-SUFFIX,tracker2.dler.org
 DOMAIN-SUFFIX,tracker2.itzmx.com
 DOMAIN-SUFFIX,tracker3.itzmx.com
 DOMAIN-SUFFIX,tracker4.itzmx.com
-DOMAIN-SUFFIX,v2.iperson.xyz
 DOMAIN-SUFFIX,whybother.torrentonline.cc
 DOMAIN-SUFFIX,www.wareztorrent.com

@@ -1,9 +1,9 @@
 # AI 服务（ChatGPT/Claude/Gemini/Grok）
 # ruleset: ai
 # upstream: blackmatrix7/ios_rule_script, DustinWin/ruleset_geodata, Repcz/Tool
-# entries: 313
+# entries: 315
 # format: classical (DOMAIN-SUFFIX / DOMAIN / DOMAIN-KEYWORD / IP-CIDR / IP-CIDR6 / IP-ASN ...)
-# generated: 2026-12-27 22:51:58 UTC
+# generated: 2026-12-29 02:23:00 UTC
 # note: DustinWin / Repcz / blackmatrix7
 DOMAIN,ai.google.dev
 DOMAIN,aicode.googleapis.com
@@ -283,6 +283,8 @@ DOMAIN-SUFFIX,servd-anthropic-website.b-cdn.net
 DOMAIN-SUFFIX,sider.ai
 DOMAIN-SUFFIX,sora.com
 DOMAIN-SUFFIX,spicywriter.com
+DOMAIN-SUFFIX,stitch.google.com
+DOMAIN-SUFFIX,stitch.googleapis.com
 DOMAIN-SUFFIX,stitch.withgoogle.com
 DOMAIN-SUFFIX,stripe.com
 DOMAIN-SUFFIX,suno.ai
