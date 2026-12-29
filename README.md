@@ -50,20 +50,20 @@ git add -A && git commit -m "init" && git push
 
 | 规则集 | 条目 | 体积 | 走哪 | 说明 |
 |---|---:|---:|---|---|
-| `proxy` | 34,978 | 977 KB | Proxy | 🌐 境外域名兜底（bett `geolocation-!cn`，含 GFW 清单与 841 条国家/地区级 TLD 后缀） |
-| `cnip` | 9,391 | 232 KB | DIRECT | 🇨🇳 国内 IP 段（bett `geoip/cn`） |
-| `cn` | 8,179 | 222 KB | DIRECT | 🇨🇳 国内域名直连（bett `geolocation-cn`，**不含 `.cn` 顶级后缀**） |
-| `adult` | 6,518 | 188 KB | REJECT | 🔞 成人内容（bett `category-porn`） |
-| `google` | 2,052 | 56 KB | Google | 🔍 Google 全站服务（域名 + IP 段） |
-| `microsoft` | 1,907 | 52 KB | Microsoft | 🪟 微软全站（含 Bing / Azure / OneDrive + IP 段） |
-| `games` | 1,757 | 59 KB | Game | 🎮 Steam / Epic / 暴雪 / 任天堂（含国内 CDN 与 Steam IP 段） |
-| `apple` | 1,713 | 57 KB | Apple | 🍎 Apple 全站（含 TV+ / Music / iCloud 专用代理 + IP 段） |
-| `ipcheck` | 1,704 | 46 KB | Proxy | 🔎 查 IP / 归属地探测站点（bett `category-ip-geo-detect`，**必须走代理**） |
-| `ads` | 1,337 | 44 KB | REJECT | 🚫 广告与追踪拦截（bett `category-ads-all`） |
+| `proxy` | 34,978 | 942 KB | Proxy | 🌐 境外域名兜底（bett `geolocation-!cn`，含 GFW 清单与 841 条国家/地区级 TLD 后缀） |
+| `cnip` | 9,391 | 223 KB | DIRECT | 🇨🇳 国内 IP 段（bett `geoip/cn`） |
+| `cn` | 8,179 | 214 KB | DIRECT | 🇨🇳 国内域名直连（bett `geolocation-cn`，**不含 `.cn` 顶级后缀**） |
+| `adult` | 6,518 | 181 KB | REJECT | 🔞 成人内容（bett `category-porn`） |
+| `google` | 2,052 | 54 KB | Google | 🔍 Google 全站服务（域名 + IP 段） |
+| `microsoft` | 1,907 | 51 KB | Microsoft | 🪟 微软全站（含 Bing / Azure / OneDrive + IP 段） |
+| `games` | 1,757 | 58 KB | Game | 🎮 Steam / Epic / 暴雪 / 任天堂（含国内 CDN 与 Steam IP 段） |
+| `apple` | 1,713 | 55 KB | Apple | 🍎 Apple 全站（含 TV+ / Music / iCloud 专用代理 + IP 段） |
+| `ipcheck` | 1,704 | 45 KB | Proxy | 🔎 查 IP / 归属地探测站点（bett `category-ip-geo-detect`，**必须走代理**） |
+| `ads` | 1,337 | 43 KB | REJECT | 🚫 广告与追踪拦截（bett `category-ads-all`） |
 | `media` | 792 | 24 KB | Streaming | 🎬 Netflix / Disney+ / HBO / YouTube / Spotify 等 |
-| `social` | 623 | 19 KB | Social | 💬 X / FB / IG / Reddit / TikTok |
-| `payment` | 491 | 15 KB | Payment | 💳 PayPal / Binance / 交易所 |
-| `fakeip-filter` | 554 | 18 KB | DNS | 🏷️ fake-ip 排除（仍用 DustinWin 源） |
+| `social` | 623 | 18 KB | Social | 💬 X / FB / IG / Reddit / TikTok |
+| `payment` | 491 | 14 KB | Payment | 💳 PayPal / Binance / 交易所 |
+| `fakeip-filter` | 554 | 17 KB | DNS | 🏷️ fake-ip 排除（仍用 DustinWin 源） |
 | `trackers` | 258 | 8 KB | DNS | 📡 跟踪器（走 realip） |
 | `ai` | 254 | 8 KB | AI | 🤖 ChatGPT / Claude / Gemini / Grok（+ OpenAI IP 段） |
 | `private` | 150 | 5 KB | DIRECT | 🏠 局域网与私有网络 |
@@ -342,7 +342,7 @@ python scripts/validate_passwall.py --coverage --offline   # 顺带看每个规�
 ## ❓ 常见问题
 
 - **某个网站没走代理？** 先看它落在哪个规则集：改 `config/policy.json` 的 `rules` 顺序，或往对应 `out` 加源后重跑脚本。
-- **广告规则太大，Shadowrocket 卡？** 模块默认用 `ads`（bett `category-ads-all`，仅 1,337 条 / 44 KB，已比旧版的 1.5 万条小很多）；想换成别的集合改 `config/repo.json` 的 `"shadowrocketAds"`。
+- **广告规则太大，Shadowrocket 卡？** 模块默认用 `ads`（bett `category-ads-all`，仅 1,337 条 / 43 KB，已比旧版的 1.5 万条小很多）；想换成别的集合改 `config/repo.json` 的 `"shadowrocketAds"`。
 - **想加新的流媒体 / AI 服务？** 在 `config/sources.json` 里加 bett-rules 的 geosite 集（`https://raw.githubusercontent.com/appshubcc/bett-rules/meta/geo/geosite/<name>.list`，`parse: domain`），归到对应 `media` / `ai`。
 - **为什么查 IP 站点现在显示的是节点出口 IP？** 规则里 `ipcheck`（bett `category-ip-geo-detect`）排在 `cn` / `cnip` / `GEOIP,CN` 之前走 `Proxy`；旧版把它们放在 `networktest → DIRECT`，所以显示本地出口 IP。想让查 IP 直连就把这条规则改成 `DIRECT`。
 - **规则什么时候更新？** 上游每日构建、仓库每天 03:17 UTC+8 自动同步、客户端侧 `interval: 86400` 每天拉一次。
