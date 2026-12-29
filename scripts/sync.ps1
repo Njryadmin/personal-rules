@@ -590,7 +590,7 @@ $sr.Add('')
 # 精简版：低配设备
 $sr2 = New-Object 'System.Collections.Generic.List[string]'
 $sr2.Add('#!name=' + $owner + ' 个人分流规则集（精简版）')
-$sr2.Add('#!desc=只保留 广告 / 国内直连 / GFW 兜底 三层，规则体积极小')
+$sr2.Add('#!desc=只保留 广告 / 国内直连 / 境外兜底 三层，规则体积极小')
 $sr2.Add('#!author=' + $owner)
 $sr2.Add('#!version=' + (Get-Date).ToString('yyyy.MM.dd'))
 $sr2.Add('[Rule]')

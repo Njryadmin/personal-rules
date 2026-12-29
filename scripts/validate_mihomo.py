@@ -143,7 +143,7 @@ def render_sg_full(policy: dict, repo: dict) -> list[str]:
     final = final_policy(rules)
     lines = [
         f"#!name={owner} 个人分流规则集",
-        "#!desc=中国大陆用户优化 · 规则整合自 6 个上游 · 每日自动同步",
+        "#!desc=中国大陆用户优化 · 上游 appshubcc/bett-rules（+ DustinWin fakeip-filter）· 每日自动同步",
         f"#!author={owner}",
         f"#!homepage=https://github.com/{owner}/{name}",
         "__VERSION__",
@@ -181,7 +181,7 @@ def render_sg_mini(policy: dict, repo: dict) -> list[str]:
     final = final_policy(policy.get("rules", []))
     return [
         f"#!name={owner} 个人分流规则集（精简版）",
-        "#!desc=只保留 广告 / 国内直连 / GFW 兜底 三层，规则体积极小",
+        "#!desc=只保留 广告 / 国内直连 / 境外兜底 三层，规则体积极小",
         f"#!author={owner}",
         "__VERSION__",
         "[Rule]",
