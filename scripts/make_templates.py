@@ -64,8 +64,9 @@ REGION_ORDER = [
     "Canada", "United Kingdom", "France", "Germany", "Netherlands", "Turkey", "Russia",
 ]
 
-# 故障转移版里保持 select 的组（Proxies / Select 是聚合入口，Game 首项是 DIRECT，NonstandardPort 默认直连）
-FALLBACK_SKIP = {"Proxies", "Select", "Game", "NonstandardPort"}
+# 故障转移版里保持 select 的组（Proxies / Select 是聚合入口，Game 首项是 DIRECT，NonstandardPort 默认直连，
+# Adult 要保留 REJECT / DIRECT 的切换能力，改成 fallback 会把 REJECT 当成候选出口自动选中）
+FALLBACK_SKIP = {"Proxies", "Select", "Game", "NonstandardPort", "Adult"}
 
 VARIANTS = {
     "profile.full.yaml": "full",

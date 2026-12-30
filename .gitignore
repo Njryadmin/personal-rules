@@ -6,3 +6,5 @@
 .DS_Store
 __pycache__/
 *.pyc
+# scripts/make_test_config.py 的离线校验目录（mihomo -t -d test）
+test/

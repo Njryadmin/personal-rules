@@ -34,12 +34,12 @@ git add -A && git commit -m "init" && git push
 
 **3️⃣ 客户端引用**
 
-- 🐱 **Mihomo**：把 `dist/mihomo/profile.yaml` 作为配置模板，填入自己的机场订阅地址。变体：`profile.full.yaml`（全量地区版，多 7 个地区组，29 组）、`profile.fallback.yaml`（故障转移版，6 个业务/兜底组改 `fallback`，22 组）。
+- 🐱 **Mihomo**：把 `dist/mihomo/profile.yaml` 作为配置模板，填入自己的机场订阅地址。变体：`profile.full.yaml`（全量地区版，多 7 个地区组，30 组）、`profile.fallback.yaml`（故障转移版，6 个业务/兜底组改 `fallback`，23 组）。
 - 🚀 **Shadowrocket**：模块地址 `https://raw.githubusercontent.com/Njryadmin/personal-rules/main/dist/shadowrocket/mozzie-Rules.sgmodule`
 
 **4️⃣ Shadowrocket 说明**
 
-- 模块只定义规则、不定义策略组：先在客户端自建同名组 **AI / Telegram / Streaming / Social / Game / Payment / Google / Microsoft / Apple / Proxy / Proxies**（`Proxy` 用于境外域名兜底，`Proxies` 用于 `FINAL` 兜底，两者不要混用；模块头部的 `#!notice` 也列出这份清单）。
+- 模块只定义规则、不定义策略组：先在客户端自建同名组 **Adult / AI / Telegram / Streaming / Social / Game / Payment / Google / Microsoft / Apple / Proxy / Proxies**（`Adult` 承接 `adult` 规则集，默认填 `Proxies`、要拦截就填 `REJECT`；`Proxy` 用于境外域名兜底，`Proxies` 用于 `FINAL` 兜底，两者不要混用；模块头部的 `#!notice` 也列出这份清单）。
 - Mihomo 的兜底组叫 `Proxies`，所以模块收尾规则是 `FINAL,Proxies`；以前建过 `Final` 组的请改名或新建为 `Proxies`。
 - 与 Mihomo 同源但不完全等价：规则只走 `raw.githubusercontent.com`、不含 QUIC 拦截、`GEOIP,CN` 使用 Shadowrocket 自带的 GeoIP 数据库。
 - 精简版 `mozzie-Rules-mini.sgmodule`：只含 `ads` / `cn` / `proxy` / `cnip` + `GEOIP,CN` + `FINAL`，同样需要自建 `Proxy` 与 `Proxies` 两个策略组。
@@ -53,7 +53,7 @@ git add -A && git commit -m "init" && git push
 | `proxy` | 34,978 | 942 KB | Proxy | 🌐 境外域名兜底（bett `geolocation-!cn`，含 GFW 清单与 841 条国家/地区级 TLD 后缀） |
 | `cnip` | 9,391 | 223 KB | DIRECT | 🇨🇳 国内 IP 段（bett `geoip/cn`） |
 | `cn` | 8,179 | 214 KB | DIRECT | 🇨🇳 国内域名直连（bett `geolocation-cn`，**不含 `.cn` 顶级后缀**） |
-| `adult` | 6,518 | 181 KB | REJECT | 🔞 成人内容（bett `category-porn`） |
+| `adult` | 6,518 | 181 KB | Adult | 🔞 成人内容（bett `category-porn`），独立 `Adult` 组，默认走 `Proxies`，可在客户端切 `REJECT` |
 | `google` | 2,052 | 54 KB | Google | 🔍 Google 全站服务（域名 + IP 段） |
 | `microsoft` | 1,907 | 51 KB | Microsoft | 🪟 微软全站（含 Bing / Azure / OneDrive + IP 段） |
 | `games` | 1,757 | 58 KB | Game | 🎮 Steam / Epic / 暴雪 / 任天堂（含国内 CDN 与 Steam IP 段） |
@@ -199,15 +199,16 @@ private(局域网) → ads(广告) → adult → ipcheck(查IP_探测,走代理)
 
 ---
 
-## 🎛️ 策略组（`config/policy.json` → `groups`，主模板 22 组）
+## 🎛️ 策略组（`config/policy.json` → `groups`，主模板 23 组）
 
 - **`Select`**：select + `include-all: true`，收纳全部订阅节点供单独选择；模板里只有它展开节点清单。
 - **`Proxies` / `Proxy`**：均为 select，候选相同（`Select` → 6 个地区组 → `Other` / `HomeBroadband` / `LowRate` → `DIRECT`）。`Proxies` 是聚合出口与 `MATCH` 兜底；`Proxy` 是 GFW 清单出口，不引用 `Proxies`（避免回环）。
+- **`Adult`**：成人内容（`adult` 规则集）的独立 select 组，候选与业务组一致（`Proxies` → `Select` → 6 个地区组 → 3 个补充组），末尾追加 `DIRECT` / `REJECT`；首项是 `Proxies`（默认放行走代理），要拦截就在客户端切到 `REJECT`（2026-12-30 起 `adult` 不再直接写死 `REJECT`）。非 mihomo 客户端同样生效：sing-box 侧是一个 selector outbound，Shadowrocket 侧规则指向同名 `Adult` 组。
 - **9 个业务组**：`AI` / `Telegram` / `Streaming` / `Social` / `Game` / `Payment` / `Google` / `Microsoft` / `Apple`，select，只列候选组、不展开节点；候选统一为 `Proxies` → `Select` → 6 个地区组 → 3 个补充组（`AI` 末位带 `DIRECT`；`Game` / `Microsoft` / `Apple` 首项仍是 `DIRECT`）。
 - **6 个地区 url-test 组**：`HongKong` / `Taiwan` / `Japan` / `Singapore` / `United States` / `Korea`，按节点名正则过滤（正则取自上游 Custom_OpenClash_Rules，覆盖国旗 emoji、中英文城市、三字码与 `HK01` 这类无分隔写法；`filter` 以 YAML 单引号输出，`\b` 才保持字面量）。健康检查统一 `url: http://www.gstatic.com/generate_204`、`interval: 300`、`tolerance: 150`；`proxy-providers.Subscribe.health-check` 单独设 `interval: 1800` / `timeout: 5000`（URL 相同）。
 - **3 个补充 url-test 组**：`Other`（未被六个地区正则命中，排除正则自动拼出且不含 `Select`）、`HomeBroadband`（家宽/住宅关键词）、`LowRate`（`0.5x` 等低倍率）；**`NonstandardPort`**（select，`[DIRECT, Proxies]`）配合 `rules` 末尾 3 条 `DST-PORT` 规则，让 80/443 之外的端口默认直连（客户端可切到 `Proxies`）。
 - **订阅预过滤**：`proxy-providers.Subscribe.filter` 先剔除「剩余流量 / 到期 / 官网」等非节点条目，避免混进策略组。
-- **变体模板**（`scripts/make_templates.py` 只换 `proxy-groups` 段，业务组名与规则映射不变）：`profile.full.yaml` 追加 `Canada` / `United Kingdom` / `France` / `Germany` / `Netherlands` / `Turkey` / `Russia` 并加入 `Proxies` 与 `Other` 排除集（29 组）；`profile.fallback.yaml` 把首项为 `Proxies` 的 6 组（`AI` / `Telegram` / `Streaming` / `Social` / `Payment` / `Google`）改成 `fallback`（去掉 `Proxies` 与 `Select`，`DIRECT` 保留在末尾，若原来有）。
+- **变体模板**（`scripts/make_templates.py` 只换 `proxy-groups` 段，业务组名与规则映射不变）：`profile.full.yaml` 追加 `Canada` / `United Kingdom` / `France` / `Germany` / `Netherlands` / `Turkey` / `Russia` 并加入 `Proxies` 与 `Other` 排除集（30 组）；`profile.fallback.yaml` 把首项为 `Proxies` 的 6 组（`AI` / `Telegram` / `Streaming` / `Social` / `Payment` / `Google`）改成 `fallback`（去掉 `Proxies` 与 `Select`，`DIRECT` 保留在末尾，若原来有），`Adult` 与 `Proxies` / `Select` / `Game` / `NonstandardPort` 仍保持 select（`Adult` 要保留 `REJECT` / `DIRECT` 的手动切换）。
 
 ---
 
@@ -281,9 +282,9 @@ sh /tmp/pws-install.sh                        # 默认 --core xray；节点全�
 │   ├── rules/*.json                 # 18 个规则集的 sing-box 源格式（version 2）
 │   ├── rules/*.srs                  # 18 个规则集的 sing-box 二进制 rule-set
 │   ├── rules/SHA256SUMS             # 多格式产物的 SHA256 清单
-│   ├── mihomo/profile.yaml          # 主模板（22 组）
-│   ├── mihomo/profile.full.yaml     # 全量地区版（29 组）
-│   ├── mihomo/profile.fallback.yaml # 故障转移版（22 组，6 个 fallback）
+│   ├── mihomo/profile.yaml          # 主模板（23 组）
+│   ├── mihomo/profile.full.yaml     # 全量地区版（30 组）
+│   ├── mihomo/profile.fallback.yaml # 故障转移版（23 组，6 个 fallback）
 │   ├── shadowrocket/                # mozzie-Rules.sgmodule / mozzie-Rules-mini.sgmodule
 │   ├── passwall/                    # PassWall 规则（install.sh 等 5 个文件）
 │   └── MANIFEST.json                # 每个上游的状态、每个规则集的条目数

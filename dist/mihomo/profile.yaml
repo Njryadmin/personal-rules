@@ -86,6 +86,9 @@ proxy-groups:
   - name: "Proxy"
     type: select
     proxies: ["Select", "HongKong", "Taiwan", "Japan", "Singapore", "United States", "Korea", "Other", "HomeBroadband", "LowRate", "DIRECT"]
+  - name: "Adult"
+    type: select
+    proxies: ["Proxies", "Select", "HongKong", "Taiwan", "Japan", "Singapore", "United States", "Korea", "Other", "HomeBroadband", "LowRate", "DIRECT", "REJECT"]
   - name: "AI"
     type: select
     proxies: ["Proxies", "Select", "HongKong", "Taiwan", "Japan", "Singapore", "United States", "Korea", "Other", "HomeBroadband", "LowRate", "DIRECT"]
@@ -450,8 +453,8 @@ rules:
   - RULE-SET,private-cdn,DIRECT
   - RULE-SET,ads,REJECT   # 广告拦截优先级最高，防止广告域名被后续规则劫持
   - RULE-SET,ads-cdn,REJECT
-  - RULE-SET,adult,REJECT   # 成人内容默认拒绝
-  - RULE-SET,adult-cdn,REJECT
+  - RULE-SET,adult,Adult   # 成人内容独立分组（默认走 Proxies 放行，可在客户端切 REJECT 拦截 / DIRECT 直连）
+  - RULE-SET,adult-cdn,Adult
   - RULE-SET,ipcheck,Proxy   # 查 IP / 归属地探测站点走代理：旧 networktest 把这些域名直连，客户端「获取的 IP」会显示本地出口 IP；必须排在 cn / cnip / GEOIP,CN 之前
   - RULE-SET,ipcheck-cdn,Proxy
   - DOMAIN,self.events.data.microsoft.com,DIRECT   # Teams/Outlook 事件上报直连（被 ai.list 误收，落 AI 组走代理会失败）

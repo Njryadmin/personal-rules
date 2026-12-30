@@ -43,9 +43,9 @@
     },
     {
       "name": "adult",
-      "desc": "成人内容（category-porn）",
+      "desc": "成人内容（category-porn，独立分组，默认可切）",
       "behavior": "classical",
-      "policy": "REJECT",
+      "policy": "Adult",
       "source": "appshubcc/bett-rules"
     },
     {
@@ -170,8 +170,8 @@
     },
     {
       "provider": "adult",
-      "policy": "REJECT",
-      "why": "成人内容默认拒绝"
+      "policy": "Adult",
+      "why": "成人内容独立分组（默认走 Proxies 放行，可在客户端切 REJECT 拦截 / DIRECT 直连）"
     },
     {
       "provider": "ipcheck",
@@ -307,6 +307,25 @@
         "DIRECT"
       ],
       "desc": "GFW 兜底代理出口（首项 Select）"
+    },
+    "Adult": {
+      "type": "select",
+      "proxies": [
+        "Proxies",
+        "Select",
+        "HongKong",
+        "Taiwan",
+        "Japan",
+        "Singapore",
+        "United States",
+        "Korea",
+        "Other",
+        "HomeBroadband",
+        "LowRate",
+        "DIRECT",
+        "REJECT"
+      ],
+      "desc": "成人内容出口（默认走 Proxies 放行，可切 REJECT 拦截或 DIRECT 直连）"
     },
     "AI": {
       "type": "select",
