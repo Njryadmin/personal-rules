@@ -1,9 +1,9 @@
 # 跟踪器域名（建议 realip）
 # ruleset: trackers
 # upstream: appshubcc/bett-rules
-# entries: 258
+# entries: 259
 # format: classical (DOMAIN-SUFFIX / DOMAIN / DOMAIN-KEYWORD / IP-CIDR / IP-CIDR6 / IP-ASN ...)
-# generated: 2026-12-30 00:34:25 UTC
+# generated: 2026-12-31 00:27:44 UTC
 # note: appshubcc/bett-rules
 DOMAIN-SUFFIX,004430.xyz
 DOMAIN-SUFFIX,021912.xyz
@@ -60,7 +60,6 @@ DOMAIN-SUFFIX,discfan.net
 DOMAIN-SUFFIX,discover.curiousfacts.blog
 DOMAIN-SUFFIX,dxdhd.com
 DOMAIN-SUFFIX,eastgame.org
-DOMAIN-SUFFIX,edgev.duckdns.org
 DOMAIN-SUFFIX,empornium.me
 DOMAIN-SUFFIX,et8.org
 DOMAIN-SUFFIX,evan.im
@@ -93,6 +92,7 @@ DOMAIN-SUFFIX,hdtime.org
 DOMAIN-SUFFIX,hdupt.com
 DOMAIN-SUFFIX,hdzone.me
 DOMAIN-SUFFIX,hhanclub.top
+DOMAIN-SUFFIX,hidden.torrentonline.cc
 DOMAIN-SUFFIX,hitpt.com
 DOMAIN-SUFFIX,hitpt.org
 DOMAIN-SUFFIX,ht.therarbg.to
@@ -182,6 +182,7 @@ DOMAIN-SUFFIX,torrentseeds.org
 DOMAIN-SUFFIX,torrentsmd.com
 DOMAIN-SUFFIX,totheglory.im
 DOMAIN-SUFFIX,tr.abiir.top
+DOMAIN-SUFFIX,tr.abir.ga
 DOMAIN-SUFFIX,tr.btube3.com
 DOMAIN-SUFFIX,tr.highstar.shop
 DOMAIN-SUFFIX,tr.kxmp.cf

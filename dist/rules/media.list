@@ -1,9 +1,9 @@
 # 流媒体（Netflix/Disney+/HBO/YouTube/Spotify 等 + Netflix、Spotify IP 段）
 # ruleset: media
 # upstream: appshubcc/bett-rules
-# entries: 792
+# entries: 793
 # format: classical (DOMAIN-SUFFIX / DOMAIN / DOMAIN-KEYWORD / IP-CIDR / IP-CIDR6 / IP-ASN ...)
-# generated: 2026-12-30 00:34:25 UTC
+# generated: 2026-12-31 00:27:44 UTC
 # note: appshubcc/bett-rules
 DOMAIN-SUFFIX,112263.com
 DOMAIN-SUFFIX,20thcenturystudios.com
@@ -89,6 +89,7 @@ DOMAIN-SUFFIX,cinemax.com
 DOMAIN-SUFFIX,d1g1f25tn8m2e6.cloudfront.net
 DOMAIN-SUFFIX,d1k2us671qcoau.cloudfront.net
 DOMAIN-SUFFIX,d1m7jfoe9zdc1j.cloudfront.net
+DOMAIN-SUFFIX,d1mgq2hv32qvw2.cloudfront.net
 DOMAIN-SUFFIX,d1mhjrowxxagfy.cloudfront.net
 DOMAIN-SUFFIX,d1ndex63qxojbr.cloudfront.net
 DOMAIN-SUFFIX,d1oca24q5dwo6d.cloudfront.net
