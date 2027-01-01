@@ -1,9 +1,9 @@
 # AI 服务（category-ai-!cn + OpenAI IP 段）
 # ruleset: ai
 # upstream: appshubcc/bett-rules
-# entries: 255
+# entries: 256
 # format: classical (DOMAIN-SUFFIX / DOMAIN / DOMAIN-KEYWORD / IP-CIDR / IP-CIDR6 / IP-ASN ...)
-# generated: 2026-12-31 00:27:44 UTC
+# generated: 2027-01-01 00:27:20 UTC
 # note: appshubcc/bett-rules
 DOMAIN-SUFFIX,agentclientprotocol.com
 DOMAIN-SUFFIX,ai.dev
@@ -252,6 +252,7 @@ DOMAIN-SUFFIX,webchannel-alkalimakersuite-pa.clients.google.com
 DOMAIN-SUFFIX,webchannel-alkalimakersuite-pa.clients6.google.com
 DOMAIN-SUFFIX,windsurf.build
 DOMAIN-SUFFIX,windsurf.com
+DOMAIN-SUFFIX,workbuddy.ai
 DOMAIN-SUFFIX,x.ai
 DOMAIN-SUFFIX,youmind.ai
 DOMAIN-SUFFIX,youmind.com

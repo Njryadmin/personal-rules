@@ -1,9 +1,9 @@
 # 广告与追踪拦截（category-ads-all）
 # ruleset: ads
 # upstream: appshubcc/bett-rules
-# entries: 1331
+# entries: 1332
 # format: classical (DOMAIN-SUFFIX / DOMAIN / DOMAIN-KEYWORD / IP-CIDR / IP-CIDR6 / IP-ASN ...)
-# generated: 2026-12-31 00:27:44 UTC
+# generated: 2027-01-01 00:27:20 UTC
 # note: appshubcc/bett-rules
 DOMAIN-SUFFIX,1l-hit.mail.ru
 DOMAIN-SUFFIX,1l-hit.vkplay.ru
@@ -200,6 +200,7 @@ DOMAIN-SUFFIX,adsapi.snapchat.com
 DOMAIN-SUFFIX,adsapp.dahlmessenger.com
 DOMAIN-SUFFIX,adsapp.stage.telega.info
 DOMAIN-SUFFIX,adsapp.telega.info
+DOMAIN-SUFFIX,adsbygoogle.com
 DOMAIN-SUFFIX,adscdn.baidu.com
 DOMAIN-SUFFIX,adsclick.qq.com
 DOMAIN-SUFFIX,adsdk.vivo.com.cn

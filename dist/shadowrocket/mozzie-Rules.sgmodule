@@ -2,7 +2,7 @@
 #!desc=中国大陆用户优化 · 上游 appshubcc/bett-rules（+ DustinWin fakeip-filter）· 每日自动同步
 #!author=Njryadmin
 #!homepage=https://github.com/Njryadmin/personal-rules
-#!version=2026.12.31
+#!version=2027.01.01
 #!notice=需要自行创建同名策略组：Adult / Proxy / AI / Telegram / Streaming / Social / Game / Payment / Google / Microsoft / Apple / Proxies
 [General]
 skip-proxy = 127.0.0.1, 192.168.0.0/16, 10.0.0.0/8, 172.16.0.0/12, 100.64.0.0/10, 17.0.0.0/8, localhost, *.local

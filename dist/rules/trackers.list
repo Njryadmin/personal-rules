@@ -3,7 +3,7 @@
 # upstream: appshubcc/bett-rules
 # entries: 259
 # format: classical (DOMAIN-SUFFIX / DOMAIN / DOMAIN-KEYWORD / IP-CIDR / IP-CIDR6 / IP-ASN ...)
-# generated: 2026-12-31 00:27:44 UTC
+# generated: 2027-01-01 00:27:20 UTC
 # note: appshubcc/bett-rules
 DOMAIN-SUFFIX,004430.xyz
 DOMAIN-SUFFIX,021912.xyz
@@ -19,7 +19,6 @@ DOMAIN-SUFFIX,alpharatio.cc
 DOMAIN-SUFFIX,anime-tracker.aruku.kro.kr
 DOMAIN-SUFFIX,animebytes.tv
 DOMAIN-SUFFIX,animetorrents.me
-DOMAIN-SUFFIX,announce.augrains.com
 DOMAIN-SUFFIX,anthelion.me
 DOMAIN-SUFFIX,archive.torrentonline.cc
 DOMAIN-SUFFIX,asiancinema.me
@@ -60,6 +59,7 @@ DOMAIN-SUFFIX,discfan.net
 DOMAIN-SUFFIX,discover.curiousfacts.blog
 DOMAIN-SUFFIX,dxdhd.com
 DOMAIN-SUFFIX,eastgame.org
+DOMAIN-SUFFIX,edgev.duckdns.org
 DOMAIN-SUFFIX,empornium.me
 DOMAIN-SUFFIX,et8.org
 DOMAIN-SUFFIX,evan.im

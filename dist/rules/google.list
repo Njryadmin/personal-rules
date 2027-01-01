@@ -1,9 +1,9 @@
 # Google 全站服务（域名 + IP 段）
 # ruleset: google
 # upstream: appshubcc/bett-rules
-# entries: 2053
+# entries: 2054
 # format: classical (DOMAIN-SUFFIX / DOMAIN / DOMAIN-KEYWORD / IP-CIDR / IP-CIDR6 / IP-ASN ...)
-# generated: 2026-12-31 00:27:44 UTC
+# generated: 2027-01-01 00:27:20 UTC
 # note: appshubcc/bett-rules
 DOMAIN-SUFFIX,0emm.com
 DOMAIN-SUFFIX,1e100.net
@@ -530,6 +530,7 @@ DOMAIN-SUFFIX,googlefiber.com
 DOMAIN-SUFFIX,googlefiber.net
 DOMAIN-SUFFIX,googlefinland.com
 DOMAIN-SUFFIX,googleflights-cn.net
+DOMAIN-SUFFIX,googlegroups.com
 DOMAIN-SUFFIX,googlemail.com
 DOMAIN-SUFFIX,googlemaps.com
 DOMAIN-SUFFIX,googlepagecreator.com

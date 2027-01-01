@@ -1,9 +1,9 @@
 # 境外域名兜底代理（geolocation-!cn）
 # ruleset: proxy
 # upstream: appshubcc/bett-rules
-# entries: 34982
+# entries: 34985
 # format: classical (DOMAIN-SUFFIX / DOMAIN / DOMAIN-KEYWORD / IP-CIDR / IP-CIDR6 / IP-ASN ...)
-# generated: 2026-12-31 00:27:44 UTC
+# generated: 2027-01-01 00:27:20 UTC
 # note: appshubcc/bett-rules
 DOMAIN-SUFFIX,000094.net
 DOMAIN-SUFFIX,0002838.com
@@ -8850,6 +8850,7 @@ DOMAIN-SUFFIX,blurams.com
 DOMAIN-SUFFIX,blylq.buzz
 DOMAIN-SUFFIX,blyy3.com
 DOMAIN-SUFFIX,blz-contentstack.com
+DOMAIN-SUFFIX,blzstatic.com
 DOMAIN-SUFFIX,bm
 DOMAIN-SUFFIX,bm44666.com
 DOMAIN-SUFFIX,bm990.com
@@ -23681,6 +23682,7 @@ DOMAIN-SUFFIX,nudelive.com
 DOMAIN-SUFFIX,nudematurewomenpics.com
 DOMAIN-SUFFIX,nudemilfporn.com
 DOMAIN-SUFFIX,nudemy.com
+DOMAIN-SUFFIX,nudeov.com
 DOMAIN-SUFFIX,nudes7.com
 DOMAIN-SUFFIX,nudespree.com
 DOMAIN-SUFFIX,nudeteen.org
@@ -26926,6 +26928,7 @@ DOMAIN-SUFFIX,screenwisetrends.com
 DOMAIN-SUFFIX,screenwisetrendspanel.com
 DOMAIN-SUFFIX,screw-my-wife.com
 DOMAIN-SUFFIX,scribd.com
+DOMAIN-SUFFIX,scriptcat.org
 DOMAIN-SUFFIX,scriptspot.com
 DOMAIN-SUFFIX,scrolller.com
 DOMAIN-SUFFIX,sculpoly.com

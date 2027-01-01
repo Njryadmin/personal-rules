@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-31T00:27:45.6949280Z",
+  "generated": "2027-01-01T00:27:21.4076488Z",
   "repository": "Njryadmin/personal-rules",
   "primary_cdn": "raw",
   "fallback_cdn": [
@@ -8,11 +8,20 @@
   ],
   "upstream": [
     {
+      "id": "bett-private-ip",
+      "upstream": "appshubcc/bett-rules",
+      "url": "https://raw.githubusercontent.com/appshubcc/bett-rules/meta/geo/geoip/private.list",
+      "bytes": 222,
+      "entries": 18,
+      "out": "private",
+      "error": null
+    },
+    {
       "id": "bett-adult",
       "upstream": "appshubcc/bett-rules",
       "url": "https://raw.githubusercontent.com/appshubcc/bett-rules/meta/geo/geosite/category-porn.list",
-      "bytes": 107254,
-      "entries": 6521,
+      "bytes": 107267,
+      "entries": 6522,
       "out": "adult",
       "error": null
     },
@@ -20,8 +29,8 @@
       "id": "bett-ads",
       "upstream": "appshubcc/bett-rules",
       "url": "https://raw.githubusercontent.com/appshubcc/bett-rules/meta/geo/geosite/category-ads-all.list",
-      "bytes": 29255,
-      "entries": 1448,
+      "bytes": 29273,
+      "entries": 1449,
       "out": "ads",
       "error": null
     },
@@ -35,30 +44,21 @@
       "error": null
     },
     {
-      "id": "bett-private-ip",
-      "upstream": "appshubcc/bett-rules",
-      "url": "https://raw.githubusercontent.com/appshubcc/bett-rules/meta/geo/geoip/private.list",
-      "bytes": 222,
-      "entries": 18,
-      "out": "private",
-      "error": null
-    },
-    {
-      "id": "bett-ai",
-      "upstream": "appshubcc/bett-rules",
-      "url": "https://raw.githubusercontent.com/appshubcc/bett-rules/meta/geo/geosite/category-ai-!cn.list",
-      "bytes": 4985,
-      "entries": 256,
-      "out": "ai",
-      "error": null
-    },
-    {
       "id": "bett-telegram",
       "upstream": "appshubcc/bett-rules",
       "url": "https://raw.githubusercontent.com/appshubcc/bett-rules/meta/geo/geosite/telegram.list",
       "bytes": 304,
       "entries": 22,
       "out": "telegram",
+      "error": null
+    },
+    {
+      "id": "bett-ai",
+      "upstream": "appshubcc/bett-rules",
+      "url": "https://raw.githubusercontent.com/appshubcc/bett-rules/meta/geo/geosite/category-ai-!cn.list",
+      "bytes": 5000,
+      "entries": 257,
+      "out": "ai",
       "error": null
     },
     {
@@ -80,6 +80,15 @@
       "error": null
     },
     {
+      "id": "bett-media-netflix",
+      "upstream": "appshubcc/bett-rules",
+      "url": "https://raw.githubusercontent.com/appshubcc/bett-rules/meta/geo/geosite/netflix.list",
+      "bytes": 454,
+      "entries": 24,
+      "out": "media",
+      "error": null
+    },
+    {
       "id": "bett-geoip-telegram",
       "upstream": "appshubcc/bett-rules",
       "url": "https://raw.githubusercontent.com/appshubcc/bett-rules/meta/geo/geoip/telegram.list",
@@ -89,11 +98,11 @@
       "error": null
     },
     {
-      "id": "bett-media-netflix",
+      "id": "bett-media-disney",
       "upstream": "appshubcc/bett-rules",
-      "url": "https://raw.githubusercontent.com/appshubcc/bett-rules/meta/geo/geosite/netflix.list",
-      "bytes": 454,
-      "entries": 24,
+      "url": "https://raw.githubusercontent.com/appshubcc/bett-rules/meta/geo/geosite/disney.list",
+      "bytes": 4122,
+      "entries": 224,
       "out": "media",
       "error": null
     },
@@ -107,11 +116,11 @@
       "error": null
     },
     {
-      "id": "bett-media-disney",
+      "id": "bett-media-youtube",
       "upstream": "appshubcc/bett-rules",
-      "url": "https://raw.githubusercontent.com/appshubcc/bett-rules/meta/geo/geosite/disney.list",
-      "bytes": 4122,
-      "entries": 224,
+      "url": "https://raw.githubusercontent.com/appshubcc/bett-rules/meta/geo/geosite/youtube.list",
+      "bytes": 3003,
+      "entries": 194,
       "out": "media",
       "error": null
     },
@@ -125,29 +134,11 @@
       "error": null
     },
     {
-      "id": "bett-media-youtube",
-      "upstream": "appshubcc/bett-rules",
-      "url": "https://raw.githubusercontent.com/appshubcc/bett-rules/meta/geo/geosite/youtube.list",
-      "bytes": 3003,
-      "entries": 194,
-      "out": "media",
-      "error": null
-    },
-    {
       "id": "bett-media-primevideo",
       "upstream": "appshubcc/bett-rules",
       "url": "https://raw.githubusercontent.com/appshubcc/bett-rules/meta/geo/geosite/primevideo.list",
       "bytes": 560,
       "entries": 24,
-      "out": "media",
-      "error": null
-    },
-    {
-      "id": "bett-media-twitch",
-      "upstream": "appshubcc/bett-rules",
-      "url": "https://raw.githubusercontent.com/appshubcc/bett-rules/meta/geo/geosite/twitch.list",
-      "bytes": 918,
-      "entries": 35,
       "out": "media",
       "error": null
     },
@@ -161,11 +152,29 @@
       "error": null
     },
     {
+      "id": "bett-media-biliintl",
+      "upstream": "appshubcc/bett-rules",
+      "url": "https://raw.githubusercontent.com/appshubcc/bett-rules/meta/geo/geosite/biliintl.list",
+      "bytes": 310,
+      "entries": 11,
+      "out": "media",
+      "error": null
+    },
+    {
       "id": "bett-media-apple-tvplus",
       "upstream": "appshubcc/bett-rules",
       "url": "https://raw.githubusercontent.com/appshubcc/bett-rules/meta/geo/geosite/apple-tvplus.list",
       "bytes": 185,
       "entries": 8,
+      "out": "media",
+      "error": null
+    },
+    {
+      "id": "bett-media-twitch",
+      "upstream": "appshubcc/bett-rules",
+      "url": "https://raw.githubusercontent.com/appshubcc/bett-rules/meta/geo/geosite/twitch.list",
+      "bytes": 918,
+      "entries": 35,
       "out": "media",
       "error": null
     },
@@ -179,38 +188,11 @@
       "error": null
     },
     {
-      "id": "bett-media-biliintl",
-      "upstream": "appshubcc/bett-rules",
-      "url": "https://raw.githubusercontent.com/appshubcc/bett-rules/meta/geo/geosite/biliintl.list",
-      "bytes": 310,
-      "entries": 11,
-      "out": "media",
-      "error": null
-    },
-    {
       "id": "bett-media-abema",
       "upstream": "appshubcc/bett-rules",
       "url": "https://raw.githubusercontent.com/appshubcc/bett-rules/meta/geo/geosite/abema.list",
       "bytes": 369,
       "entries": 21,
-      "out": "media",
-      "error": null
-    },
-    {
-      "id": "bett-media-viu",
-      "upstream": "appshubcc/bett-rules",
-      "url": "https://raw.githubusercontent.com/appshubcc/bett-rules/meta/geo/geosite/viu.list",
-      "bytes": 123,
-      "entries": 6,
-      "out": "media",
-      "error": null
-    },
-    {
-      "id": "bett-media-dailymotion",
-      "upstream": "appshubcc/bett-rules",
-      "url": "https://raw.githubusercontent.com/appshubcc/bett-rules/meta/geo/geosite/dailymotion.list",
-      "bytes": 44,
-      "entries": 3,
       "out": "media",
       "error": null
     },
@@ -224,11 +206,20 @@
       "error": null
     },
     {
-      "id": "bett-media-soundcloud",
+      "id": "bett-media-dailymotion",
       "upstream": "appshubcc/bett-rules",
-      "url": "https://raw.githubusercontent.com/appshubcc/bett-rules/meta/geo/geosite/soundcloud.list",
-      "bytes": 48,
+      "url": "https://raw.githubusercontent.com/appshubcc/bett-rules/meta/geo/geosite/dailymotion.list",
+      "bytes": 44,
       "entries": 3,
+      "out": "media",
+      "error": null
+    },
+    {
+      "id": "bett-media-viu",
+      "upstream": "appshubcc/bett-rules",
+      "url": "https://raw.githubusercontent.com/appshubcc/bett-rules/meta/geo/geosite/viu.list",
+      "bytes": 123,
+      "entries": 6,
       "out": "media",
       "error": null
     },
@@ -242,20 +233,20 @@
       "error": null
     },
     {
+      "id": "bett-media-soundcloud",
+      "upstream": "appshubcc/bett-rules",
+      "url": "https://raw.githubusercontent.com/appshubcc/bett-rules/meta/geo/geosite/soundcloud.list",
+      "bytes": 48,
+      "entries": 3,
+      "out": "media",
+      "error": null
+    },
+    {
       "id": "bett-media-bbc",
       "upstream": "appshubcc/bett-rules",
       "url": "https://raw.githubusercontent.com/appshubcc/bett-rules/meta/geo/geosite/bbc.list",
       "bytes": 672,
       "entries": 28,
-      "out": "media",
-      "error": null
-    },
-    {
-      "id": "bett-media-hotstar",
-      "upstream": "appshubcc/bett-rules",
-      "url": "https://raw.githubusercontent.com/appshubcc/bett-rules/meta/geo/geosite/hotstar.list",
-      "bytes": 93,
-      "entries": 5,
       "out": "media",
       "error": null
     },
@@ -278,24 +269,6 @@
       "error": null
     },
     {
-      "id": "bett-media-kktv",
-      "upstream": "appshubcc/bett-rules",
-      "url": "https://raw.githubusercontent.com/appshubcc/bett-rules/meta/geo/geosite/kktv.list",
-      "bytes": 52,
-      "entries": 3,
-      "out": "media",
-      "error": null
-    },
-    {
-      "id": "bett-geoip-netflix",
-      "upstream": "appshubcc/bett-rules",
-      "url": "https://raw.githubusercontent.com/appshubcc/bett-rules/meta/geo/geoip/netflix.list",
-      "bytes": 1037,
-      "entries": 61,
-      "out": "media",
-      "error": null
-    },
-    {
       "id": "bett-media-tvb",
       "upstream": "appshubcc/bett-rules",
       "url": "https://raw.githubusercontent.com/appshubcc/bett-rules/meta/geo/geosite/tvb.list",
@@ -305,11 +278,56 @@
       "error": null
     },
     {
+      "id": "bett-media-hotstar",
+      "upstream": "appshubcc/bett-rules",
+      "url": "https://raw.githubusercontent.com/appshubcc/bett-rules/meta/geo/geosite/hotstar.list",
+      "bytes": 93,
+      "entries": 5,
+      "out": "media",
+      "error": null
+    },
+    {
+      "id": "bett-media-kktv",
+      "upstream": "appshubcc/bett-rules",
+      "url": "https://raw.githubusercontent.com/appshubcc/bett-rules/meta/geo/geosite/kktv.list",
+      "bytes": 52,
+      "entries": 3,
+      "out": "media",
+      "error": null
+    },
+    {
+      "id": "bett-social-meta",
+      "upstream": "appshubcc/bett-rules",
+      "url": "https://raw.githubusercontent.com/appshubcc/bett-rules/meta/geo/geosite/meta.list",
+      "bytes": 9907,
+      "entries": 555,
+      "out": "social",
+      "error": null
+    },
+    {
       "id": "bett-geoip-spotify",
       "upstream": "appshubcc/bett-rules",
       "url": "https://raw.githubusercontent.com/appshubcc/bett-rules/meta/geo/geoip/spotify.list",
       "bytes": 115,
       "entries": 7,
+      "out": "media",
+      "error": null
+    },
+    {
+      "id": "bett-social-twitter",
+      "upstream": "appshubcc/bett-rules",
+      "url": "https://raw.githubusercontent.com/appshubcc/bett-rules/meta/geo/geosite/twitter.list",
+      "bytes": 416,
+      "entries": 26,
+      "out": "social",
+      "error": null
+    },
+    {
+      "id": "bett-geoip-netflix",
+      "upstream": "appshubcc/bett-rules",
+      "url": "https://raw.githubusercontent.com/appshubcc/bett-rules/meta/geo/geoip/netflix.list",
+      "bytes": 1037,
+      "entries": 61,
       "out": "media",
       "error": null
     },
@@ -332,21 +350,21 @@
       "error": null
     },
     {
-      "id": "bett-social-meta",
+      "id": "bett-games-category-games-at-cn",
       "upstream": "appshubcc/bett-rules",
-      "url": "https://raw.githubusercontent.com/appshubcc/bett-rules/meta/geo/geosite/meta.list",
-      "bytes": 9907,
-      "entries": 555,
-      "out": "social",
+      "url": "https://raw.githubusercontent.com/appshubcc/bett-rules/meta/geo/geosite/category-games@cn.list",
+      "bytes": 768,
+      "entries": 38,
+      "out": "games",
       "error": null
     },
     {
-      "id": "bett-social-twitter",
+      "id": "bett-games-steam-at-cn",
       "upstream": "appshubcc/bett-rules",
-      "url": "https://raw.githubusercontent.com/appshubcc/bett-rules/meta/geo/geosite/twitter.list",
-      "bytes": 416,
-      "entries": 26,
-      "out": "social",
+      "url": "https://raw.githubusercontent.com/appshubcc/bett-rules/meta/geo/geosite/steam@cn.list",
+      "bytes": 426,
+      "entries": 20,
+      "out": "games",
       "error": null
     },
     {
@@ -368,20 +386,11 @@
       "error": null
     },
     {
-      "id": "bett-games-steam-at-cn",
+      "id": "bett-games-category-game-accelerator-cn",
       "upstream": "appshubcc/bett-rules",
-      "url": "https://raw.githubusercontent.com/appshubcc/bett-rules/meta/geo/geosite/steam@cn.list",
-      "bytes": 426,
-      "entries": 20,
-      "out": "games",
-      "error": null
-    },
-    {
-      "id": "bett-games-category-games-at-cn",
-      "upstream": "appshubcc/bett-rules",
-      "url": "https://raw.githubusercontent.com/appshubcc/bett-rules/meta/geo/geosite/category-games@cn.list",
-      "bytes": 768,
-      "entries": 38,
+      "url": "https://raw.githubusercontent.com/appshubcc/bett-rules/meta/geo/geosite/category-game-accelerator-cn.list",
+      "bytes": 617,
+      "entries": 45,
       "out": "games",
       "error": null
     },
@@ -392,33 +401,6 @@
       "bytes": 1386,
       "entries": 61,
       "out": "games",
-      "error": null
-    },
-    {
-      "id": "bett-games-category-game-accelerator-cn",
-      "upstream": "appshubcc/bett-rules",
-      "url": "https://raw.githubusercontent.com/appshubcc/bett-rules/meta/geo/geosite/category-game-accelerator-cn.list",
-      "bytes": 617,
-      "entries": 45,
-      "out": "games",
-      "error": null
-    },
-    {
-      "id": "bett-games-category-games-not-cn",
-      "upstream": "appshubcc/bett-rules",
-      "url": "https://raw.githubusercontent.com/appshubcc/bett-rules/meta/geo/geosite/category-games-!cn.list",
-      "bytes": 17119,
-      "entries": 907,
-      "out": "games",
-      "error": null
-    },
-    {
-      "id": "bett-payment-paypal",
-      "upstream": "appshubcc/bett-rules",
-      "url": "https://raw.githubusercontent.com/appshubcc/bett-rules/meta/geo/geosite/paypal.list",
-      "bytes": 4650,
-      "entries": 245,
-      "out": "payment",
       "error": null
     },
     {
@@ -440,6 +422,33 @@
       "error": null
     },
     {
+      "id": "bett-payment-paypal",
+      "upstream": "appshubcc/bett-rules",
+      "url": "https://raw.githubusercontent.com/appshubcc/bett-rules/meta/geo/geosite/paypal.list",
+      "bytes": 4650,
+      "entries": 245,
+      "out": "payment",
+      "error": null
+    },
+    {
+      "id": "bett-games-category-games-not-cn",
+      "upstream": "appshubcc/bett-rules",
+      "url": "https://raw.githubusercontent.com/appshubcc/bett-rules/meta/geo/geosite/category-games-!cn.list",
+      "bytes": 17135,
+      "entries": 908,
+      "out": "games",
+      "error": null
+    },
+    {
+      "id": "bett-google",
+      "upstream": "appshubcc/bett-rules",
+      "url": "https://raw.githubusercontent.com/appshubcc/bett-rules/meta/geo/geosite/google.list",
+      "bytes": 19514,
+      "entries": 1122,
+      "out": "google",
+      "error": null
+    },
+    {
       "id": "bett-payment-binance",
       "upstream": "appshubcc/bett-rules",
       "url": "https://raw.githubusercontent.com/appshubcc/bett-rules/meta/geo/geosite/binance.list",
@@ -449,11 +458,11 @@
       "error": null
     },
     {
-      "id": "bett-google",
+      "id": "bett-geoip-google",
       "upstream": "appshubcc/bett-rules",
-      "url": "https://raw.githubusercontent.com/appshubcc/bett-rules/meta/geo/geosite/google.list",
-      "bytes": 19477,
-      "entries": 1120,
+      "url": "https://raw.githubusercontent.com/appshubcc/bett-rules/meta/geo/geoip/google.list",
+      "bytes": 16239,
+      "entries": 1016,
       "out": "google",
       "error": null
     },
@@ -476,12 +485,12 @@
       "error": null
     },
     {
-      "id": "bett-geoip-google",
+      "id": "bett-microsoft-bing",
       "upstream": "appshubcc/bett-rules",
-      "url": "https://raw.githubusercontent.com/appshubcc/bett-rules/meta/geo/geoip/google.list",
-      "bytes": 16239,
-      "entries": 1016,
-      "out": "google",
+      "url": "https://raw.githubusercontent.com/appshubcc/bett-rules/meta/geo/geosite/bing.list",
+      "bytes": 789,
+      "entries": 41,
+      "out": "microsoft",
       "error": null
     },
     {
@@ -494,11 +503,29 @@
       "error": null
     },
     {
-      "id": "bett-microsoft-bing",
+      "id": "bett-microsoft-onedrive",
       "upstream": "appshubcc/bett-rules",
-      "url": "https://raw.githubusercontent.com/appshubcc/bett-rules/meta/geo/geosite/bing.list",
-      "bytes": 789,
-      "entries": 41,
+      "url": "https://raw.githubusercontent.com/appshubcc/bett-rules/meta/geo/geosite/onedrive.list",
+      "bytes": 278,
+      "entries": 14,
+      "out": "microsoft",
+      "error": null
+    },
+    {
+      "id": "bett-apple-apple",
+      "upstream": "appshubcc/bett-rules",
+      "url": "https://raw.githubusercontent.com/appshubcc/bett-rules/meta/geo/geosite/apple.list",
+      "bytes": 34767,
+      "entries": 1676,
+      "out": "apple",
+      "error": null
+    },
+    {
+      "id": "bett-geoip-microsoft",
+      "upstream": "appshubcc/bett-rules",
+      "url": "https://raw.githubusercontent.com/appshubcc/bett-rules/meta/geo/geoip/microsoft.list",
+      "bytes": 18057,
+      "entries": 1170,
       "out": "microsoft",
       "error": null
     },
@@ -512,33 +539,6 @@
       "error": null
     },
     {
-      "id": "bett-geoip-microsoft",
-      "upstream": "appshubcc/bett-rules",
-      "url": "https://raw.githubusercontent.com/appshubcc/bett-rules/meta/geo/geoip/microsoft.list",
-      "bytes": 18057,
-      "entries": 1170,
-      "out": "microsoft",
-      "error": null
-    },
-    {
-      "id": "bett-apple-apple-tvplus",
-      "upstream": "appshubcc/bett-rules",
-      "url": "https://raw.githubusercontent.com/appshubcc/bett-rules/meta/geo/geosite/apple-tvplus.list",
-      "bytes": 185,
-      "entries": 8,
-      "out": "apple",
-      "error": null
-    },
-    {
-      "id": "bett-apple-apple",
-      "upstream": "appshubcc/bett-rules",
-      "url": "https://raw.githubusercontent.com/appshubcc/bett-rules/meta/geo/geosite/apple.list",
-      "bytes": 34767,
-      "entries": 1676,
-      "out": "apple",
-      "error": null
-    },
-    {
       "id": "bett-apple-apple-music",
       "upstream": "appshubcc/bett-rules",
       "url": "https://raw.githubusercontent.com/appshubcc/bett-rules/meta/geo/geosite/apple-music.list",
@@ -548,12 +548,12 @@
       "error": null
     },
     {
-      "id": "bett-microsoft-onedrive",
+      "id": "bett-apple-apple-tvplus",
       "upstream": "appshubcc/bett-rules",
-      "url": "https://raw.githubusercontent.com/appshubcc/bett-rules/meta/geo/geosite/onedrive.list",
-      "bytes": 278,
-      "entries": 14,
-      "out": "microsoft",
+      "url": "https://raw.githubusercontent.com/appshubcc/bett-rules/meta/geo/geosite/apple-tvplus.list",
+      "bytes": 185,
+      "entries": 8,
+      "out": "apple",
       "error": null
     },
     {
@@ -587,9 +587,18 @@
       "id": "bett-cn",
       "upstream": "appshubcc/bett-rules",
       "url": "https://raw.githubusercontent.com/appshubcc/bett-rules/meta/geo/geosite/geolocation-cn.list",
-      "bytes": 121521,
-      "entries": 8216,
+      "bytes": 121576,
+      "entries": 8220,
       "out": "cn",
+      "error": null
+    },
+    {
+      "id": "bett-trackers",
+      "upstream": "appshubcc/bett-rules",
+      "url": "https://raw.githubusercontent.com/appshubcc/bett-rules/meta/geo/geosite/tracker.list",
+      "bytes": 4922,
+      "entries": 284,
+      "out": "trackers",
       "error": null
     },
     {
@@ -602,30 +611,21 @@
       "error": null
     },
     {
-      "id": "bett-trackers",
-      "upstream": "appshubcc/bett-rules",
-      "url": "https://raw.githubusercontent.com/appshubcc/bett-rules/meta/geo/geosite/tracker.list",
-      "bytes": 4926,
-      "entries": 284,
-      "out": "trackers",
-      "error": null
-    },
-    {
-      "id": "bett-proxy",
-      "upstream": "appshubcc/bett-rules",
-      "url": "https://raw.githubusercontent.com/appshubcc/bett-rules/meta/geo/geosite/geolocation-!cn.list",
-      "bytes": 548483,
-      "entries": 35183,
-      "out": "proxy",
-      "error": null
-    },
-    {
       "id": "dw-fakeip-filter",
       "upstream": "DustinWin/ruleset_geodata",
       "url": "https://github.com/DustinWin/ruleset_geodata/releases/download/mihomo-ruleset/fakeip-filter.list",
       "bytes": 9664,
       "entries": 554,
       "out": "fakeip-filter",
+      "error": null
+    },
+    {
+      "id": "bett-proxy",
+      "upstream": "appshubcc/bett-rules",
+      "url": "https://raw.githubusercontent.com/appshubcc/bett-rules/meta/geo/geosite/geolocation-!cn.list",
+      "bytes": 548546,
+      "entries": 35187,
+      "out": "proxy",
       "error": null
     }
   ],
@@ -637,12 +637,12 @@
     },
     {
       "name": "ads",
-      "entries": 1331,
+      "entries": 1332,
       "desc": "广告与追踪拦截（category-ads-all）"
     },
     {
       "name": "adult",
-      "entries": 6518,
+      "entries": 6519,
       "desc": "成人内容（category-porn，独立分组，默认可切）"
     },
     {
@@ -652,7 +652,7 @@
     },
     {
       "name": "ai",
-      "entries": 255,
+      "entries": 256,
       "desc": "AI 服务（category-ai-!cn + OpenAI IP 段）"
     },
     {
@@ -672,7 +672,7 @@
     },
     {
       "name": "games",
-      "entries": 1758,
+      "entries": 1759,
       "desc": "游戏平台（Steam/Epic/暴雪/任天堂，含国内 CDN 与 Steam IP 段）"
     },
     {
@@ -682,7 +682,7 @@
     },
     {
       "name": "google",
-      "entries": 2053,
+      "entries": 2054,
       "desc": "Google 全站服务（域名 + IP 段）"
     },
     {
@@ -697,7 +697,7 @@
     },
     {
       "name": "cn",
-      "entries": 8213,
+      "entries": 8217,
       "desc": "国内域名直连（geolocation-cn，不含 .cn 顶级后缀）"
     },
     {
@@ -707,7 +707,7 @@
     },
     {
       "name": "proxy",
-      "entries": 34982,
+      "entries": 34985,
       "desc": "境外域名兜底代理（geolocation-!cn）"
     },
     {
@@ -724,6 +724,6 @@
   "totals": {
     "sources": 69,
     "failed": 0,
-    "entries": 72730.0
+    "entries": 72742.0
   }
 }

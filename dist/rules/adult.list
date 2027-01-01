@@ -1,9 +1,9 @@
 # 成人内容（category-porn，独立分组，默认可切）
 # ruleset: adult
 # upstream: appshubcc/bett-rules
-# entries: 6518
+# entries: 6519
 # format: classical (DOMAIN-SUFFIX / DOMAIN / DOMAIN-KEYWORD / IP-CIDR / IP-CIDR6 / IP-ASN ...)
-# generated: 2026-12-31 00:27:44 UTC
+# generated: 2027-01-01 00:27:20 UTC
 # note: appshubcc/bett-rules
 DOMAIN-SUFFIX,02weqj32.com
 DOMAIN-SUFFIX,04647.club
@@ -3962,6 +3962,7 @@ DOMAIN-SUFFIX,nudekenya.com
 DOMAIN-SUFFIX,nudelive.com
 DOMAIN-SUFFIX,nudematurewomenpics.com
 DOMAIN-SUFFIX,nudemilfporn.com
+DOMAIN-SUFFIX,nudeov.com
 DOMAIN-SUFFIX,nudes7.com
 DOMAIN-SUFFIX,nudespree.com
 DOMAIN-SUFFIX,nudeteen.org

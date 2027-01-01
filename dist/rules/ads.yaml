@@ -194,6 +194,7 @@ payload:
   - "DOMAIN-SUFFIX,adsapp.dahlmessenger.com"
   - "DOMAIN-SUFFIX,adsapp.stage.telega.info"
   - "DOMAIN-SUFFIX,adsapp.telega.info"
+  - "DOMAIN-SUFFIX,adsbygoogle.com"
   - "DOMAIN-SUFFIX,adscdn.baidu.com"
   - "DOMAIN-SUFFIX,adsclick.qq.com"
   - "DOMAIN-SUFFIX,adsdk.vivo.com.cn"
