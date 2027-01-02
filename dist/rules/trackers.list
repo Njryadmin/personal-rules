@@ -1,9 +1,9 @@
 # 跟踪器域名（建议 realip）
 # ruleset: trackers
 # upstream: appshubcc/bett-rules
-# entries: 259
+# entries: 258
 # format: classical (DOMAIN-SUFFIX / DOMAIN / DOMAIN-KEYWORD / IP-CIDR / IP-CIDR6 / IP-ASN ...)
-# generated: 2027-01-01 00:27:20 UTC
+# generated: 2027-01-02 00:41:17 UTC
 # note: appshubcc/bett-rules
 DOMAIN-SUFFIX,004430.xyz
 DOMAIN-SUFFIX,021912.xyz
@@ -183,7 +183,6 @@ DOMAIN-SUFFIX,torrentsmd.com
 DOMAIN-SUFFIX,totheglory.im
 DOMAIN-SUFFIX,tr.abiir.top
 DOMAIN-SUFFIX,tr.abir.ga
-DOMAIN-SUFFIX,tr.btube3.com
 DOMAIN-SUFFIX,tr.highstar.shop
 DOMAIN-SUFFIX,tr.kxmp.cf
 DOMAIN-SUFFIX,tr.nyacat.pw

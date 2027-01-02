@@ -3,7 +3,7 @@
 # upstream: appshubcc/bett-rules
 # entries: 256
 # format: classical (DOMAIN-SUFFIX / DOMAIN / DOMAIN-KEYWORD / IP-CIDR / IP-CIDR6 / IP-ASN ...)
-# generated: 2027-01-01 00:27:20 UTC
+# generated: 2027-01-02 00:41:17 UTC
 # note: appshubcc/bett-rules
 DOMAIN-SUFFIX,agentclientprotocol.com
 DOMAIN-SUFFIX,ai.dev
@@ -259,5 +259,5 @@ DOMAIN-SUFFIX,youmind.com
 DOMAIN-SUFFIX,youmind.site
 IP-CIDR,199.47.142.0/23
 IP-CIDR,48.101.196.0/22
-IP-CIDR,48.101.200.0/23
+IP-CIDR,48.101.200.0/22
 IP-CIDR,48.101.204.0/23

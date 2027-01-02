@@ -3,7 +3,7 @@
 # upstream: appshubcc/bett-rules
 # entries: 1332
 # format: classical (DOMAIN-SUFFIX / DOMAIN / DOMAIN-KEYWORD / IP-CIDR / IP-CIDR6 / IP-ASN ...)
-# generated: 2027-01-01 00:27:20 UTC
+# generated: 2027-01-02 00:41:17 UTC
 # note: appshubcc/bett-rules
 DOMAIN-SUFFIX,1l-hit.mail.ru
 DOMAIN-SUFFIX,1l-hit.vkplay.ru
